@@ -1,0 +1,4 @@
+// node test/bak.js bolum '[[x,y,z, hx,hy,hz],...]' : serbest kameradan görüntü
+import { createRequire } from 'module'; const t = createRequire(import.meta.url)('/home/user/tara.js'); const [,, ad, l] = process.argv; const { b, p } = await t('/home/user/ct/cikti/corabin-teki.html?dene', { w: 960, h: 540 }); await p.waitForTimeout(1500);
+await p.evaluate(async ad => { __ct.durdur(); __ct.game.settings({ quality: 'mid' }); await __ct.game.start({ chapter: ad, mode: 'solo' }); __ct.kare(1 / 60); for (const e of document.querySelectorAll('body *')) if (e.tagName !== 'CANVAS' && !e.querySelector('canvas')) e.style.visibility = 'hidden'; }, ad);
+let i = 0; for (const v of JSON.parse(l)) { await p.evaluate(v => { const q = __ct.B.kam[0].k; q.position.set(...v.slice(0, 3)); q.lookAt(...v.slice(3)); q.updateMatrixWorld(); __ct.renderer.render(__ct.B.sahne, q); }, v); await p.screenshot({ path: `/home/user/b${i++}.png` }); } await b.close();

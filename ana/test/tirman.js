@@ -1,0 +1,10 @@
+// gri odada tek başına oynayan biri rafa çıkabiliyor mu: sapan + toplama zinciri
+import * as THREE from 'three'; import { S, Dunya, yeniCorap, bosTus, adim, konum, sapanHiz } from '../kaynak/fizik.js';
+globalThis.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }) }) };
+const { build } = await import('../kaynak/gri.js'); const m = await build(THREE), D = new Dunya(m), c = [yeniCorap(), yeniCorap()]; konum(c[0], [-7, 5.45, -3.8]); konum(c[1], [-7, 5.45, -2.2]);
+const kos = (sn, a, f) => { for (let i = 0; i < sn * 120; i++) { D.adim(S.ADIM); const g = [bosTus(), bosTus()]; g[1 - a].tut = true; f?.(g[a], i / 120); for (const k of [0, 1]) { adim(c[k], c[1 - k], g[k], D, S.ADIM); c[k].olay.length = 0; } } };
+const at = (a, h) => { let en = null; for (let e = .3; e < 1.5; e += .03) for (let k = .3; k <= 1; k += .05) { const x = h[0] - c[a].p[0], z = h[2] - c[a].p[2], u = Math.hypot(x, z), yon = [x / u * Math.cos(e), Math.sin(e), z / u * Math.cos(e)], v = sapanHiz(c[a], c[1 - a], yon, k), T = u / Math.hypot(v[0], v[2]), y = c[a].p[1] + v[1] * T - S.G * T * T / 2; if (v[1] - S.G * T < -2 && Math.abs(y - h[1] - .25) < .3) en = { yon, k }; } if (!en) return console.log('ulaşılmaz', h, c[a].p); kos(en.k * S.SAPAN_SURE + 1.6, a, (g, t) => { g.yon = en.yon; g.sapan = t < en.k * S.SAPAN_SURE; }); };
+kos(.4, 0); at(0, [-7, 8.65, -10.2]); console.log('1. çorap raf', c[0].p.map(v => v.toFixed(1)).join(' ')); kos(2, 1, g => { g.topla = true; }); console.log('2. çorap topladı', c[1].p.map(v => v.toFixed(1)).join(' ')); 
+const ilk = c.every(b => b.p[1] > 8.5); // ikinci etap: ıslanıp çapa ol, kuru olan boşluğu aşsın
+konum(c[0], [-3, 8.7, -11]); konum(c[1], [-2, 8.7, -12]); c[1].w = 1; kos(.4, 0); at(0, [6, 8.65, -12]); console.log('boşluk', c[0].p.map(v => v.toFixed(1)).join(' ')); kos(2, 1, g => { g.topla = true; }); console.log('ortağı', c[1].p.map(v => v.toFixed(1)).join(' '));
+const ok = ilk && c[0].p[0] > 3 && c[1].p[0] > 3 && c.every(b => b.p[1] > 8.5); console.log(ok ? 'ok  ikisi de rafta' : 'HATA'); process.exit(ok ? 0 : 1);

@@ -1,0 +1,161 @@
+// Çorabın Teki: oynanış fiziği. three.js'e bağlı değil, yalnız sayı dizileri. Her bilgisayar kendi çorabını hesaplar, ortağı ağdan gelir.
+export const S = {
+  G: 24, ADIM: 1 / 120, R: .3, BOY: 1,
+  hiz: [5.2, 3.8], zip: [8.77, 6.58], ivme: 46, havaIvme: 20, EGIM: Math.cos(40 * Math.PI / 180),
+  RAHAT: 3, GERME: 8, SINIR: 14, YAY: 12, SONUM: 1.6, TUT: 1.2,
+  SAPAN_DUZ: 16, SAPAN_DIK: 19.7, SAPAN_SURE: .8, CAPA_KURU: .88, UCAN_ISLAK: .57, KENDI_KURU: 1 / 70, KUTLE: [1, 2.3],
+};
+const kis = (v, a, b) => v < a ? a : v > b ? b : v, kar = (c, w) => c[0] + (c[1] - c[0]) * w;
+const boy3 = a => Math.hypot(a[0], a[1], a[2]);
+export const uzak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+function don(q, x, y, z, o) { const [a, b, c, w] = q, tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x); o[0] = x + w * tx + b * tz - c * ty; o[1] = y + w * ty + c * tx - a * tz; o[2] = z + w * tz + a * ty - b * tx; return o; }
+function geri(q, x, y, z, o) { return don([-q[0], -q[1], -q[2], q[3]], x, y, z, o); }
+const L = [0, 0, 0], N = [0, 0, 0], BQ = [0, 0, 0, 1];
+
+// Noktanın engele uzaklığı (içerideyse eksi) ve dışa bakan yönü -> N
+export function mesafe(c, x, y, z) {
+  const q = c.q || BQ; geri(q, x - c.c[0], y - c.c[1], z - c.c[2], L); let d;
+  if (c.type === 'box') {
+    const h = c.h, ex = Math.abs(L[0]) - h[0], ey = Math.abs(L[1]) - h[1], ez = Math.abs(L[2]) - h[2];
+    if (ex <= 0 && ey <= 0 && ez <= 0) { d = Math.max(ex, ey, ez); const a = d === ey ? 1 : d === ex ? 0 : 2; const s = L[a] < 0 ? -1 : 1; don(q, a === 0 ? s : 0, a === 1 ? s : 0, a === 2 ? s : 0, N); return d; }
+    const px = Math.max(ex, 0) * Math.sign(L[0]), py = Math.max(ey, 0) * Math.sign(L[1]), pz = Math.max(ez, 0) * Math.sign(L[2]); d = Math.hypot(px, py, pz) || 1e-9; don(q, px / d, py / d, pz / d, N); return d;
+  }
+  if (c.type === 'capsule') { const k = kis(L[1], -c.hh, c.hh), dy = L[1] - k; d = Math.hypot(L[0], dy, L[2]) || 1e-9; don(q, L[0] / d, dy / d, L[2] / d, N); return d - c.r; }
+  const ra = Math.hypot(L[0], L[2]) || 1e-9, er = ra - c.r, ey = Math.abs(L[1]) - c.hh, sy = L[1] < 0 ? -1 : 1;
+  if (er <= 0 && ey <= 0) { if (ey > er) { don(q, 0, sy, 0, N); return ey; } don(q, L[0] / ra, 0, L[2] / ra, N); return er; }
+  const a = Math.max(er, 0), b = Math.max(ey, 0); d = Math.hypot(a, b) || 1e-9; don(q, L[0] / ra * a / d, sy * b / d, L[2] / ra * a / d, N); return d;
+}
+const sinirR = c => c.type === 'box' ? Math.hypot(...c.h) : c.type === 'capsule' ? c.r + c.hh : Math.hypot(c.r, c.hh);
+
+export class Dunya {
+  constructor(m) {
+    this.m = m; this.C = m.colliders || []; this.G = m.grabs || []; this.Z = m.zones || []; this.t = 0; this.killY = m.killY ?? -20;
+    const id = new Map(this.C.map(c => [c.id, c])); this.oynak = [];
+    for (const c of this.C) c._r = sinirR(c);
+    for (const mv of m.movers || []) for (const i of mv.colliderIds || []) { const c = id.get(i); if (c) { c._o = { c: [...c.c], q: [...(c.q || BQ)] }; this.oynak.push(c); } }
+  }
+  adim(dt) { this.t += dt; for (const c of this.oynak) { for (let i = 0; i < 3; i++) c._o.c[i] = c.c[i]; const q = c.q || BQ; for (let i = 0; i < 4; i++) c._o.q[i] = q[i]; } this.m.update?.(dt, this.t); }
+  bolgeler(p, f) { for (const z of this.Z) { geri(z.q || BQ, p[0] - z.c[0], p[1] + .5 - z.c[1], p[2] - z.c[2], L); if (Math.abs(L[0]) <= z.h[0] + .2 && Math.abs(L[1]) <= z.h[1] + .45 && Math.abs(L[2]) <= z.h[2] + .2) f(z); } }
+  tutamak(p) { // en yakın tutunma noktası
+    const hx = p[0], hy = p[1] + .75, hz = p[2]; let en = null, em = 1e9;
+    for (const g of this.G) { const q = tutYer(g, hx, hy, hz), d = Math.hypot(q[0] - hx, q[1] - hy, q[2] - hz) - (g.r || .4) * .5; if (d < S.TUT && d < em) { em = d; en = { g, s: q[3] }; } }
+    return en;
+  }
+  dolu(x, y, z, pay = 0) { for (const c of this.C) { if (c.oneWay) continue; const dx = x - c.c[0], dy = y - c.c[1], dz = z - c.c[2], r = c._r + pay; if (dx * dx + dy * dy + dz * dz < r * r && mesafe(c, x, y, z) < pay) return c; } return null; }
+}
+export function tutYer(g, hx, hy, hz, s) {
+  if (g.kind !== 'rope' || !g.a) return [g.p[0], g.p[1], g.p[2], 0];
+  const a = g.a, b = g.b, x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2]; if (s === undefined) s = kis(((hx - a[0]) * x + (hy - a[1]) * y + (hz - a[2]) * z) / (x * x + y * y + z * z || 1), 0, 1);
+  return [a[0] + x * s, a[1] + y * s, a[2] + z * s, s];
+}
+
+export const yeniCorap = () => ({ p: [0, 0, 0], v: [0, 0, 0], yaw: 0, yer: false, n: [0, 1, 0], zemin: null, w: 0, coy: 0, zb: 0, zk: false, tut: null, tutK: false, sapan: 0, sapanK: false, ucus: 0, topla: 0, sers: 0, kon: 0, konH: 0, olay: [], uz: false, dus: 0, cp: 0 });
+export const bosTus = () => ({ x: 0, z: 0, zip: false, zipBas: false, tut: false, sapan: false, topla: false, yon: [0, .6, .8] });
+export const capali = b => !!b.tut;
+
+// Sapanın çıkış hızı
+export function sapanHiz(b, o, yon, k = 1) {
+  const e = Math.max(0, yon[1]), h = S.SAPAN_DUZ + (S.SAPAN_DIK - S.SAPAN_DUZ) * e * e, saglam = !o.tut || o.tut.g ? 1 : S.CAPA_KURU + (1 - S.CAPA_KURU) * kis(o.w * 1.6, 0, 1);
+  const v = h * saglam * (1 - (1 - S.UCAN_ISLAK) * kis(b.w * 1.25, 0, 1)) * (.35 + .65 * k); return [yon[0] * v, yon[1] * v, yon[2] * v];
+}
+export function konum(b, p, yaw) { b.p = [...p]; b.v = [0, 0, 0]; if (yaw !== undefined) b.yaw = yaw; b.tut = null; b.tutK = false; b.ucus = b.topla = b.sapan = 0; b.toplaY = null; b.yer = false; b.zemin = null; }
+
+export function adim(b, o, g, D, dt) { // b benim çorabım, o ortağım
+  const p = b.p, v = b.v, ol = b.olay; b.sers = Math.max(0, b.sers - dt); b.kon = Math.max(0, b.kon - dt); b.ucus = Math.max(0, b.ucus - dt);
+  // üstünde durduğu şeyle taşınma
+  if (b.zemin?._o && b.yer) { const c = b.zemin, t = [0, 0, 0]; geri(c._o.q, p[0] - c._o.c[0], p[1] - c._o.c[1], p[2] - c._o.c[2], L); don(c.q || BQ, L[0], L[1], L[2], t); for (let i = 0; i < 3; i++) p[i] = t[i] + c.c[i]; }
+  // bölgeler
+  let ruz = null, isl = false, kur = false; D.bolgeler(p, z => {
+    if (z.type === 'wet') { if (b.w < .5 && b.w + dt * (z.rate || .8) >= .5) ol.push('islandi'); b.w = Math.min(1, b.w + dt * (z.rate || .8)); isl = true; }
+    else if (z.type === 'dry') { if (b.w >= .5 && b.w - dt * (z.rate || .8) < .5) ol.push('kurudu'); b.w = Math.max(0, b.w - dt * (z.rate || .8)); kur = true; }
+    else if (z.type === 'wind') { ruz = ruz || [0, 0, 0]; const k = 1 - .65 * b.w, f = z.force || [0, 0, 0]; for (let i = 0; i < 3; i++) ruz[i] += f[i] * k; }
+    else if (z.type === 'bounce' && v[1] < 1 && !b.tut) { v[1] = 14 - 4 * b.w; b.yer = false; b.zemin = null; ol.push('yay'); }
+    else if (z.type === 'hazard' && !b.sers) { b.sers = .8; b.tut = null; const x = p[0] - z.c[0], y = p[2] - z.c[2], d = Math.hypot(x, y) || 1; v[0] = x / d * 7; v[2] = y / d * 7; v[1] = 6; b.yer = false; ol.push('carpti'); }
+    else if (z.type === 'kill') b.dus = 1;
+  }); b.sudaki = isl; b.ruzgar = !!ruz; b.ilik = kur; if (!isl) b.w = Math.max(0, b.w - dt * S.KENDI_KURU);
+  if (p[1] < D.killY) b.dus = 1; if (b.dus) { ol.push('dustu'); return; }
+
+  const dx = o.p[0] - p[0], dy = o.p[1] - p[1], dz = o.p[2] - p[2], d = Math.hypot(dx, dy, dz) || 1e-6, ux = dx / d, uy = dy / d, uz = dz / d; b.gerim = kis((d - S.RAHAT) / (S.GERME - S.RAHAT), 0, 1); b.mes = d;
+  const capaO = capali(o), kutle = kar(S.KUTLE, b.w);
+
+  // lastiği toplama: tutunan ortağın yanına kayar
+  if (g.topla && capaO && !b.tut && !b.sers && (b.topla || d > 1.5)) {
+    if (!b.toplaY) { const h = Math.hypot(dx, dz) || 1, yk = o.tut.g ? 0 : 1, hed = [o.p[0] - dx / h * .75 * yk, o.p[1] + .1, o.p[2] - dz / h * .75 * yk]; b.toplaY = { a: [...p], k: 0, h: hed, s: Math.max(.35, d / (9.5 - 3.5 * b.w)), ust: Math.max(p[1], hed[1]) + .9, yuk: hed[1] - p[1] > 1.2 }; ol.push('topla'); }
+    // ortak oynak zeminde gidiyorsa hedef onu izler
+    const T = b.toplaY; if (T.o) for (let i = 0; i < 3; i++) T.h[i] += o.p[i] - T.o[i]; T.o = [...o.p]; b.topla = T.k = Math.min(1, T.k + dt / T.s); const k = T.k * T.k * (3 - 2 * T.k), e = [...p];
+    if (T.yuk) { const y = kis(k / .72, 0, 1), x = kis((k - .62) / .38, 0, 1), xs = x * x * (3 - 2 * x); p[1] = k < .72 ? T.a[1] + (T.ust - T.a[1]) * y : T.ust + (T.h[1] - T.ust) * kis((k - .72) / .28, 0, 1); p[0] = T.a[0] + (T.h[0] - T.a[0]) * xs; p[2] = T.a[2] + (T.h[2] - T.a[2]) * xs; }
+    else for (let i = 0; i < 3; i++) p[i] = T.a[i] + (T.h[i] - T.a[i]) * k + (i === 1 ? Math.sin(k * Math.PI) * .7 : 0);
+    for (let i = 0; i < 3; i++) v[i] = kis((p[i] - e[i]) / dt, -9, 9); b.yaw = donus(b.yaw, Math.atan2(dx, dz), dt * 12); b.yer = false; b.zemin = null;
+    if (T.k >= 1) { b.toplaY = null; b.topla = 0; v[0] = v[2] = 0; v[1] = 0; if (o.tut.g) { b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; } ol.push('vardi'); }
+    return;
+  }
+  if (b.toplaY) { b.toplaY = null; b.topla = 0; }
+
+  // tutunma
+  if (b.tut?.oto) { if (g.tut) b.tut.oto = 0; else if (g.zip || (g.x || g.z) && !g.sapan && !g.topla) b.tut = null; }
+  else if (b.tut && !g.tut) { b.tut = null; ol.push('birakti'); }
+  if (!b.tut && g.tut && !b.sers && b.ucus < 1.45) { const t = D.tutamak(p); if (t && !(b.yer && t.g.p[1] < p[1] + .3 && t.g.kind !== 'rope')) { b.tut = t; b.ucus = 0; ol.push('tuttu'); } else if (b.yer) { b.tut = { g: null }; ol.push('tuttu'); } }
+
+  // sapan
+  const olur = capaO && d < S.SINIR && !b.sers && (b.yer || b.tut); b.sapanOlur = olur;
+  if (g.sapan && olur) { if (!b.sapan) ol.push('germe'); b.sapan = Math.min(1, b.sapan + dt / S.SAPAN_SURE); b.yaw = donus(b.yaw, Math.atan2(g.yon[0], g.yon[2]), dt * 14); }
+  else if (b.sapan) {
+    if (olur && !g.sapan && b.sapan > .12) { const h = sapanHiz(b, o, g.yon, b.sapan); for (let i = 0; i < 3; i++) v[i] = h[i]; p[1] += .05; b.tut = null; b.yer = false; b.zemin = null; b.ucus = 1.6; b.coy = 0; b.sapan = 0; ol.push('firladi'); }
+    b.sapan = 0;
+  }
+  if (b.tut?.g) { // tutunma noktasında asılı
+    const T = b.tut, G = T.g, q = tutYer(G, 0, 0, 0, T.s), n = G.n || [0, 0, 0], k = 1 - Math.exp(-dt * 22); if (G.kind === 'rope' && (g.x || g.z) && !b.sapan) { const a = G.a, e = G.b, ux2 = e[0] - a[0], uz2 = e[2] - a[2], l = uzak(a, e) || 1; T.s = kis(T.s + (g.x * ux2 + g.z * uz2) / l / l * 2.2 * dt, 0, 1); }
+    const h = [q[0] + n[0] * .22, q[1] - .8 + Math.max(0, n[1]) * .3, q[2] + n[2] * .22]; for (let i = 0; i < 3; i++) { p[i] += (h[i] - p[i]) * k; v[i] = 0; } b.yer = false; b.zemin = null; b.uz = false;
+    if (n[0] || n[2]) b.yaw = donus(b.yaw, Math.atan2(-n[0], -n[2]), dt * 10); if (g.zip) { b.tut = { g: null, bos: 1 }; b.tut = null; v[1] = kar(S.zip, b.w); ol.push('zipla'); b.ucus = 0; b.zb = 0; b.sers = 0; b.tutBek = .25; g.tut = false; }
+    return;
+  }
+
+  // yürüme
+  const uzg = -(g.x * ux + g.z * uz), hiz = kar(S.hiz, b.w) * (uzg > 0 && b.yer ? 1 - .92 * uzg * kis((d - 4.5) / 8, 0, 1) : 1), sabit = b.tut || b.sapan || b.sers, gx = sabit ? 0 : g.x, gz = sabit ? 0 : g.z, kay = b.zemin?.slip || 0;
+  let iv = b.yer ? S.ivme * (1 - .85 * kay) : b.ucus > 0 ? 7 : gx || gz ? S.havaIvme : 3; if (b.sers) iv = b.yer ? 10 : 1; if (b.tut) iv = 30 + 90 * b.w;
+  if (!(b.ucus > 0 && !gx && !gz)) { let ax = gx * hiz - v[0], az = gz * hiz - v[2]; const a = Math.hypot(ax, az), m = iv * dt; if (b.ucus > 0) { ax = gx * iv; az = gz * iv; v[0] += ax * dt; v[2] += az * dt; } else { if (a > m) { ax *= m / a; az *= m / a; } v[0] += ax; v[2] += az; } }
+  if (gx || gz) b.yaw = donus(b.yaw, Math.atan2(gx, gz), dt * 13);
+  // zıplama
+  b.coy = b.yer ? .1 : Math.max(0, b.coy - dt); b.zb = g.zip ? .13 : Math.max(0, b.zb - dt);
+  if (b.zb > 0 && b.coy > 0 && !sabit) { v[1] = kar(S.zip, b.w); b.yer = false; b.zemin = null; b.coy = b.zb = 0; b.zk = true; ol.push('zipla'); }
+  if (b.zk && v[1] > 0 && !g.zipBas) { v[1] *= .55; b.zk = false; } if (v[1] <= 0) b.zk = false;
+  v[1] -= S.G * dt; if (ruz) for (let i = 0; i < 3; i++) v[i] += ruz[i] * dt;
+
+  // lastik
+  if (d > S.RAHAT && b.ucus <= 0 && !o.toplaY) {
+    const tek = capaO || o.yer && !b.yer ? 1 : .6, F = S.YAY * (d - S.RAHAT) * tek / (capaO && !b.yer ? 1 : kutle), goz = v[0] * ux + v[1] * uy + v[2] * uz, son = S.SONUM * goz * (goz < 0 ? 1 : .35);
+    let a = Math.min(F, b.yer ? 20 : 48) - son; if (b.tut) a = Math.max(0, a - (18 + 90 * b.w)); else if (b.yer && !gx && !gz) a = Math.max(0, a - 26);
+    if (a > 0) { v[0] += ux * a * dt; v[1] += uy * a * dt * (b.yer ? .6 : 1); v[2] += uz * a * dt; }
+  }
+  if (d > S.SINIR) { const goz = v[0] * ux + v[1] * uy + v[2] * uz; if (goz < 0) { v[0] -= ux * goz; v[1] -= uy * goz; v[2] -= uz * goz; } const f = (d - S.SINIR) * (capaO ? 1 : .5) * .2; p[0] += ux * f; p[1] += uy * f; p[2] += uz * f; b.ucus = 0; }
+  if (b.tut && b.yer && Math.hypot(v[0], v[2]) < .05) v[0] = v[2] = 0;
+  const hm = boy3(v); if (hm > 30) { v[0] *= 30 / hm; v[1] *= 30 / hm; v[2] *= 30 / hm; }
+
+  // hareket ve çarpışma
+  const yerdeydi = b.yer, dusV = v[1], ns = Math.max(1, Math.ceil(boy3(v) * dt / .14)), h = dt / ns; b.yer = false; let z = null, zy = 0;
+  for (let k = 0; k < ns; k++) {
+    p[0] += v[0] * h; p[1] += v[1] * h; p[2] += v[2] * h;
+    for (let it = 0; it < 2; it++) for (const c of D.C) {
+      const X = p[0] - c.c[0], Y = p[1] + .5 - c.c[1], Z = p[2] - c.c[2], rr = c._r + .85; if (X * X + Y * Y + Z * Z > rr * rr) continue;
+      if (c.oneWay && (v[1] > .1 || mesafe(c, p[0], p[1] + .12, p[2]) < 0)) continue;
+      for (let s = 0; s < 2; s++) {
+        const m = mesafe(c, p[0], p[1] + (s ? S.BOY - S.R : S.R), p[2]); if (m >= S.R) continue; const e = S.R - m, nx = N[0], ny = N[1], nz = N[2];
+        if (s === 0 && ny > S.EGIM) { p[1] += e / ny; if (c.bounce && v[1] < -3) { v[1] = -v[1] * c.bounce; ol.push('yay'); continue; } if (!z || ny > zy) { z = c; zy = ny; b.n = [nx, ny, nz]; } if (v[1] < 0) v[1] = 0; b.yer = v[1] < 2; }
+        else { p[0] += nx * e; p[1] += ny * e; p[2] += nz * e; const vn = v[0] * nx + v[1] * ny + v[2] * nz; if (vn < 0) { v[0] -= nx * vn; v[1] -= ny * vn; v[2] -= nz * vn; if (b.ucus > 0 && vn < -5) ol.push('carpma'); } }
+      }
+    }
+  }
+  if (!b.yer && yerdeydi && v[1] <= 0 && v[1] > -3) { // inişte yere yapışık kal
+    for (const c of D.C) { const X = p[0] - c.c[0], Y = p[1] - c.c[1], Z = p[2] - c.c[2], rr = c._r + .6; if (X * X + Y * Y + Z * Z > rr * rr || c.oneWay) continue; const m = mesafe(c, p[0], p[1] + S.R - .16, p[2]); if (m < S.R && N[1] > S.EGIM) { p[1] -= .16 - (S.R - m) / N[1]; z = c; b.yer = true; v[1] = 0; b.n = [...N]; break; } }
+  }
+  if (b.yer) { if (!yerdeydi && dusV < -2) { b.kon = .4; b.konH = -dusV; ol.push('kondu'); } b.zemin = z; b.ucus = 0; } else b.zemin = null;
+  if (!b.yer && b.tut && !b.tut.g) b.tut = null;
+}
+export const donus = (a, h, k) => { const f = Math.atan2(Math.sin(h - a), Math.cos(h - a)); return a + f * Math.min(1, k); };
+
+export function animAdi(b, o) {
+  if (b.kazandi) return 'win'; if (b.sers) return 'fall'; if (b.topla) return 'launch'; if (b.sapan) return 'stretch';
+  if (b.tut?.g) return 'hang'; if (b.tut) return 'grab'; if (b.ucus > .05) return 'launch';
+  if (b.yer) return Math.hypot(b.v[0], b.v[2]) > .35 ? 'move' : b.kon ? 'land' : 'idle';
+  return b.v[1] > 0 ? 'jump' : b.mes > S.RAHAT + 1 && o && capali(o) && o.p[1] > b.p[1] + 1.5 ? 'hang' : 'fall';
+}

@@ -1,0 +1,12 @@
+node_modules/
+cikti/
+ana/parca/
+ana/kaynak/parcalar.js
+ana/exe/oyun.html
+surum/
+deneme/
+tadi-kacti-karakter/
+__pycache__/
+*.log
+*.exe
+*.blend1

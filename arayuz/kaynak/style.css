@@ -1,0 +1,94 @@
+.ct{position:absolute;inset:0;overflow:hidden;font:500 max(11px,min(1vw,1.7778vh))/1.4 "CT Duz",sans-serif;color:#fff1dc;user-select:none;pointer-events:none;--red:#e23f28;--mus:#ffc233;--petrol:#0b3a45;--ink:#22303a;--cream:#fff1dc;z-index:10}
+.ct *{box-sizing:border-box;margin:0}
+.ct button,.ct input,.ct select{font:inherit;color:inherit;background:none;border:0;padding:0;outline:0;letter-spacing:inherit}
+.ct .scr{position:absolute;inset:0;pointer-events:auto;opacity:0;transition:opacity .28s;visibility:hidden}
+.ct .scr.on{opacity:1;visibility:visible}
+.ct .band{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;overflow:visible;transition:opacity .15s}
+.ct .band path{fill:none;stroke-linejoin:round}.ct .band-a{stroke:#f0452b}.ct .band-b{stroke:#ff9c84;transform:translate(-.5px,-1.2px)}.ct .band-sh{stroke:rgba(5,20,26,.38);transform:translate(2px,4px)}
+.ct .dar{font-family:"CT Dar",sans-serif;font-weight:800;line-height:1}
+.ct .knob,.ct button{cursor:pointer}
+/* ana menü */
+.ct .menu:before{content:"";position:absolute;inset:0 38% 0 0;background:linear-gradient(90deg,rgba(6,34,41,.78),rgba(6,34,41,.55) 55%,transparent)}
+.ct .menu .col{position:absolute;left:6em;top:3.4em;bottom:3em;width:36em;display:flex;flex-direction:column;justify-content:space-between}
+.ct .logo{font-size:1em}.ct .logo canvas{display:block;width:32em;margin-left:-1.6em;transform:rotate(-2.2deg);transform-origin:20% 0;filter:drop-shadow(0 .5em .6em rgba(3,18,24,.5))}
+.ct .list{display:flex;flex-direction:column;align-items:flex-start;gap:.1em;margin-left:-1.1em}
+.ct .list button{font:800 3.05em/1 "CT Dar",sans-serif;padding:.17em .42em .2em;border-radius:.4em;transition:transform .16s,color .16s;transform-origin:0 50%;text-align:left}
+.ct .list button.cur{color:var(--mus);transform:translateX(.18em)}
+.ct .desc{font-size:1.35em;min-height:1.5em;color:#cfe6e6}
+/* geri ve ipucu */
+.ct .geri{position:absolute;left:1.2em;top:.8em;z-index:2;font:800 1.9em/1 "CT Dar",sans-serif;padding:.4em .8em .45em .6em;border-radius:.6em;display:flex;gap:.45em;align-items:center;background:rgba(6,34,41,.62)}
+.ct .geri svg{width:.9em}
+.ct .hint{position:absolute;right:2em;bottom:1.6em;padding:.6em 1em .7em;border-radius:.8em;background:rgba(6,34,41,.72);display:flex;gap:1.6em;font-size:1.1em;color:#d9ebe9;pointer-events:none}
+.ct .hint span,.ct .row{display:flex;align-items:center;gap:.5em}
+.ct kbd{font:800 1.1em/1 "CT Dar",sans-serif;min-width:1.7em;padding:.28em .45em .32em;text-align:center;border-radius:.35em;background:var(--cream);color:var(--ink);box-shadow:0 .18em 0 #c9b38f;white-space:nowrap;display:inline-block}
+/* bakım etiketi */
+.ct .label{color:var(--ink);background:repeating-linear-gradient(0deg,rgba(40,60,70,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(40,60,70,.03) 0 1px,transparent 1px 4px),linear-gradient(100deg,#f4f2ec,#fff 42%,#eeebe3);border-radius:.25em;position:absolute;padding:3.6em 3em 2.4em;box-shadow:0 1.2em 2.4em rgba(3,18,24,.45),0 .15em .3em rgba(3,18,24,.4)}
+.ct .label:before{content:"";position:absolute;left:0;right:0;top:0;height:2em;background:linear-gradient(rgba(34,48,58,.16),rgba(34,48,58,.02) 70%,rgba(34,48,58,.14));border-radius:.25em .25em 0 0}
+.ct .label:after{content:"";position:absolute;left:1.1em;right:1.1em;top:.95em;border-top:.2em dashed var(--red)}
+.ct .label h2{font:800 3em/1 "CT Dar",sans-serif;margin-bottom:.4em}
+.ct .settings .label{left:50%;top:50%;width:66em;transform:translate(-50%,-50%);display:grid;grid-template-columns:34em 1fr;column-gap:3.4em;max-height:92%}
+.ct .settings h2{grid-column:1/-1}
+.ct .settings h3{font:800 1.7em/1 "CT Dar",sans-serif;margin:.45em 0 .5em}
+.ct .opt{display:grid;grid-template-columns:2.6em 10.5em 1fr;align-items:center;gap:.8em;width:100%;padding:.42em .7em;margin-left:-.7em;border-radius:.7em;text-align:left;cursor:pointer}
+.ct .opt svg{width:2.5em;height:2.5em;stroke:var(--ink);fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;display:block}
+.ct .opt b{font-weight:700;font-size:1.15em}
+.ct .slider{height:1.9em;position:relative;touch-action:none}
+.ct .slider i{position:absolute;left:0;right:0;top:.82em;height:.28em;border-radius:1em;background:#c9cfd0}
+.ct .slider u{position:absolute;left:0;top:.72em;height:.48em;border-radius:1em;background:var(--red)}
+.ct .slider s{position:absolute;top:.1em;width:.85em;height:1.75em;margin-left:-.42em;border-radius:.2em;background:linear-gradient(90deg,#e6a51c,#ffd05c 45%,#e6a51c);box-shadow:0 .15em .3em rgba(20,30,40,.4)}
+.ct .slider s:after{content:"";position:absolute;left:-.05em;right:-.05em;top:.55em;height:.18em;background:#9aa4a8}
+.ct .pick{display:flex;align-items:center;justify-content:space-between;font:800 1.45em/1 "CT Dar",sans-serif}
+.ct .pick svg{width:.8em;height:.9em;fill:var(--ink);stroke:none}
+.ct table{border-collapse:collapse;width:100%}.ct td,.ct th{padding:.3em .4em .3em 0;text-align:left;font-size:1.05em;font-weight:500;border-bottom:1px solid rgba(34,48,58,.14);white-space:nowrap}.ct th{font-weight:700}
+.ct td kbd{background:var(--ink);color:#fff;box-shadow:none;font-size:1em;padding:.2em .4em .24em}
+.ct .emek{margin-top:1.6em;font-size:1em;line-height:1.5;color:#4b5b63}
+/* oda */
+.ct .lobby .label{left:7em;top:50%;width:41em;transform:translateY(-50%) rotate(-.6deg);min-height:28em;display:flex;flex-direction:column}
+.ct .big{display:block;text-align:left;padding:.9em 1.2em 1em;margin:.2em 0 .2em -1.2em;border-radius:1em;width:calc(100% + 2.4em)}
+.ct .big b{display:block;font:800 2.5em/1.05 "CT Dar",sans-serif}.ct .big span{font-size:1.2em;color:#4b5b63}
+.ct .kod{display:flex;gap:.8em;margin:1em 0 1.3em;width:max-content;max-width:100%;padding:.55em;margin-left:-.55em;border-radius:1em;position:relative}
+.ct .kod div{width:1.24em;height:1.5em;font:900 4.5em/1.5 "CT Dar",sans-serif;text-align:center;color:var(--red);background:#fffdf6;border-radius:.12em;outline:.035em dashed #b9b2a2;outline-offset:-.09em;box-shadow:0 .03em .08em rgba(20,30,40,.35)}
+.ct .kod div.im{animation:ct-im 1s steps(2) infinite}@keyframes ct-im{50%{background:#ffe9b8}}
+.ct .kod input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text}
+.ct .btn{font:800 1.9em/1 "CT Dar",sans-serif;background:var(--ink);color:#fff;border-radius:.55em;padding:.5em .9em .55em;margin-right:.6em}
+.ct .btn.pr{background:var(--red)}.ct .btn[disabled]{opacity:.4;cursor:default}
+.ct .st{font-size:1.3em;margin:0 0 1em;color:#3b4b54}.ct .st.err{color:#b3200c;font-weight:700}
+.ct .acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:.8em 0}
+/* bölümler */
+.ct .chapters h1,.ct .socks h1{position:absolute;left:0;right:0;top:.62em;text-align:center;font:800 3.6em/1 "CT Dar",sans-serif;text-shadow:0 .06em .2em rgba(3,18,24,.55);pointer-events:none}
+.ct .tw{position:absolute;border-radius:1em}
+.ct .kilit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 1.9em/1 "CT Dar",sans-serif;padding:.6em .9em .65em;border-radius:.6em;background:rgba(6,34,41,.88);display:grid;justify-items:center;gap:.35em}.ct .kilit svg{width:1.9em}.ct .kilit.acil{animation:ct-ac .7s .35s both}@keyframes ct-ac{35%{opacity:1;transform:translate(-50%,-62%) rotate(-8deg)}100%{opacity:0;transform:translate(-50%,90%) rotate(16deg)}}
+.ct .info{position:absolute;left:50%;bottom:2.2em;transform:translateX(-50%);width:52em;padding:1.1em 1.8em 1.2em;border-radius:1.2em;background:rgba(6,34,41,.86);display:grid;grid-template-columns:1fr auto;gap:0 2em;align-items:center;pointer-events:none}
+.ct .info b{font:800 2.7em/1 "CT Dar",sans-serif}.ct .info p{font-size:1.25em;color:#d5e8e6;margin-top:.25em}
+.ct .info .pegs svg{width:1.7em;height:3em}.ct .info .t{font-size:1.15em;text-align:right;white-space:nowrap}
+.ct .shake{animation:ct-sh .36s}@keyframes ct-sh{20%,60%{margin-left:-.5em}40%,80%{margin-left:.5em}}
+.ct .pegs{display:flex;gap:.5em}.ct .peg0{opacity:.45;filter:grayscale(1)}
+/* çorap seçimi */
+.ct .slot{position:absolute;bottom:2.4em;width:29em;padding:1em 1.4em 1.1em;border-radius:1.2em;background:rgba(6,34,41,.88);text-align:center;transform:translateX(-50%)}
+.ct .slot small{font-size:1.1em;color:#bcd9d8}.ct .slot b{display:block;font:800 2.5em/1.05 "CT Dar",sans-serif}.ct .slot p{font-size:1.15em;min-height:1.4em}.ct .slot b.uz{font-size:1.95em;line-height:1.35}.ct .rk{display:flex;justify-content:center;gap:.9em;margin-top:.8em}.ct .rk button{width:2.3em;height:2.3em;border-radius:50%;box-shadow:inset 0 0 0 .16em rgba(255,241,220,.35)}.ct .rk .sec{box-shadow:inset 0 0 0 .2em var(--cream),inset 0 0 0 .38em rgba(6,34,41,.75)}
+.ct .slot .ar{position:absolute;top:1.3em;width:3.4em;height:3.4em;border-radius:50%;background:var(--red);display:grid;place-items:center}.ct .slot .ar svg{width:1.3em;fill:#fff}
+.ct .slot .ar.l{left:1em}.ct .slot .ar.r{right:1em}
+/* oyun içi */
+.ct .hud{pointer-events:none}
+.ct .ip{position:absolute;left:50%;top:1.2em;width:34em;transform:translateX(-50%)}.ct .ip svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 .15em .2em rgba(3,18,24,.55))}
+.ct .sure{position:absolute;right:1.5em;top:.7em;font:800 2.1em/1 "CT Dar",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 .06em .22em rgba(3,18,24,.85)}
+.ct .cift{position:absolute;left:50%;bottom:1.2em;width:25em;transform:translateX(-50%)}.ct .cift svg{width:100%;overflow:visible;display:block;filter:drop-shadow(0 .2em .25em rgba(3,18,24,.55))}
+.ct .cift text{font:800 17px "CT Dar",sans-serif;fill:#fff1dc;text-anchor:middle;paint-order:stroke;stroke:#0b3a45;stroke-width:4px;stroke-linejoin:round}
+.ct .prompt{position:absolute;left:50%;bottom:7.4em;transform:translateX(-50%);padding:.45em .9em .5em .55em;border-radius:.8em;background:rgba(6,34,41,.86);font:800 1.6em/1 "CT Dar",sans-serif;display:flex;gap:.55em;align-items:center;opacity:0;transition:opacity .15s}.ct .prompt.on{opacity:1}
+.ct .toasts{position:absolute;left:50%;top:6.4em;transform:translateX(-50%);display:flex;flex-direction:column;gap:.5em;align-items:center;z-index:8}
+.ct .toast{background:var(--mus);color:var(--ink);font:800 1.8em/1.05 "CT Dar",sans-serif;padding:.4em .9em .48em;border-radius:.5em;box-shadow:0 .3em .7em rgba(3,18,24,.4);animation:ct-t 2.6s both;text-align:center}
+@keyframes ct-t{0%{opacity:0;transform:translateY(-1em) scale(.9)}9%{opacity:1;transform:translateY(.12em) scale(1.03)}14%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.5em)}}
+/* duraklatma, bitiş, yükleme */
+.ct .pause,.ct .settings.oyunda{background:rgba(6,30,37,.62)}
+.ct .pause .label{left:50%;top:50%;width:30em;transform:translate(-50%,-50%) rotate(-.8deg)}
+.ct .pause .list button{font-size:2.3em}.ct .pause .list button.cur{color:var(--red)}
+.ct .finish{background:radial-gradient(ellipse at 50% 40%,rgba(6,34,41,.5),rgba(6,30,37,.86));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5em}
+.ct .finish .baslik canvas{display:block;height:15em;max-width:92vw;filter:drop-shadow(0 .5em .6em rgba(3,18,24,.5))}
+.ct .askı{position:relative;display:flex;gap:4.4em;padding-top:.6em}.ct .askı:before{content:"";position:absolute;left:-6em;right:-6em;top:2em;height:.3em;border-radius:1em;background:var(--cream)}
+.ct .askı div{width:9em;text-align:center;font-size:1.15em;position:relative}.ct .askı svg{width:2.4em;height:4.2em;display:block;margin:0 auto .4em;position:relative}
+.ct .askı .tak svg{animation:ct-pg .42s cubic-bezier(.3,1.6,.5,1) both}@keyframes ct-pg{0%{transform:translateY(-4em) rotate(-24deg);opacity:0}}
+.ct .skor{display:flex;gap:3.5em}.ct .skor div{text-align:center;font-size:1.15em;color:#cfe6e6}.ct .skor b{display:block;font:800 2.9em/1 "CT Dar",sans-serif;color:var(--cream);font-variant-numeric:tabular-nums}.ct .skor em{font-style:normal;font-weight:700;color:var(--mus)}
+.ct .finish .acts{margin:.2em 0 0;justify-content:center}.ct .finish .btn{background:rgba(255,241,220,.16);margin:0 .3em}.ct .finish .btn.pr{background:var(--red)}
+.ct .load{background:#0b3a45;display:grid;place-items:center}.ct .load svg{width:17em;height:17em}.ct .load{text-align:center}.ct .load small{font-size:1.3em;color:#bcd9d8;display:block;margin-top:.5em}.ct .load p{font:800 3em/1 "CT Dar",sans-serif;margin-top:.7em;text-align:center}
+.ct .perde{position:absolute;inset:0;background:#0b3a45;transition:opacity .5s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ct *{animation-duration:.01s!important;transition-duration:.01s!important}.ct .toast{animation:none}}

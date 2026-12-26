@@ -1,0 +1,1 @@
+Kaplamalar Poly Haven, CC0 (https://polyhaven.com/license): terry_cloth (havlu), waffle_pique_cotton (petek), rough_linen (keten), cotton_jersey (penye), denim_fabric (kot), white_plaster_02 (siva), oak_veneer_01 (mese). Kumaş ve sıva griye çevrilip küçültüldü. Geri kalan bütün desen, etiket ve modeller koddan çizilir.
