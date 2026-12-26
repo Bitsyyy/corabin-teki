@@ -6,6 +6,7 @@ export const S = {
   hiz: [5.2, 3.8], zip: [8.77, 6.58], ivme: 46, havaIvme: 20, EGIM: Math.cos(40 * Math.PI / 180),
   RAHAT: 3, GERME: 8, SINIR: 14, YAY: 12, SONUM: 1.6, TUT: 1.2,
   SAPAN_DUZ: 16, SAPAN_DIK: 19.7, SAPAN_SURE: .8, CAPA_KURU: .88, UCAN_ISLAK: .57, KENDI_KURU: 1 / 70, KUTLE: [1, 2.3], CAP: .34,
+  ISLAK_UZAK: .18, ISLAK_UZA: 3, SIKMA: .3, // ıslak ortak: yatayda daha hızlı fırlatır, ıslak lastik daha çok uzar; ıslak çorap fırlarken suyu sıkılır
 };
 const kis = (v, a, b) => v < a ? a : v > b ? b : v, kar = (c, w) => c[0] + (c[1] - c[0]) * w;
 const boy3 = a => Math.hypot(a[0], a[1], a[2]);
@@ -62,10 +63,12 @@ export const yeniCorap = () => ({ p: [0, 0, 0], v: [0, 0, 0], yaw: 0, yer: false
 export const bosTus = () => ({ x: 0, z: 0, zip: false, zipBas: false, tut: false, sapan: false, topla: false, yon: [0, .6, .8] });
 export const capali = b => !!b.tut;
 
-// Sapanın çıkış hızı
+// Islanan çift lastiği daha çok uzatır
+export const sinir = (b, o) => S.SINIR + S.ISLAK_UZA * kis(Math.max(b.w, o.w) * 1.25, 0, 1);
+// Sapanın çıkış hızı. Islak ortak yalnız uzaklık katar, yüksekliği değiştirmez
 export function sapanHiz(b, o, yon, k = 1) {
   const e = Math.max(0, yon[1]), h = S.SAPAN_DUZ + (S.SAPAN_DIK - S.SAPAN_DUZ) * e * e, saglam = !o.tut || o.tut.g ? 1 : S.CAPA_KURU + (1 - S.CAPA_KURU) * kis(o.w * 1.6, 0, 1);
-  const v = h * saglam * (1 - (1 - S.UCAN_ISLAK) * kis(b.w * 1.25, 0, 1)) * (.35 + .65 * k); return [yon[0] * v, yon[1] * v, yon[2] * v];
+  const v = h * saglam * (1 - (1 - S.UCAN_ISLAK) * kis(b.w * 1.25, 0, 1)) * (.35 + .65 * k), y = v * (1 + S.ISLAK_UZAK * kis(o.w * 1.25, 0, 1)); return [yon[0] * y, yon[1] * v, yon[2] * y];
 }
 export function konum(b, p, yaw) { b.p = [...p]; b.v = [0, 0, 0]; if (yaw !== undefined) b.yaw = yaw; b.iyi = null; b.icS = 0; b.tut = null; b.tutK = false; b.ucus = b.topla = b.sapan = 0; b.toplaY = null; b.yer = false; b.zemin = null; }
 
@@ -127,10 +130,11 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
   b.uzan = null; if (g.tut && !b.tut && !b.yer && !cekis && !b.sers && b.ucus < 1.45 && !b.tutBek) { const t = D.tutamak(p, S.UZAN); if (t) { b.uzan = t; const q = tutYer(t.g, 0, 0, 0, t.s), x = q[0] - p[0], y = q[1] - .75 - p[1], z = q[2] - p[2], l = Math.hypot(x, y, z) || 1, a = S.UZAN_CEK * dt / l; v[0] += x * a; v[1] += y * a; v[2] += z * a; } }
 
   // sapan
-  const olur = !cekis && capaO && d < S.SINIR && !b.sers && (b.yer || b.tut); b.sapanOlur = olur;
+  const olur = !cekis && capaO && d < sinir(b, o) && !b.sers && (b.yer || b.tut) && !(b.yer && b.zemin?.sapansiz); b.sapanOlur = olur;
   if (g.sapan && olur) { if (!b.sapan) ol.push('germe'); b.sapan = Math.min(1, b.sapan + dt / S.SAPAN_SURE); b.yaw = donus(b.yaw, Math.atan2(g.yon[0], g.yon[2]), dt * 14); }
   else if (b.sapan) {
-    if (olur && !g.sapan && b.sapan > .12) { const h = sapanHiz(b, o, g.yon, b.sapan); for (let i = 0; i < 3; i++) v[i] = h[i]; p[1] += .05; b.tut = null; b.yer = false; b.zemin = null; b.ucus = 1.6; b.coy = 0; b.sapan = 0; ol.push('firladi'); }
+    if (olur && !g.sapan && b.sapan > .12) { const h = sapanHiz(b, o, g.yon, b.sapan); for (let i = 0; i < 3; i++) v[i] = h[i]; p[1] += .05; b.tut = null; b.yer = false; b.zemin = null; b.ucus = 1.6; b.coy = 0; ol.push('firladi');
+      if (b.w > .05) { const w = b.w; b.w = Math.max(0, w - S.SIKMA * b.sapan); ol.push('sikildi'); if (w >= .5 && b.w < .5) ol.push('kurudu'); } b.sapan = 0; }
     b.sapan = 0;
   }
   if (b.tut?.g) { // tutamakta sarkaç: tuşlarla sallanır, bırakınca hızı kalır
@@ -169,7 +173,7 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
     let a = Math.min(F, b.yer ? 20 : 48) - son; if (b.tut) a = Math.max(0, a - (18 + 90 * b.w)); else if (b.yer && !gx && !gz) a = Math.max(0, a - 26);
     if (a > 0) { v[0] += ex * a * dt; v[1] += ey * a * dt * (b.yer ? .6 : 1); v[2] += ez * a * dt; }
   }
-  if (d > S.SINIR) { const goz = v[0] * ux + v[1] * uy + v[2] * uz; if (goz < 0) { v[0] -= ux * goz; v[1] -= uy * goz; v[2] -= uz * goz; } const f = (d - S.SINIR) * (capaO ? 1 : .5) * .2; p[0] += ux * f; p[1] += uy * f; p[2] += uz * f; b.ucus = 0; }
+  const en = sinir(b, o); if (d > en) { const goz = v[0] * ux + v[1] * uy + v[2] * uz; if (goz < 0) { v[0] -= ux * goz; v[1] -= uy * goz; v[2] -= uz * goz; } const f = (d - en) * (capaO ? 1 : .5) * .2; p[0] += ux * f; p[1] += uy * f; p[2] += uz * f; b.ucus = 0; }
   if (b.tut && b.yer && Math.hypot(v[0], v[2]) < .05) v[0] = v[2] = 0;
   const hm = boy3(v); if (hm > 30) { v[0] *= 30 / hm; v[1] *= 30 / hm; v[2] *= 30 / hm; }
 

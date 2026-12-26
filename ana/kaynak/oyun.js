@@ -3,10 +3,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { S, Dunya, yeniCorap, bosTus, adim, konum, sapanHiz, animAdi, tutYer, capali, mesafe, NRM } from './fizik.js';
+import { S, Dunya, yeniCorap, bosTus, adim, konum, sapanHiz, sinir, animAdi, tutYer, capali, mesafe, NRM } from './fizik.js';
 import { Tuslar, kolSayisi } from './tus.js';
 import { Ag } from './ag.js';
-import { eklerKur } from './ekler.js'; import { lastikYap } from './lastik.js'; import { Ip } from './ip.js';
+import { eklerKur } from './ekler.js'; import { lastikYap } from './lastik.js'; import { nisanYap } from './nisan.js'; import { Ip } from './ip.js';
 import { harita, createSock, KARAKTERLER, createUI, createAudio, yukle, SES_TABAN } from './parcalar.js';
 
 const kis = (v, a, b) => v < a ? a : v > b ? b : v, V = a => new THREE.Vector3(a[0], a[1], a[2]);
@@ -34,13 +34,13 @@ async function basla({ chapter, mode, tur }, uzaktan = false) {
   const sec = secim(), k = [0, 1].map(i => { const s = createSock(THREE, { ...sec[i], tek: i ? 'sag' : 'sol', fur: ayar.quality !== 'low' }); sahne.add(s.group); return s; });
   const c = [yeniCorap(), yeniCorap()], lastik = lastikYap(THREE), yol = new Ip(); sahne.add(lastik.o); c.forEach((b, i) => { b.no = i; b.ip = yol; });
   const D = new Dunya(m); D.t = mode === 'online' ? ag.zaman() : 0;
-  B = { ad: chapter, mod: mode, tur, m, D, sahne, c, k, lastik, yol, aktif: mode === 'online' ? (ag.ev ? 0 : 1) : 0, sure: 0, dusus: 0, top: new Set(), cp: 0, bitti: 0, birik: 0, kam: [kamera(), kamera()], nis: nisan(sahne), ip: ipucu(sahne), don: [], ses: [], uzakT: 0, uz: null, adimS: [0, 0] };
+  B = { ad: chapter, mod: mode, tur, m, D, sahne, c, k, lastik, yol, aktif: mode === 'online' ? (ag.ev ? 0 : 1) : 0, sure: 0, dusus: 0, top: new Set(), cp: 0, bitti: 0, birik: 0, kam: [kamera(), kamera()], nis: [nisanYap(THREE, sahne), nisanYap(THREE, sahne)], ip: ipucu(sahne), don: [], ses: [], uzakT: 0, uz: null, adimS: [0, 0] };
   surumY.style.display = 'none'; c.forEach((b, i) => { const s = m.spawns[i] || m.spawns[0]; konum(b, s.p, s.yaw); }); B.kam.forEach((q, i) => { q.yaw = m.spawns[i]?.yaw ?? m.spawns[0].yaw ?? 0; q.p.copy(V(c[i].p)); });
   for (const l of m.loops || m.sesler || []) { const n = l.name || l.id; if (['tente', 'yay', 'cekmece'].includes(n)) continue; try { B.ses.push(ses.loop(n, { pos: l.p })); } catch { /* bilinmeyen ses */ } } try { B.ses.push(ses.loop('room', {})); } catch { /* */ } B.gerS = ses.loop('elastic_stretch', {}); B.gerS?.set?.({ tension: 0, volume: 0 }); ses.music(MUZIK[chapter] || 'laundry');
   B.ek = eklerKur({ THREE, eklenti, renderer, sahne, m, D, c, k, lastik, yol, ses, ui, ad: chapter, mod: () => B?.mod, aktif: () => B?.aktif, kuran: () => B?.mod !== 'online' || !!ag.ev, yolla: x => { if (B?.mod === 'online') oyunYolla({ t: 'ek', ...x }); }, olay: (i, a) => olay(c[i], i, a), don: () => noktayaDon(), cp: () => B?.cp, ayar: () => ayar, kam: () => B?.kam, dene: SINAMA }, SINAMA && window.__ekler || undefined);
-  while (m.checkpoints?.[B.cp] && kutuda(m.checkpoints[B.cp], m.spawns[0].p)) B.cp++; B.kam.forEach(q => { q.k.far = m.env?.far || 400; q.k.updateProjectionMatrix(); }); if (m.intro) B.kam.forEach(q => { q.giris = 3; }); ui.runStart?.({ chapter, mode, map: m, scene: sahne, elastic: lastik, found: B.top }); renderer.compile?.(sahne, B.kam[0].k); duruyor = false; ui.loading?.(1); tus.ac(true); if (uzaktan) ag.yolla({ t: 'hazir', r: tur });
+  while (m.checkpoints?.[B.cp] && kutuda(m.checkpoints[B.cp], m.spawns[0].p)) B.cp++; B.kam.forEach(q => { q.k.far = m.env?.far || 400; q.k.updateProjectionMatrix(); }); if (m.intro) B.kam.forEach(q => { q.giris = 3; }); ui.runStart?.({ chapter, mode, map: m, scene: sahne, elastic: lastik, found: B.top }); renderer.compile?.(sahne, B.kam[0].k); molada = duruyor = false; if (mode === 'online' && !ag.bagli) tekKal(); ui.loading?.(1); tus.ac(true); if (uzaktan) ag.yolla({ t: 'hazir', r: tur });
 }
-function bitir() { if (!B) return; B.ek?.at(); surumY.style.display = ''; for (const s of B.ses) s?.stop?.(); B.gerS?.stop?.(); B.k.forEach(k => k.dispose()); B.lastik.dispose(); B.m.dispose?.(); B = null; tus.ac(false); }
+function bitir() { if (!B) return; B.ek?.at(); surumY.style.display = ''; for (const s of B.ses) s?.stop?.(); B.gerS?.stop?.(); B.k.forEach(k => k.dispose()); B.lastik.dispose(); B.nis.forEach(n => n.dispose()); B.m.dispose?.(); B = null; tus.ac(false); }
 const secim = () => { const s = ui.selection || [], v = i => { const K = KARAKTERLER[i % KARAKTERLER.length]; return { karakter: K.k, renk: K.renk?.[i % (K.renk?.length || 1)] }; }; if (B0.online && ag.sec) { const b = s[0] || v(0), o = ag.sec; return ag.ev ? [b, o] : [o, b]; } return [s[0] || v(0), s[1] || v(1)]; };
 const B0 = { online: false }, SINAMA = new URLSearchParams(location.search).has('dene');
 
@@ -50,21 +50,27 @@ const surumY = document.createElement('div'); surumY.textContent = 'Sürüm ' + 
 // ---------- çevrimiçi
 const ag = new Ag({
   saat: () => B ? B.D.t : 0, saatGeldi(s) { if (B?.mod === 'online' && !ag.ev) { const f = s - B.D.t; if (Math.abs(f) > .08) B.D.t = s; else B.D.t += f * .25; } },
-  katildi() { B0.online = true; ag.yolla({ t: 'merhaba', v: SURUM, s: ui.selection?.[0] }); ui.partner?.('joined'); if (B?.mod === 'online') ag.yolla({ t: 'basla', b: B.ad, r: B.tur }); },
-  gitti() { ag.sec = null; ui.partner?.('left'); if (B?.mod === 'online') { ui.toast?.('Ortağın bağlantısı koptu. Çorabı sende, Tab ile geçebilirsin.'); B.mod = 'solo'; B.c[1 - B.aktif].uz = false; } B0.online = false; },
+  katildi() { B0.online = true; ag.yolla({ t: 'merhaba', v: SURUM, s: ui.selection?.[0] }); const surer = !!B && !B.bitti && (B.mod === 'online' || B.koptu); ui.partner?.('joined', { oyunda: surer }); if (!surer) return; if (B.koptu) { Object.assign(B, { koptu: false, mod: 'online', aktif: 0, uz: null, uzS: 0, donus: true }); duruyor = false; } ag.yolla({ t: 'basla', b: B.ad, r: B.tur }); },
+  gitti(ayrildi = false) { ag.sec = null; if (B?.mod === 'online') tekKal(); B0.online = false; ui.partner?.('left', { ayrildi }); },
+  zayif(v) { ui.partnerState?.({ weak: v }); },
   surumFarkli(v) { ui.toast?.(`Sürümleriniz farklı: sende ${SURUM}, ortağında ${v ?? 'daha eski biri'}. İkiniz de oyunu kapatıp en yeni sürümle açın.`); },
   mesaj(m) {
     if (m.t === 'surum') return this.surumFarkli(m.v);
+    if (m.t === 'ayril') return ag.ayrildi();
     if (m.t === 'merhaba') { ag.sec = m.s; if (!ag.ev) { B0.online = true; ag.yolla({ t: 'merhaba', v: SURUM, s: ui.selection?.[0] }); ui.partner?.('joined'); } }
     else if (m.t === 'basla' && !ag.ev && BOLUM.includes(m.b)) basla({ chapter: m.b, mode: 'online', tur: m.r }, true);
     else if (m.t === 'cik' && !ag.ev) { yukleniyor++; bitir(); ui.show?.('lobby'); }
     else if (!B || B.mod !== 'online' || m.r !== B.tur) return; // önceki bölümden kalan ileti
-    else if (m.t === 'hazir') { if (B.cp) oyunYolla({ t: 'cp', n: B.cp }); if (B.bitti) oyunYolla({ t: 'bitti' }); B.ek.hepsi(); }
+    else if (m.t === 'hazir') { if (B.donus) { B.donus = false; dogur(0); oyunYolla({ t: 'don2', n: B.cp, s: B.sure, d: B.dusus }); } else if (B.cp) oyunYolla({ t: 'cp', n: B.cp }); if (molada) oyunYolla({ t: 'mola', v: 1 }); if (B.bitti) oyunYolla({ t: 'bitti' }); B.ek.hepsi(); }
+    else if (m.t === 'don2') { B.cp = m.n; B.ek?.cp(m.n); B.sure = m.s; B.dusus = m.d; dogur(B.aktif); } // kopan ortak kaldığı mandala döner
+    else if (m.t === 'mola') ui.partnerState?.({ menu: !!m.v });
     else if (m.t === 'd') uzakAl(m.d); else if (m.t === 'ek') B.ek?.al(m);
     else if (m.t === 'o') for (const x of m.o) olay(B.c[1 - B.aktif], 1 - B.aktif, x, true);
     else if (m.t === 'cp') cpKur(m.n, true); else if (m.t === 'bitti') kazan(true); else if (m.t === 'don') noktayaDon(true);
   },
 });
+let molada = false; // duraklatma menüsü açık mı; çevrimiçi oyun menü açıkken de sürer
+function tekKal() { B.mod = 'solo'; B.koptu = ag.ev; B.c[1 - B.aktif].uz = false; B.uz = null; B.uzS = 0; duruyor = molada; }
 ag.tur = 0; const oyunYolla = m => ag.yolla({ ...m, r: B.tur });
 ag.zaman = () => ag.ev || ag.fark == null ? 0 : ag.fark;
 function yollaDurum() { const b = B.c[B.aktif], y = v => Math.round(v * 1000) / 1000; oyunYolla({ t: 'd', d: [b.p.map(y), b.v.map(y), y(b.yaw), y(b.w), (b.yer ? 1 : 0) | (b.tut ? 2 : 0) | (b.tut?.g ? 4 : 0) | (b.topla ? 8 : 0) | (b.sers ? 16 : 0) | (b.ucus > 0 ? 32 : 0), y(b.sapan), b.tut?.g ? b.tut.g.id : 0, y(b.tut?.s || 0), B.sira = (B.sira || 0) + 1, b.uzan ? b.uzan.g.id : 0, y(b.uzan?.s || 0)] }); }
@@ -97,14 +103,7 @@ function parcaCiz(dt) {
   const m = new THREE.Matrix4(), c = new THREE.Color(); let n = 0; for (const o of parca) if (o.t > 0) { o.t -= dt; o.vy -= (o.su ? 14 : 1) * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; const k = Math.max(0, o.t / o.u), s = o.su ? .035 : .16 * Math.sin(k * Math.PI) + .01; m.makeScale(s, s * (o.su ? 1.6 : 1), s).setPosition(o.x, o.y, o.z); pOrtak.setMatrixAt(n, m); pOrtak.setColorAt(n++, c.set(o.su ? '#7cc8ff' : '#f3ece0')); } pOrtak.count = n; pOrtak.instanceMatrix.needsUpdate = pOrtak.instanceColor.needsUpdate = true;
 }
 
-// ---------- nişan yolu ve tutunma halkası
-function nisan(sahne) { const o = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .95, toneMapped: false }), 34); o.frustumCulled = false; o.count = 0; o.renderOrder = 5; const h = new THREE.Mesh(new THREE.RingGeometry(.34, .46, 36), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: .9, side: THREE.DoubleSide, toneMapped: false, depthWrite: false })); h.visible = false; sahne.add(o, h); return { o, h }; }
-function nisanCiz(i) {
-  const { o, h } = B.nis, b = B.c[i], r = B.c[1 - i], m = new THREE.Matrix4(); if (!b.sapan) { o.count = 0; h.visible = false; return; }
-  const v = sapanHiz(b, r, B.g[i].yon, b.sapan), p = [b.p[0], b.p[1] + .05, b.p[2]], dt = 1 / 60; let n = 0, son = false; h.visible = false;
-  for (let k = 1; k < 170 && n < 34; k++) { v[1] -= S.G * dt; for (let q = 0; q < 3; q++) p[q] += v[q] * dt; if (Math.hypot(p[0] - r.p[0], p[1] - r.p[1], p[2] - r.p[2]) > S.SINIR) son = true; const c = k > 4 && B.D.dolu(p[0], p[1] + .3, p[2], .28); if (c || son) { if (c && v[1] < 0) { h.visible = true; h.position.set(p[0], p[1] + .06, p[2]); h.rotation.x = -Math.PI / 2; } break; } if (k % 4 === 0) { const s = .085 * (1 - n / 60); m.makeScale(s, s, s).setPosition(p[0], p[1] + .4, p[2]); o.setMatrixAt(n++, m); } }
-  o.count = n; o.instanceMatrix.needsUpdate = true; o.material.color.set(b.w > .5 ? '#8fd0ff' : '#ffffff').lerp(new THREE.Color('#ffd23f'), b.sapan);
-}
+// ---------- tutunma halkası (nişan yolu: nisan.js)
 function ipucu(sahne) { const h = new THREE.Mesh(new THREE.TorusGeometry(.42, .045, 10, 36), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, depthTest: false, toneMapped: false })); h.renderOrder = 6; h.visible = false; sahne.add(h); return h; }
 
 // ---------- kamera
@@ -144,13 +143,15 @@ function oyunAdim(dt) {
   const mod = B.mod, kol = kolSayisi(), G = B.g = [bosTus(), bosTus()], [fx, fy] = tus.fare(), kk = .0022 * ayar.sensitivity;
   const bak = i => { const q = B.kam[i]; q.yaw -= fx * kk; q.pit = kis(q.pit - fy * kk * (ayar.invertY ? -1 : 1), -1.25, 1.1); };
   if (B.bitti || B.ek.kilit()) { /* girdi yok */ }
+  else if (mod === 'online' && molada) G[B.aktif].tut = true; // menüdeyken çorap olduğu yere tutunur
   else if (mod === 'local') { bak(0); const h0 = tus.oku(0, kol.length > 1 ? kol[0] : -1, true), h1 = tus.oku(1, kol.length ? kol.at(-1) : -1, false); G[0] = girdi(h0, B.kam[0], dt); G[1] = girdi(h1, B.kam[1], dt); const q = B.kam[1]; if (kol.length === 0) { if (h1.x && !h1.sapan) q.yaw -= h1.x * dt * 1.5; if (h1.sapan) { q.yaw -= h1.x * dt * 1.6; q.pit = kis(q.pit + h1.y * dt * .9, -.7, .8); } else q.pit += (-.33 - q.pit) * Math.min(1, dt * 1.5); } if (h0.don || h1.don) noktayaDon(); if (h1.dur || h0.dur) dur(); }
   else { const i = B.aktif; bak(i); const h = tus.oku(0, kol.length ? kol[0] : -1, true); if (h.dur) return dur(); if (h.don) noktayaDon(); if (h.gec && mod === 'solo') { const y = 1 - i; B.kam[y].yaw = B.kam[i].yaw; B.kam[y].pit = B.kam[i].pit; B.kam[y].p.copy(B.kam[i].p); B.kam[y].u = B.kam[i].u; B.kam[y].giris = 0; B.aktif = y; ses.play('ui_move', {}); } G[B.aktif] = girdi(h, B.kam[B.aktif], dt); if (mod === 'solo') G[1 - B.aktif].tut = true; }
+  if (mod === 'online' && !B.uz) G[1 - B.aktif].tut = true; // ortağın ilk iletisi gelene kadar
   tus.son(); B.birik = Math.min(.1, B.birik + dt); let ilk = true;
   while (B && B.birik >= S.ADIM) { B.birik -= S.ADIM; B.D.adim(S.ADIM); for (let i = 0; i < 2; i++) { const b = B.c[i]; if (b.uz) { uzakAdim(b, S.ADIM); continue; } if (!ilk) G[i].zip = false; if (!B.ek.once(i, G[i], S.ADIM)) adim(b, B.c[1 - i], G[i], B.D, S.ADIM); dususBak(b); if (b.olay.length) { const l = b.olay.splice(0); if (mod === 'online') oyunYolla({ t: 'o', o: l }); for (const a of l) olay(b, i, a); } } if (B) B.ek.adim(S.ADIM); if (B) B.yol.adim(bag(B.c[0]), bag(B.c[1]), B.D, S.ADIM); ilk = false; }
   if (mod === 'online' && (B.uzakT += dt) > 1 / 30) { B.uzakT = 0; yollaDurum(); }
   for (const q of B.m.pickups || []) if (!B.top.has(q.id) && B.c.some(b => Math.hypot(b.p[0] - q.p[0], b.p[1] + .5 - q.p[1], b.p[2] - q.p[2]) < 1)) { B.top.add(q.id); const o = B.m.group.getObjectByName(q.id); if (o) o.visible = false; ses.play('unlock', { pos: q.p }); ui.pickup ? ui.pickup(q.id) : ui.toast?.(`Kayıp düğme: ${B.top.size} / ${B.m.pickups.length}`); }
-  if (!B.bitti) { if (!B.ek.kilit()) B.sure += dt; (B.m.checkpoints || []).forEach((k, n) => { if (n >= B.cp && (!k.onceki || B.m.checkpoints.findIndex(q => q.id === k.onceki) < B.cp) && (!k.acik || B.D.durum[k.acik] >= .5) && B.c.some(b => !b.uz && b.yer && kutuda(k, b.p))) cpKur(n + 1); }); if (B.c.every(b => kutuda(B.m.goal, b.p) && (b.yer || b.tut))) { if (mod !== 'online' || ag.ev) kazan(); } }
+  if (!B.bitti) { if (!B.ek.kilit()) B.sure += dt; (B.m.checkpoints || []).forEach((k, n) => { if (n >= B.cp && (!k.onceki || B.m.checkpoints.findIndex(q => q.id === k.onceki) < B.cp) && (!k.acik || B.D.durum[k.acik] >= .5) && B.c.some(b => !b.uz && b.yer && kutuda(k, b.p)) && !B.ek.engel(n)) cpKur(n + 1); }); if (B.c.every(b => kutuda(B.m.goal, b.p) && (b.yer || b.tut)) && !B.ek.engel(B.m.checkpoints?.length || 0)) { if (mod !== 'online' || ag.ev) kazan(); } }
   else if ((B.bitti += dt) > 3.2 && !B.gosterildi) { B.gosterildi = true; tus.ac(false); ui.finish?.({ chapter: B.ad, time: B.sure, falls: B.dusus }); }
 }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
@@ -179,7 +180,7 @@ function ciz(dt) {
     const h = Math.hypot(b.v[0], b.v[2]); if (b.yer && h > 1) { B.adimS[i] += h * dt; if (B.adimS[i] > 1.25) { B.adimS[i] = 0; ses.play(b.w > .5 ? 'step_wet' : 'step_dry', { pos: b.p, volume: .35 }); } } if (b.w > .5 && Math.random() < dt * 9) toz(b.p, 1, true);
   });
   B.ek.ciz(dt); B.sahne.updateMatrixWorld(); B.k[0].anchors.link.getWorldPosition(_a); B.k[1].anchors.link.getWorldPosition(_b); const ger = Math.max(c[0].gerim || 0, c[1].gerim || 0, c[0].sapan * .9, c[1].sapan * .9); if (!B.yol.var) B.yol.kur(bag(c[0]), bag(c[1])); B.lastik.update(dt, _a, _b, ger, sarYol(B.k[0], B.k[1], B.yol.n)); B.gerS?.set?.({ tension: ger, volume: ger > .12 ? ger * .5 : 0, pos: [_a.x, _a.y, _a.z] });
-  const i = B.aktif, b = c[i]; nisanCiz(B.mod === 'local' ? (c[1].sapan ? 1 : 0) : i); const en = !b.tut && !b.uz ? B.D.tutamak(b.p) : null; B.ip.visible = !!en; if (en) { B.ip.position.copy(V(tutYer(en.g, 0, 0, 0, en.s))); B.ip.scale.setScalar(1 + .1 * Math.sin(performance.now() / 130)); } parcaCiz(dt);
+  const i = B.aktif, b = c[i]; c.forEach((x, j) => B.nis[j].ciz(x, c[1 - j], B.mod === 'local' || j === i ? B.g?.[j] : null, B.D, dt, B.kam[j].k)); const en = !b.tut && !b.uz ? B.D.tutamak(b.p) : null; B.ip.visible = !!en; if (en) { B.ip.position.copy(V(tutYer(en.g, 0, 0, 0, en.s))); B.ip.scale.setScalar(1 + .1 * Math.sin(performance.now() / 130)); } parcaCiz(dt);
   const yari = B.mod === 'local'; for (const j of yari ? [0, 1] : [i]) {
     const q = B.kam[j]; kameraAdim(q, j, dt, yari ? W / 2 / H : W / H); B.ek.kamera(q, j, dt); if (B.ip.visible) B.ip.lookAt(q.k.position); if (m.sun && m.sun.shadow.camera.right - m.sun.shadow.camera.left < 36) { const f = m.sun.userData; f.y ||= m.sun.position.clone().sub(m.sun.target.getWorldPosition(new THREE.Vector3())); m.sun.target.position.set(Math.round(c[j].p[0] * 2) / 2, Math.round(c[j].p[1] * 2) / 2, Math.round(c[j].p[2] * 2) / 2); m.sun.position.copy(m.sun.target.position).add(f.y); }
     if (yari) { renderer.setScissorTest(true); renderer.setViewport(j * W / 2, 0, W / 2, H); renderer.setScissor(j * W / 2, 0, W / 2, H); } const gz = B.k[j].group; gz.visible = q.giris > 0 || q.k.position.distanceTo(q.p) > .9; renderer.render(B.sahne, q.k); gz.visible = true;
@@ -190,12 +191,12 @@ function ciz(dt) {
 function dur() { if (B && !duruyor && !B.bitti) ui.pause?.(); } // duraklatma ekranını arayüz yönetir, game.pause() geri gelir
 
 const game = {
-  audio: ses, KARAKTERLER, createSock, bolumler: BOLUM, start: o => basla(o), pause() { duruyor = B?.mod !== 'online'; tus.ac(false); }, resume() { duruyor = false; if (B) tus.ac(true); }, restart() { if (B) return game.start({ chapter: B.ad, mode: B.mod }); }, toCheckpoint() { noktayaDon(); }, quit() { if (B?.mod === 'online' && ag.ev) ag.yolla({ t: 'cik' }); bitir(); duruyor = false; ses.music('menu'); },
-  host: () => ag.kur(), join: k => ag.katil(k), leave() { ag.kapat(); B0.online = false; ag.sec = null; }, settings(v) { ayar = { ...ayar, ...v }; ses.setVolume('music', ayar.music); ses.setVolume('sfx', ayar.sfx); ses.setVolume('ambience', ayar.ambience); boyut(); if (B?.m.sun) B.m.sun.castShadow = ayar.quality !== 'low'; },
+  audio: ses, KARAKTERLER, createSock, bolumler: BOLUM, start: o => basla(o), pause() { molada = true; duruyor = B?.mod !== 'online'; if (B?.mod === 'online') oyunYolla({ t: 'mola', v: 1 }); tus.ac(false); }, resume() { if (molada && B?.mod === 'online') oyunYolla({ t: 'mola', v: 0 }); molada = duruyor = false; if (B) tus.ac(true); }, restart() { if (B) return game.start({ chapter: B.ad, mode: B.mod }); }, toCheckpoint() { noktayaDon(); }, quit() { if (B?.mod === 'online' && ag.ev) ag.yolla({ t: 'cik' }); bitir(); molada = duruyor = false; ses.music('menu'); },
+  host: () => ag.kur(), join: k => ag.katil(k), leave() { ag.yolla({ t: 'ayril' }); ag.kapat(250); B0.online = false; ag.sec = null; }, settings(v) { ayar = { ...ayar, ...v }; ses.setVolume('music', ayar.music); ses.setVolume('sfx', ayar.sfx); ses.setVolume('ambience', ayar.ambience); boyut(); if (B?.m.sun) B.m.sun.castShadow = ayar.quality !== 'low'; },
 };
 const kab = document.createElement('div'); kab.id = 'arayuz'; kok.append(kab);
 const ui = createUI(THREE, { root: kab, renderer, game, createSock, KARAKTERLER }); boyut(); Promise.resolve(ses.load?.()).catch(() => {}).then(() => { if (!B) ses.music('menu'); });
 let son = performance.now(); const kare = t => { const dt = Math.min(.05, Math.max(0, (t - son) / 1000)); son = t; cizKare(dt); };
 function cizKare(dt) { if (B) { if (!duruyor) oyunAdim(dt); if (B) ciz(duruyor ? 0 : dt); } else if (ui.menuActive) ui.render?.(dt); }
 Promise.resolve(ui.ready).then(() => renderer.setAnimationLoop(kare));
-if (SINAMA) window.__ct = { ciz, fz: { adim, yeniCorap, bosTus, konum, Dunya, Ip, capali, sapanHiz, mesafe, tutYer }, THREE, game, ui, ag, S, get B() { return B; }, kare: cizKare, durdur() { renderer.setAnimationLoop(null); }, renderer, tus };
+if (SINAMA) window.__ct = { ciz, fz: { adim, yeniCorap, bosTus, konum, Dunya, Ip, capali, sapanHiz, sinir, mesafe, tutYer }, THREE, game, ui, ag, S, get B() { return B; }, kare: cizKare, durdur() { renderer.setAnimationLoop(null); }, renderer, tus };

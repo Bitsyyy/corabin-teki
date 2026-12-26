@@ -52,7 +52,7 @@ export function createGuide({el,t,toast,play,store,K,sock,colors,device,visible}
   card(slot,i,id,a,a.txt?a.txt(i,o):'r_'+id,dots,a.bar?.(i),done);return true;}
  // ---- hedef ve işaret
  function goalLine(){const s=sess,n=(g.checkpoints||[])[g.cp],id=n?n.id:'son',key=g.chapter+'|'+g.cp+'|'+t('r_hedef');if(key!==lastKey||s.cp<0){lastKey=key;s.cp=g.cp;s.goalT=clk;const h=t('h_'+g.chapter+'_'+id),m=h.startsWith('h_')?t('r_izle'):h;box.innerHTML=`<span>${t('r_hedef')}</span> ${m}`;box.classList.remove('yeni');void box.offsetWidth;box.classList.add('yeni');}
-  if(box.classList.contains('on')!==(on&&!g.over)){box.classList.toggle('on',on&&!g.over);olc();}box.classList.toggle('kucuk',clk-s.goalT>7);}
+  if(box.classList.contains('on')!==(on&&!g.over)){box.classList.toggle('on',on&&!g.over);olc();}box.classList.toggle('kucuk',clk-s.goalT>7);if(bild.firstChild)olc();}
  function marker(slot,i){const y=yon[slot],n=(g.checkpoints||[])[g.cp]||g.goal,cam=g.cameras[i];if(!n||!cam||g.over||g.intro||!on){y.style.display='none';return;}
   const b=g.socks[i],d=Math.hypot(n.c[0]-b.p[0],n.c[1]-b.p[1],n.c[2]-b.p[2]);if(d<2.2){y.style.display='none';return;}
   const m=cam.matrixWorldInverse.elements,P=cam.projectionMatrix.elements,[x,z0,z]=[n.c[0],n.c[1]+(n===g.goal?0:.4),n.c[2]];

@@ -76,10 +76,10 @@ var style_default = `.ct{position:absolute;inset:0;overflow:hidden;font:500 max(
 .ct .sure{position:absolute;right:1.5em;top:.7em;font:800 2.1em/1 "CT Dar",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 .06em .22em rgba(3,18,24,.85)}
 .ct .cift{position:absolute;left:50%;bottom:1.2em;width:29em;transform:translateX(-50%)}.ct .cift svg{width:100%;overflow:visible;display:block;filter:drop-shadow(0 .2em .25em rgba(3,18,24,.55))}
 .ct .cift text{font:800 17px "CT Dar",sans-serif;fill:#fff1dc;text-anchor:middle;paint-order:stroke;stroke:#0b3a45;stroke-width:4px;stroke-linejoin:round}
-.ct .prompt{position:absolute;left:50%;bottom:7.4em;transform:translateX(-50%);padding:.45em .9em .5em .55em;border-radius:.8em;background:rgba(6,34,41,.86);font:800 1.6em/1 "CT Dar",sans-serif;display:flex;gap:.55em;align-items:center;opacity:0;transition:opacity .15s}.ct .prompt.on{opacity:1}
+.ct .prompt{position:absolute;left:50%;bottom:8.4em;transform:translateX(-50%);padding:.45em .9em .5em .55em;border-radius:.8em;background:rgba(6,34,41,.86);font:800 1.6em/1 "CT Dar",sans-serif;display:flex;gap:.55em;align-items:center;opacity:0;transition:opacity .15s}.ct .prompt.on{opacity:1}
 .ct .toasts{position:absolute;left:50%;top:max(6.4em,calc(var(--hedef,0px) + .9em));transform:translateX(-50%);display:flex;flex-direction:column;gap:.5em;align-items:center;z-index:8}
 .ct .toast{background:var(--mus);color:var(--ink);font:800 1.8em/1.05 "CT Dar",sans-serif;padding:.4em .9em .48em;border-radius:.5em;box-shadow:0 .3em .7em rgba(3,18,24,.4);animation:ct-t 2.6s both;text-align:center}
-@keyframes ct-t{0%{opacity:0;transform:translateY(-1em) scale(.9)}9%{opacity:1;transform:translateY(.12em) scale(1.03)}14%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.5em)}}
+@keyframes ct-t{0%{opacity:0;transform:translateY(.5em) scale(.9)}9%{opacity:1;transform:translateY(.12em) scale(1.03)}14%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.5em)}}
 /* duraklatma, bitiş, yükleme */
 .ct .pause,.ct .settings.oyunda{background:rgba(6,30,37,.62)}
 .ct .pause .label{left:50%;top:50%;width:30em;transform:translate(-50%,-50%) rotate(-.8deg)}
@@ -114,6 +114,23 @@ var style_default = `.ct{position:absolute;inset:0;overflow:hidden;font:500 max(
 .ct .dk{display:flex;gap:.45em;margin-top:.7em;align-items:center}.ct .dk i{width:1.5em;height:.4em;border-radius:1em;background:#c9cfd0}.ct .dk .d{background:var(--petrol)}.ct .dk .c{background:var(--red)}
 .ct .kart small{margin-left:auto;font-size:1em;color:#4b5b63}
 .ct .kart.tamam:after{content:"";position:absolute;right:-.7em;top:-1em;width:3.4em;height:3.4em;border-radius:50%;background:#2e8f5b url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 13l5 5 9-11" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>') center/70% no-repeat;animation:ct-tm .35s cubic-bezier(.3,1.7,.5,1) both}@keyframes ct-tm{0%{transform:scale(0)}}
+/* tekrar oynama */
+.ct .dg{display:flex;align-items:center;gap:.35em}.ct .dg svg{width:1.35em;height:1.35em}
+.ct .info .dg{justify-content:flex-end;font-weight:700}
+.ct .yan{position:absolute;display:grid;justify-items:end;gap:.3em;font:800 1.45em/1 "CT Dar",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 .06em .22em rgba(3,18,24,.85)}
+.ct .yan{top:2.75em;right:1.03em}.ct .par{display:flex;align-items:center;gap:.3em}.ct .par svg{height:1.25em}.ct .par.gec{opacity:.5;text-decoration:line-through}.ct .par:empty,.ct .dg:empty{display:none}
+.ct .hop{animation:ct-hop .6s}@keyframes ct-hop{35%{transform:scale(1.5) rotate(-6deg);color:var(--mus)}}
+.ct .toast.iyi{background:#4fbf6b}.ct .toast.kotu{background:#f0744f}
+.ct .askı small{display:block;font-size:.95em;color:#ffb59e;margin-top:.15em}
+.ct .dgs{text-align:center;font-size:1.15em}.ct .dgs div{display:flex;justify-content:center;gap:.45em;margin-bottom:.35em}.ct .dgs svg{width:2em;height:2em;display:block}.ct .dgs .yok{opacity:.28;filter:grayscale(1)}.ct .dgs .yeni{animation:ct-pg .42s .9s cubic-bezier(.3,1.6,.5,1) both}
+.ct .odul{display:flex;align-items:center;gap:1em;padding:.7em 1.2em;border-radius:1.2em;background:rgba(255,194,51,.16)}.ct .odul i,.ct .lastik i{display:block;height:1.15em;border-radius:1em;background-size:1.6em 100%;box-shadow:inset 0 .3em .3em rgba(255,255,255,.28),inset 0 -.35em .35em rgba(0,0,0,.35)}.ct .odul i{width:9em}.ct .odul b{font:800 1.9em/1 "CT Dar",sans-serif}.ct .odul .btn{font-size:1.5em}.ct .odul.az{background:rgba(6,34,41,.6);font-size:1.15em}.ct .odul.az i{width:6em}
+.ct .lastik{position:absolute;right:1.6em;top:5.6em;width:19em;padding:1em 1.1em 1.1em;border-radius:1.2em;background:rgba(6,34,41,.88)}.ct .lastik h2{font:800 1.9em/1 "CT Dar",sans-serif;margin:0 0 .35em .3em}
+.ct .lastik button{display:block;width:100%;text-align:left;padding:.55em .8em .6em;border-radius:.8em}.ct .lastik i{margin-bottom:.35em}.ct .lastik span{font-weight:700;font-size:1.15em}.ct .lastik small{float:right;font-size:1em;color:#bcd9d8;line-height:1.6}.ct .lastik em{font-style:normal;color:var(--mus)}
+.ct .lastik .sec span:after{content:" ✓";color:var(--mus)}.ct .lastik .kapali i{filter:grayscale(1) brightness(.55)}.ct .lastik .kapali span{color:#a9c3c4}
+.ct .prompt.duz{bottom:9.4em;max-width:22em;padding:.55em 1em .6em;font-size:1.45em;line-height:1.15;text-align:center}
+.ct .pause .label{width:33em}.ct .pause .ne{min-height:1.5em;font-size:1.2em;margin:.5em 0 0 .3em;color:#4a5a62}.ct .pause .not{font-size:1.15em;margin:.6em 0 0 .3em;padding-top:.6em;border-top:.12em dashed #b9c2c4;font-weight:700}
+.ct .ortak{position:absolute;left:50%;bottom:17.5em;transform:translateX(-50%);padding:.45em .9em .5em;border-radius:.7em;background:rgba(6,34,41,.86);font-weight:700;font-size:1.2em;opacity:0;transition:opacity .2s}.ct .ortak.on{opacity:1}
+.ct .toast.uzun{animation-duration:5s;max-width:26em}
 `;
 
 // node_modules/@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-800-normal.woff2
@@ -137,6 +154,51 @@ var sofia_sans_latin_ext_700_normal_default = "data:font/woff2;base64,d09GMgABAA
 // src/i18n.js
 var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
   tr: {
+    ghost: "Hayaletin",
+    sn: "sn",
+    t_dugme: "Kayıp düğme: {x}",
+    t_degisti: "Bu bölüm yenilendi, rekorun sıfırlandı.",
+    pg2_kac: "{x} sn geç kaldınız",
+    pg3_kac: "{x} düşüş (R dahil)",
+    d_ipucu: "Biri şurada: {x}",
+    l_baslik: "Lastik",
+    l_yeni: "yeni",
+    l_dugme: "{x} düğme bul",
+    l_mandal: "{x} mandal topla",
+    l_tak: "Tak",
+    l_takili: "Takıldı",
+    l_acildi: "Yeni lastik: {x}",
+    l_kald: "{y} lastiğine {x} düğme kaldı",
+    l_kalm: "{y} lastiğine {x} mandal kaldı",
+    l_klasik: "Klasik",
+    l_seker: "Şeker",
+    l_mezura: "Mezura",
+    l_isik: "Işıl Işıl",
+    l_gokkusagi: "Gökkuşağı",
+    l_altin: "Altın",
+    d_cp: "Düşüş sayılır.",
+    d_cp2: "İkiniz de dönersiniz, düşüş sayılır.",
+    d_re: "Süre sıfırlanır.",
+    d_re2: "İkiniz için de baştan başlar.",
+    d_ch: "Bu tur silinir, düğmeler kalır.",
+    d_ch2: "Arkadaşın odada bekler, bölümü sen seçersin.",
+    d_leave: "Arkadaşın tek başına sürdürür.",
+    d_close: "Oda kapanır, arkadaşın tek başına sürdürür.",
+    together: "Arkadaşınla baştan başla",
+    d_together: "Arkadaşın odada, seni bekliyor.",
+    rejoin: "Odaya yeniden katıl",
+    d_rejoin: "Aynı kodla tekrar bağlanır.",
+    tochapters: "Bölüm seç",
+    leaveroom: "Odadan ayrıl",
+    closeroom: "Odayı kapat",
+    emin: "Emin misin? Bir daha bas",
+    n_guest: "Bölümü odayı kuran seçer ve baştan başlatır.",
+    n_kod: "Oda hâlâ açık. Arkadaşın {x} koduyla dönebilir.",
+    pkapat: "Arkadaşın odayı kapattı.",
+    pkop: "Arkadaşının bağlantısı koptu.",
+    psende: "Çorabı artık sende, Tab ile geç.",
+    o_menu: "Arkadaşın menüde, çorabı tutunuyor",
+    o_zayif: "Arkadaşınla bağlantı zayıf",
     hints: "İpuçları",
     c_skip: "Öğreticiyi geç",
     ondalik: ",",
@@ -155,15 +217,17 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     r_cek: "Tutunmaya devam et. Ortağın lastiği toplayıp yanına gelecek.",
     r_son: "Hazırsınız! Biri fırlasın, öbürü lastiği toplasın. Takılırsanız bu tuş son mandala döndürür.",
     r_kanca: "Sarı halka tutunma yeri. Basılı tut, orada asılı kal.",
-    r_islak: "Islandın! Ağırsın: az zıplar, yakına uçarsın. Ama yerde tutununca sağlam çapasın. Sıcak hava seni kurutur.",
+    r_islak: "Islandın! Ağırsın: az zıplar, yakına uçarsın. Ama pedallara basarsın ve ortağını daha uzağa atarsın. Fırladıkça suyun sıkılır.",
     r_kuru: "Kurudun! Hafifsin, artık en uzağa sen uçarsın.",
     r_gecis: "Öbür çoraba geç. Bıraktığın çorap olduğu yere tutunur.",
     "h_camasir-odasi_tezgah": "Makineden çıkın, tezgâha tırmanın.",
-    "h_camasir-odasi_yuksekraf": "Kurutucunun sıcak havasıyla yüksek rafa çıkın. Yalnız kuru çorap yükselir.",
-    "h_camasir-odasi_mandalsepeti_a": "Çamaşır ipindeki ilk mandal sepetine geçin.",
+    "h_camasir-odasi_yuksekraf": "Kurutucu uyuyor. Biriniz lavaboda ıslanıp pedala bassın, kuru olan sıcak havayla rafa çıksın.",
+    "h_camasir-odasi_mandalsepeti_a": "Süngerin üstünde zıplayın, çamaşır ipindeki mandal sepetine geçin.",
     "h_camasir-odasi_mandalsepeti_b": "İpten sıradaki mandal sepetine geçin.",
-    "h_camasir-odasi_utumasasi": "Ütü masasına inin.",
-    "h_camasir-odasi_son": "Havlu yığınından yuvarlak askıya, oradan açık pencereye atlayın.",
+    "h_camasir-odasi_utumasasi": "Sepetle yukarı uçun, trapezde sallanın, kayma ipiyle ütü masasına inin.",
+    "h_camasir-odasi_kovalamaca": "Ütü masasından yere inin. Şşt, süpürge uyuyor!",
+    "h_camasir-odasi_pencere": "Süpürgeden kaçın, pencereye tırmanın!",
+    "h_camasir-odasi_son": "Biriniz ipi tutsun, öteki açılan sineklikten dışarı çıksın.",
     "h_camasir-ipi_k0": "Eşyalara basıp balkon korkuluğuna çıkın.",
     "h_camasir-ipi_k1": "İpteki çamaşırların üstünden ilerleyin.",
     "h_camasir-ipi_k2": "Karşı apartmana geçin. Rüzgârda ıslak çorap daha az savrulur.",
@@ -282,6 +346,10 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     p1: "1. oyuncu",
     p2: "2. oyuncu",
     mouse: "Fare",
+    prompt_kay: "Kay",
+    prompt_yayli: "İnerken zıpla",
+    prompt_atla: "Zıpla, ortağını uçur",
+    prompt_bekle: "Tutun, uçacaksın",
     paused: "Program durdu",
     paused_online: "Menü açık, oyun sürüyor",
     resume: "Devam et",
@@ -308,6 +376,59 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     hint_back: "Geri"
   },
   en: {
+    ghost: "Your ghost",
+    sn: "s",
+    t_dugme: "Lost buttons: {x}",
+    t_degisti: "This chapter has changed, so your record was reset.",
+    pg2_kac: "{x} s too late",
+    pg3_kac: "{x} falls (R counts too)",
+    d_ipucu: "One is here: {x}",
+    l_baslik: "Elastic",
+    l_yeni: "new",
+    l_dugme: "Find {x} buttons",
+    l_mandal: "Collect {x} pegs",
+    l_tak: "Wear it",
+    l_takili: "On",
+    l_acildi: "New elastic: {x}",
+    l_kald: "{y} elastic: {x} buttons to go",
+    l_kalm: "{y} elastic: {x} pegs to go",
+    l_klasik: "Classic",
+    l_seker: "Candy",
+    l_mezura: "Tape Measure",
+    l_isik: "Fairy Lights",
+    l_gokkusagi: "Rainbow",
+    l_altin: "Gold",
+    "k_makine arkası": "behind the washer",
+    "k_lavabo altı": "under the sink",
+    "k_dolap ile kurutma arası": "between cupboard and dryer",
+    "k_dolabın içi": "inside the cupboard",
+    "k_valizin üstü": "on the suitcase",
+    k_terlik: "slipper",
+    "k_dolap tepesi": "top of the cupboard",
+    "k_petek üstü": "on the radiator",
+    d_cp: "Counts as a fall.",
+    d_cp2: "You both go back. Counts as a fall.",
+    d_re: "The clock starts again.",
+    d_re2: "Starts over for both of you.",
+    d_ch: "This run is lost, buttons are kept.",
+    d_ch2: "Your friend waits in the room while you pick.",
+    d_leave: "Your friend carries on alone.",
+    d_close: "The room closes and your friend carries on alone.",
+    together: "Start over together",
+    d_together: "Your friend is in the room, waiting.",
+    rejoin: "Rejoin the room",
+    d_rejoin: "Connects again with the same code.",
+    tochapters: "Pick a chapter",
+    leaveroom: "Leave room",
+    closeroom: "Close room",
+    emin: "Sure? Press again",
+    n_guest: "The room owner picks and restarts chapters.",
+    n_kod: "The room is still open. Your friend can return with code {x}.",
+    pkapat: "Your friend closed the room.",
+    pkop: "Your friend lost the connection.",
+    psende: "You have both socks now. Tab switches.",
+    o_menu: "Your friend is in the menu, holding on",
+    o_zayif: "Weak connection to your friend",
     hints: "Hints",
     c_skip: "Skip tutorial",
     ondalik: ".",
@@ -326,15 +447,17 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     r_cek: "Keep holding on. Your partner reels in and joins you.",
     r_son: "You are ready! One launches, the other reels in. If you get stuck, this key takes you to the last peg.",
     r_kanca: "A yellow ring is a grab point. Hold the key to hang there.",
-    r_islak: "You are wet! Heavy, so jumps and flights are short. But holding on, you are a solid anchor. Hot air dries you.",
+    r_islak: "You are wet! Heavy, so jumps and flights are short. But you press pedals down and throw your partner farther. Every launch wrings you out.",
     r_kuru: "You are dry! Light again, so you fly the farthest.",
     r_gecis: "Switch to the other sock. The one you leave holds on by itself.",
     "h_camasir-odasi_tezgah": "Get out of the machine and climb onto the worktop.",
-    "h_camasir-odasi_yuksekraf": "Ride the dryer’s hot air to the high shelf. Only a dry sock rises.",
-    "h_camasir-odasi_mandalsepeti_a": "Reach the first peg basket on the clothesline.",
+    "h_camasir-odasi_yuksekraf": "The dryer is asleep. One of you gets soaked in the sink and stands on the pedal, the dry one rides the hot air to the shelf.",
+    "h_camasir-odasi_mandalsepeti_a": "Bounce on the sponge and reach the peg basket on the clothesline.",
     "h_camasir-odasi_mandalsepeti_b": "Follow the line to the next peg basket.",
-    "h_camasir-odasi_utumasasi": "Get down to the ironing board.",
-    "h_camasir-odasi_son": "From the towel stack to the round peg hanger, then out of the open window.",
+    "h_camasir-odasi_utumasasi": "Fly up with the basket, swing on the trapeze, then slide down to the ironing board.",
+    "h_camasir-odasi_kovalamaca": "Climb down to the floor. Shh, the vacuum is asleep!",
+    "h_camasir-odasi_pencere": "Run from the vacuum and climb up to the window!",
+    "h_camasir-odasi_son": "One of you holds the cord, the other slips out past the open fly screen.",
     "h_camasir-ipi_k0": "Climb the clutter up to the balcony railing.",
     "h_camasir-ipi_k1": "Cross along the laundry on the line.",
     "h_camasir-ipi_k2": "Reach the building opposite. Wind pushes a wet sock less.",
@@ -453,6 +576,10 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     p1: "Player 1",
     p2: "Player 2",
     mouse: "Mouse",
+    prompt_kay: "Slide",
+    prompt_yayli: "Jump as you land",
+    prompt_atla: "Jump to launch your partner",
+    prompt_bekle: "Hold on, you will fly",
     paused: "Cycle paused",
     paused_online: "Menu open, game still running",
     resume: "Resume",
@@ -479,6 +606,59 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     hint_back: "Back"
   },
   de: {
+    ghost: "Dein Geist",
+    sn: "s",
+    t_dugme: "Verlorene Knöpfe: {x}",
+    t_degisti: "Dieses Kapitel ist neu, deine Bestzeit wurde gelöscht.",
+    pg2_kac: "{x} s zu spät",
+    pg3_kac: "{x} Stürze (R zählt mit)",
+    d_ipucu: "Einer ist hier: {x}",
+    l_baslik: "Gummi",
+    l_yeni: "neu",
+    l_dugme: "Finde {x} Knöpfe",
+    l_mandal: "Sammle {x} Klammern",
+    l_tak: "Anlegen",
+    l_takili: "Dran",
+    l_acildi: "Neues Gummi: {x}",
+    l_kald: "Gummi {y}: noch {x} Knöpfe",
+    l_kalm: "Gummi {y}: noch {x} Klammern",
+    l_klasik: "Klassisch",
+    l_seker: "Zuckerstange",
+    l_mezura: "Maßband",
+    l_isik: "Lichterkette",
+    l_gokkusagi: "Regenbogen",
+    l_altin: "Gold",
+    "k_makine arkası": "hinter der Waschmaschine",
+    "k_lavabo altı": "unter dem Waschbecken",
+    "k_dolap ile kurutma arası": "zwischen Schrank und Trockner",
+    "k_dolabın içi": "im Schrank",
+    "k_valizin üstü": "auf dem Koffer",
+    k_terlik: "Hausschuh",
+    "k_dolap tepesi": "oben auf dem Schrank",
+    "k_petek üstü": "auf der Heizung",
+    d_cp: "Zählt als Sturz.",
+    d_cp2: "Ihr geht beide zurück. Zählt als Sturz.",
+    d_re: "Die Zeit beginnt neu.",
+    d_re2: "Beginnt für euch beide neu.",
+    d_ch: "Dieser Lauf ist weg, Knöpfe bleiben.",
+    d_ch2: "Dein Mitspieler wartet im Raum, du wählst.",
+    d_leave: "Dein Mitspieler macht allein weiter.",
+    d_close: "Der Raum schließt, dein Mitspieler macht allein weiter.",
+    together: "Zusammen neu starten",
+    d_together: "Dein Mitspieler wartet im Raum.",
+    rejoin: "Raum wieder beitreten",
+    d_rejoin: "Verbindet erneut mit demselben Code.",
+    tochapters: "Kapitel wählen",
+    leaveroom: "Raum verlassen",
+    closeroom: "Raum schließen",
+    emin: "Sicher? Nochmal drücken",
+    n_guest: "Wer den Raum öffnet, wählt und startet Kapitel.",
+    n_kod: "Der Raum ist noch offen. Code für die Rückkehr: {x}.",
+    pkapat: "Dein Mitspieler hat den Raum geschlossen.",
+    pkop: "Verbindung zum Mitspieler verloren.",
+    psende: "Beide Socken gehören jetzt dir. Tab wechselt.",
+    o_menu: "Dein Mitspieler ist im Menü und hält sich fest",
+    o_zayif: "Schwache Verbindung zum Mitspieler",
     hints: "Hinweise",
     c_skip: "Einführung überspringen",
     ondalik: ",",
@@ -497,15 +677,17 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     r_cek: "Halte dich weiter fest. Dein Partner holt das Gummi ein.",
     r_son: "Ihr seid bereit! Eine fliegt, die andere holt ein. Wenn ihr festhängt, bringt euch diese Taste zur letzten Klammer.",
     r_kanca: "Ein gelber Ring ist ein Haltepunkt. Taste halten und dranhängen.",
-    r_islak: "Du bist nass! Schwer, also kurze Sprünge und Flüge. Dafür bist du ein fester Anker. Heiße Luft trocknet dich.",
+    r_islak: "Du bist nass! Schwer, also kurze Sprünge und Flüge. Dafür drückst du Pedale runter und schleuderst deinen Partner weiter. Jeder Abschuss wringt dich aus.",
     r_kuru: "Du bist trocken! Wieder leicht, also fliegst du am weitesten.",
     r_gecis: "Wechsle zur anderen Socke. Die verlassene hält sich selbst fest.",
     "h_camasir-odasi_tezgah": "Raus aus der Maschine, rauf auf die Arbeitsplatte.",
-    "h_camasir-odasi_yuksekraf": "Mit der heißen Trocknerluft aufs hohe Regal. Nur eine trockene Socke steigt.",
-    "h_camasir-odasi_mandalsepeti_a": "Zum ersten Klammerkorb an der Leine.",
+    "h_camasir-odasi_yuksekraf": "Der Trockner schläft. Eine Socke macht sich im Becken nass und stellt sich aufs Pedal, die trockene fliegt mit der Heißluft aufs Regal.",
+    "h_camasir-odasi_mandalsepeti_a": "Federt auf dem Schwamm und springt zum Klammerkorb an der Leine.",
     "h_camasir-odasi_mandalsepeti_b": "An der Leine weiter zum nächsten Klammerkorb.",
-    "h_camasir-odasi_utumasasi": "Runter aufs Bügelbrett.",
-    "h_camasir-odasi_son": "Vom Handtuchstapel zum runden Wäschekarussell, dann durchs offene Fenster.",
+    "h_camasir-odasi_utumasasi": "Fliegt mit dem Korb hoch, schaukelt am Trapez und rutscht zum Bügelbrett.",
+    "h_camasir-odasi_kovalamaca": "Runter auf den Boden. Psst, der Staubsauger schläft!",
+    "h_camasir-odasi_pencere": "Weg vom Staubsauger und hoch zum Fenster!",
+    "h_camasir-odasi_son": "Einer hält die Schnur, der andere schlüpft am offenen Fliegengitter vorbei.",
     "h_camasir-ipi_k0": "Über den Krempel hoch aufs Balkongeländer.",
     "h_camasir-ipi_k1": "Über die Wäsche auf der Leine weiter.",
     "h_camasir-ipi_k2": "Zum Haus gegenüber. Der Wind schiebt eine nasse Socke weniger.",
@@ -624,6 +806,10 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     p1: "Spieler 1",
     p2: "Spieler 2",
     mouse: "Maus",
+    prompt_kay: "Rutschen",
+    prompt_yayli: "Beim Landen springen",
+    prompt_atla: "Springen, Partner fliegt",
+    prompt_bekle: "Festhalten, gleich fliegst du",
     paused: "Programm angehalten",
     paused_online: "Menü offen, das Spiel läuft weiter",
     resume: "Weiter",
@@ -841,7 +1027,7 @@ function createGuide({ el, t, toast, play, store, K, sock: sock2, colors, device
       let h = t("h_" + g.chapter + "_" + id), m = h.startsWith("h_") ? t("r_izle") : h;
       box.innerHTML = `<span>${t("r_hedef")}</span> ${m}`, box.classList.remove("yeni"), box.offsetWidth, box.classList.add("yeni");
     }
-    box.classList.contains("on") !== (on && !g.over) && (box.classList.toggle("on", on && !g.over), olc()), box.classList.toggle("kucuk", clk - s.goalT > 7);
+    box.classList.contains("on") !== (on && !g.over) && (box.classList.toggle("on", on && !g.over), olc()), box.classList.toggle("kucuk", clk - s.goalT > 7), bild.firstChild && olc();
   }
   function marker(slot, i) {
     let y = yon[slot], n = (g.checkpoints || [])[g.cp] || g.goal, cam = g.cameras[i];
@@ -1008,6 +1194,186 @@ function createFace(g, i) {
       let u = (now * 1.5 + n * 0.5) % 1, o = seg2(k, 0.6, 0.85) * Math.sin(u * Math.PI);
       e.style.opacity = o, e.setAttribute("transform", `translate(${n ? 41 + u * 6 : 3 - u * 6} ${17 - Math.sin(u * 2.4) * 8 + u * 9})`);
     });
+  };
+}
+
+// src/tekrar.js
+var halka = (x, c, a, b) => {
+  x.fillStyle = c, x.fillRect(a, 0, b, 64);
+}, orgu = (x, c = "#0002") => {
+  x.strokeStyle = c, x.lineWidth = 2;
+  for (let i = 0; i < 64; i += 6) for (let j = 0; j < 64; j += 16)
+    x.beginPath(), x.moveTo(i, j), x.lineTo(i + 4, j + 8), x.lineTo(i, j + 16), x.stroke();
+}, LASTIK = [
+  { id: "klasik", ciz(x) {
+    halka(x, "#fff4e2", 0, 64), halka(x, "#ff7a59", 0, 22), halka(x, "#3f6fb5", 38, 9), orgu(x);
+  } },
+  { id: "seker", dugme: 3, ciz(x) {
+    halka(x, "#fffaf3", 0, 64);
+    for (let [c, k, w] of [["#e3263b", 0, 20], ["#2f9e5b", 31, 6]]) {
+      x.fillStyle = c;
+      for (let o = -128; o <= 128; o += 64)
+        x.beginPath(), x.moveTo(o + k, 0), x.lineTo(o + k + w, 0), x.lineTo(o + k + w + 64, 64), x.lineTo(o + k + 64, 64), x.fill();
+    }
+  } },
+  { id: "mezura", mandal: 3, ciz(x) {
+    halka(x, "#ffd23f", 0, 64), x.fillStyle = "#22303a";
+    for (let i = 0; i < 8; i++) {
+      let h = i ? i === 4 ? 22 : 13 : 34;
+      x.fillRect(i * 8, 0, 2.6, h), x.fillRect(i * 8, 64 - h, 2.6, h);
+    }
+    halka(x, "#e23f28", 20, 0), x.fillStyle = "#e23f28", x.fillRect(0, 29, 64, 6);
+  } },
+  { id: "isik", dugme: 8, isik: 1, ciz(x) {
+    halka(x, "#0f3b2c", 0, 64), orgu(x, "#0008"), [["#ff4d4d", 8, 14], ["#ffd84d", 24, 46], ["#4dd2ff", 40, 14], ["#ff8ad8", 56, 46]].forEach(([c, a, b]) => {
+      let g = x.createRadialGradient(a, b, 1, a, b, 11);
+      g.addColorStop(0, "#fff"), g.addColorStop(0.35, c), g.addColorStop(1, "#0f3b2c00"), x.fillStyle = g, x.beginPath(), x.arc(a, b, 11, 0, 7), x.fill();
+    });
+  } },
+  { id: "gokkusagi", mandal: 8, ciz(x) {
+    ["#ef4136", "#f98e2b", "#ffd23f", "#3fae5a", "#2f8fd0", "#7a4fc9"].forEach((c, i) => halka(x, c, i * 10.67, 10.8)), orgu(x, "#0001");
+  } },
+  { id: "altin", mandal: 12, metal: 1, ciz(x) {
+    let g = x.createLinearGradient(0, 0, 64, 0);
+    [[0, "#8a5a08"], [0.18, "#ffe08a"], [0.32, "#fff7d6"], [0.5, "#e0a21b"], [0.72, "#ffe9a8"], [1, "#8a5a08"]].forEach((a) => g.addColorStop(...a)), x.fillStyle = g, x.fillRect(0, 0, 64, 64), orgu(x, "#6b420544");
+  } }
+], resim = {};
+function ornek(id) {
+  if (!resim[id]) {
+    let c = document.createElement("canvas");
+    c.width = c.height = 64, LASTIK.find((l) => l.id === id).ciz(c.getContext("2d")), resim[id] = c.toDataURL();
+  }
+  return resim[id];
+}
+var DUGME = (renk = "#f0452b") => `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="${renk}"/><circle cx="16" cy="16" r="10.500" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2.500"/><g fill="#22303a"><circle cx="12.500" cy="12.500" r="2.200"/><circle cx="19.500" cy="12.500" r="2.200"/><circle cx="12.500" cy="19.500" r="2.200"/><circle cx="19.500" cy="19.500" r="2.200"/></g><path d="M12.500 12.500l7 7M19.500 12.500l-7 7" stroke="#fff1dc" stroke-width="1.700"/></svg>`, DRENK = ["#f0643f", "#ffc233", "#2f8f9d"];
+function createReplay({ THREE, t, toast, play, store, prog, save, fmt: fmt2 }) {
+  prog.dugme ??= {}, prog.toplam ??= {}, prog.imza ??= {}, prog.ara ??= {}, prog.lastikler ??= ["klasik"];
+  let tur = null, sure = 0, bekle = !1, hayaletAcik = store.get("hayalet-acik", !0) !== !1, topDugme = () => Object.values(prog.dugme).reduce((a, b) => a + b.length, 0), topMandal = () => Object.values(prog.pegs).reduce((a, b) => a + b.filter(Boolean).length, 0), kalan = (l) => Math.max(0, (l.dugme || 0) - topDugme(), (l.mandal || 0) - topMandal()), acikMi = (l) => kalan(l) === 0 || prog.lastikler.includes(l.id), secili = () => {
+    let l = LASTIK.find((l2) => l2.id === store.get("lastik", "klasik"));
+    return l && acikMi(l) ? l : LASTIK[0];
+  }, imza = (m) => JSON.stringify([...(m.checkpoints || []).map((c) => c.c), m.goal?.c].map((c) => c && c.map((v) => Math.round(v))));
+  function giydir(o) {
+    let l = secili(), mt = o?.o?.material, map = mt?.map, c = map?.image;
+    if (!c?.getContext || l.id === "klasik") return;
+    let x = c.getContext("2d");
+    x.clearRect(0, 0, c.width, c.height), x.save(), x.scale(c.width / 64, c.height / 64), l.ciz(x), x.restore(), map.needsUpdate = !0, l.isik && (mt.emissive.set("#ffffff"), mt.emissiveMap = map, mt.emissiveIntensity = 0.9), l.metal && (mt.metalness = 0.55, mt.roughness = 0.32), mt.needsUpdate = !0;
+  }
+  let paket = (a) => {
+    let u = new Uint8Array(Int16Array.from(a).buffer), s = "";
+    for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192));
+    return btoa(s);
+  }, ac = (s) => {
+    let b = atob(s), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Int16Array(u.buffer);
+  };
+  function hayaletKur(scene, d) {
+    let s = new THREE.Shape(), p = (x, y) => [(x - 21) * 0.0208, (74 - y) * 0.0208];
+    s.moveTo(...p(8, 2)), s.lineTo(...p(34, 2)), s.lineTo(...p(34, 42)), s.bezierCurveTo(...p(37, 49), ...p(45, 50), ...p(51, 50)), s.bezierCurveTo(...p(64, 52), ...p(64, 60), ...p(62, 64)), s.bezierCurveTo(...p(58, 74), ...p(52, 74), ...p(46, 74)), s.lineTo(...p(28, 74)), s.bezierCurveTo(...p(8, 72), ...p(8, 60), ...p(8, 50));
+    let g = new THREE.ExtrudeGeometry(s, { depth: 0.34, bevelEnabled: !0, bevelSize: 0.07, bevelThickness: 0.1, bevelSegments: 3, curveSegments: 8, steps: 1 });
+    g.translate(0, 0.07, -0.17), g.rotateY(-Math.PI / 2);
+    let m = [0, 1].map(() => {
+      let mt = new THREE.MeshBasicMaterial({ color: "#bfefff", transparent: !0, opacity: 0, depthWrite: !1, fog: !0 }), o = new THREE.Mesh(g, mt);
+      return o.renderOrder = 6, o.visible = !1, scene.add(o), o;
+    }), lg = new THREE.BufferGeometry();
+    lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
+    let li = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: "#bfefff", transparent: !0, opacity: 0.35, depthWrite: !1 }));
+    return li.frustumCulled = !1, li.visible = !1, scene.add(li), { d, m, li, g };
+  }
+  function hayaletOyna(s) {
+    let h = tur.h;
+    if (!h) return;
+    let f = sure * 8, i = Math.floor(f), u = f - i, n = h.d.length / 8, var_ = hayaletAcik && i < n - 1 && !s.over, en = 1;
+    if (h.m.forEach((o, k) => {
+      if (o.visible = var_, !var_) return;
+      let a = i * 8 + k * 4, b = a + 8, D = h.d, atla = Math.hypot(D[a] - D[b], D[a + 1] - D[b + 1], D[a + 2] - D[b + 2]) > 400, w = atla ? 0 : u;
+      o.position.set((D[a] + (D[b] - D[a]) * w) / 100, (D[a + 1] + (D[b + 1] - D[a + 1]) * w) / 100, (D[a + 2] + (D[b + 2] - D[a + 2]) * w) / 100);
+      let dy = (D[b + 3] - D[a + 3]) / 1e3;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy)), o.rotation.y = D[a + 3] / 1e3 + dy * w;
+      let yakin = Math.min(...s.socks.map((q) => Math.hypot(q.p[0] - o.position.x, q.p[1] - o.position.y, q.p[2] - o.position.z)), ...s.cameras.map((c) => c.position.distanceTo(o.position) - 1)), op = Math.max(0, Math.min(1, (yakin - 1) / 2.5));
+      o.material.opacity = 0.42 * op, o.visible = op > 0.01, en = Math.min(en, op);
+    }), h.li.visible = var_ && en > 0.01, h.li.visible) {
+      let p = h.li.geometry.attributes.position;
+      h.m.forEach((o, k) => p.setXYZ(k, o.position.x, o.position.y + 0.8, o.position.z)), p.needsUpdate = !0, h.li.material.opacity = 0.35 * en;
+    }
+  }
+  function birak() {
+    let h = tur?.h;
+    h && (h.g.dispose(), h.m.forEach((o) => o.material.dispose()), h.li.geometry.dispose(), h.li.material.dispose());
+  }
+  return {
+    start({ chapter, map = {}, scene, elastic, found } = {}) {
+      birak();
+      let im = imza(map), eski = prog.imza[chapter], P2 = map.pickups || [];
+      sure = 0, bekle = !1, eski !== im && (prog.best[chapter] && (delete prog.best[chapter], toast(t("t_degisti"))), delete prog.ara[chapter], store.del("hayalet-" + chapter)), prog.imza[chapter] = im, prog.toplam[chapter] = P2.length;
+      let var_ = (prog.dugme[chapter] || []).filter((id) => P2.some((q) => q.id === id));
+      for (let id of var_) {
+        found?.add?.(id);
+        let o = map.group?.getObjectByName?.(id);
+        o && (o.visible = !1);
+      }
+      save(), giydir(elastic);
+      let h = null;
+      if (scene && prog.best[chapter]) try {
+        let k = store.get("hayalet-" + chapter, null);
+        k?.i === im && (h = hayaletKur(scene, ac(k.d)));
+      } catch {
+      }
+      tur = { ch: chapter, P: P2, im, cp: null, ara: {}, kayit: [], h, yeni: [] };
+    },
+    pickup(id) {
+      if (!tur) return;
+      let L = prog.dugme[tur.ch] ??= [];
+      L.includes(id) || (L.push(id), tur.yeni.push(id), save());
+      let n = L.filter((x) => tur.P.some((q) => q.id === x)).length;
+      toast(t("t_dugme", n + " / " + tur.P.length));
+    },
+    checkpoint() {
+      bekle = !0;
+    },
+    time(s) {
+      sure = s;
+    },
+    frame(s) {
+      if (!(!tur || tur.ch !== s.chapter)) {
+        if (tur.cp === null && (tur.cp = s.cp), s.cp > tur.cp && (tur.cp = s.cp, tur.ara[s.cp] = sure), bekle) {
+          bekle = !1;
+          let e = prog.ara[tur.ch]?.[s.cp], f = e == null ? null : sure - e;
+          toast(t("cp") + (f == null ? "" : `  ${f <= 0 ? "−" : "+"}${Math.abs(f).toFixed(1).replace(".", t("ondalik"))} ${t("sn")}`), f == null ? "" : f <= 0 ? "iyi" : "kotu");
+        }
+        if (!s.over && s.socks) {
+          let K = tur.kayit, n = Math.floor(sure * 8);
+          for (; K.length / 8 <= n && K.length / 8 < 7200; ) for (let b of s.socks) K.push(...b.p.map((v) => Math.max(-32e3, Math.min(32e3, Math.round(v * 100)))), Math.round(Math.atan2(Math.sin(b.yaw || 0), Math.cos(b.yaw || 0)) * 1e3));
+        }
+        hayaletOyna(s);
+      }
+    },
+    // yeni rekorda tur saklanır
+    rekor(ch) {
+      !tur || tur.ch !== ch || (prog.ara[ch] = tur.ara, prog.imza[ch] = tur.im, tur.kayit.length && store.set("hayalet-" + ch, { i: tur.im, d: paket(tur.kayit) }));
+    },
+    dugme(ch) {
+      let n = prog.toplam[ch] || 0, P2 = tur?.ch === ch ? tur.P : null, L = prog.dugme[ch] || [];
+      return { top: n, var: Math.min(n, P2 ? L.filter((x) => P2.some((q) => q.id === x)).length : L.length), liste: P2?.map((q) => ({ id: q.id, ad: q.ad, var: L.includes(q.id), yeni: tur.yeni.includes(q.id) })) };
+    },
+    lastikler: () => LASTIK.map((l) => ({ ...l, acik: acikMi(l), kalan: kalan(l), yeni: acikMi(l) && !prog.lastikler.includes(l.id), sec: secili().id === l.id })),
+    gorundu(id) {
+      prog.lastikler.includes(id) || (prog.lastikler.push(id), save());
+    },
+    tak(id) {
+      let l = LASTIK.find((l2) => l2.id === id);
+      return !l || !acikMi(l) ? !1 : (store.set("lastik", id), !0);
+    },
+    get hayalet() {
+      return hayaletAcik;
+    },
+    set hayalet(v) {
+      hayaletAcik = v, store.set("hayalet-acik", v);
+    },
+    secili,
+    get tur() {
+      return tur;
+    }
   };
 }
 
@@ -1366,9 +1732,21 @@ float gri=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseCol
       idx.push(a, b, a + 1, b, b + 1, a + 1);
     }
     eg.setIndex(idx), eg.setAttribute("position", new THREE.BufferAttribute(new Float32Array((EN + 1) * (ES + 1) * 3), 3));
+    let u = new Float32Array((EN + 1) * (ES + 1) * 2);
+    for (let i = 0; i <= EN; i++) for (let j = 0; j <= ES; j++) u.set([i / EN, j / ES], (i * (ES + 1) + j) * 2);
+    eg.setAttribute("uv", new THREE.BufferAttribute(u, 2));
   }
   let el = new THREE.Mesh(eg, M("#ff4126", 0.38, 0, { side: THREE.DoubleSide }));
   el.frustumCulled = !1, el.castShadow = !0, scene.add(el);
+  let deseni = null, duz = el.material, desenli = keep(M("#ffffff", 0.7, 0, { side: THREE.DoubleSide }));
+  function lastik(l) {
+    if (!l || l.id === "klasik") {
+      el.material = duz;
+      return;
+    }
+    let c = deseni?.image || Object.assign(document.createElement("canvas"), { width: 64, height: 64 }), x = c.getContext("2d");
+    x.clearRect(0, 0, 64, 64), l.ciz(x), deseni || (deseni = keep(new THREE.CanvasTexture(c)), deseni.wrapS = deseni.wrapT = THREE.RepeatWrapping, deseni.repeat.set(9, 1), deseni.colorSpace = THREE.SRGBColorSpace, desenli.map = desenli.emissiveMap = deseni), deseni.needsUpdate = !0, desenli.emissive.set(l.isik ? "#ffffff" : "#000000"), desenli.metalness = l.metal ? 0.55 : 0, desenli.roughness = l.metal ? 0.32 : 0.7, desenli.needsUpdate = !0, el.material = desenli;
+  }
   let A = V(), B = V(), C = V(), N1 = V(), N2 = V(), TT = V(), P0 = V();
   function elastic(on) {
     if (el.visible = on, !on) return;
@@ -1455,6 +1833,7 @@ float gri=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseCol
     update,
     makeEnv,
     setSocks,
+    lastik,
     drawLed,
     view(v, m, cut) {
       view = v, m && (mode = m), cut && (cp.copy(views[v].p), ct.copy(views[v].t));
@@ -1505,17 +1884,22 @@ var BOLUMLER = ["camasir-odasi", "camasir-ipi", "yatak-alti", "cekmece"], ABC = 
     localStorage.setItem("ct-" + k, JSON.stringify(v));
   } catch {
   }
-} }, PEG = (c) => `<svg viewBox="0 0 24 42" aria-hidden="true"><path d="M5 2h5.4v38H8.200Q6 40 5.600 36z" fill="${c}"/><path d="M13.600 2H19l-.6 34q-.4 4-2.600 4h-2.200z" fill="${c}"/><path d="M5 2h2v36.500Q6 38 5.600 36z" fill="#fff" opacity=".35"/><rect x="3.500" y="15" width="17" height="4.500" rx="2" fill="#aeb8bc"/></svg>`, AR = '<svg viewBox="0 0 10 12"><path d="M9 1v10L1 6z"/></svg>', AL = '<svg viewBox="0 0 10 12"><path d="M1 1v10l8-5z"/></svg>', TUB = "M3 9l3 18h20l3-18", IC = { master: `<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M13 23v-6l5 3z"/>`, music: `<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M14 23v-7l6-1v7"/><circle cx="12.500" cy="23" r="1.500"/><circle cx="18.500" cy="22" r="1.500"/>`, sfx: '<rect x="4" y="4" width="24" height="24"/><circle cx="16" cy="16" r="9"/><path d="M13 16h6M16 13v6"/>', ambience: '<rect x="4" y="4" width="24" height="24"/><path d="M10 4v24M16 4v24M22 4v24"/>', sensitivity: '<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>', invertY: '<path d="M10 5v22M5 10l5-5 5 5M22 27V5M17 22l5 5 5-5"/>', shake: '<path d="M3 25h26l-3-12q-1-3-4-3h-9M8 25q1-8 8-8h11"/>', ipucu: '<path d="M11 12a5 5 0 1 1 7.500 4.300Q16 17.500 16 20M16 25v.5"/><circle cx="16" cy="16" r="13"/>', quality: '<path d="M16 5l12 21H4z"/><path d="M12 21h8"/>', full: '<path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7"/>', lang: '<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4q-9 12 0 24 9-12 0-24"/>' }, SOCK = "M8 2h26v40q3 7 17 8 13 2 11 14-2 10-16 9H28Q8 72 8 50z";
+}, del(k) {
+  try {
+    localStorage.removeItem("ct-" + k);
+  } catch {
+  }
+} }, PEG = (c) => `<svg viewBox="0 0 24 42" aria-hidden="true"><path d="M5 2h5.4v38H8.200Q6 40 5.600 36z" fill="${c}"/><path d="M13.600 2H19l-.6 34q-.4 4-2.600 4h-2.200z" fill="${c}"/><path d="M5 2h2v36.500Q6 38 5.600 36z" fill="#fff" opacity=".35"/><rect x="3.500" y="15" width="17" height="4.500" rx="2" fill="#aeb8bc"/></svg>`, AR = '<svg viewBox="0 0 10 12"><path d="M9 1v10L1 6z"/></svg>', AL = '<svg viewBox="0 0 10 12"><path d="M1 1v10l8-5z"/></svg>', TUB = "M3 9l3 18h20l3-18", IC = { master: `<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M13 23v-6l5 3z"/>`, music: `<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M14 23v-7l6-1v7"/><circle cx="12.500" cy="23" r="1.500"/><circle cx="18.500" cy="22" r="1.500"/>`, sfx: '<rect x="4" y="4" width="24" height="24"/><circle cx="16" cy="16" r="9"/><path d="M13 16h6M16 13v6"/>', ambience: '<rect x="4" y="4" width="24" height="24"/><path d="M10 4v24M16 4v24M22 4v24"/>', sensitivity: '<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>', invertY: '<path d="M10 5v22M5 10l5-5 5 5M22 27V5M17 22l5 5 5-5"/>', shake: '<path d="M3 25h26l-3-12q-1-3-4-3h-9M8 25q1-8 8-8h11"/>', ipucu: '<path d="M11 12a5 5 0 1 1 7.500 4.300Q16 17.500 16 20M16 25v.5"/><circle cx="16" cy="16" r="13"/>', hayalet: '<path d="M9 4h9v13q1 4 7 4.500 4 1 3 4-1 3-5 3H14q-6 0-5-6z" stroke-dasharray="3 2.500"/>', quality: '<path d="M16 5l12 21H4z"/><path d="M12 21h8"/>', full: '<path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7"/>', lang: '<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4q-9 12 0 24 9-12 0-24"/>' }, SOCK = "M8 2h26v40q3 7 17 8 13 2 11 14-2 10-16 9H28Q8 72 8 50z";
 function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } = {}) {
   let chars = KARAKTERLER?.length ? KARAKTERLER : YEDEK, pars = { ...PAR, ...par }, calm = matchMedia("(prefers-reduced-motion:reduce)").matches, set = { ...{ master: 0.9, music: 0.7, sfx: 0.9, ambience: 0.7, sensitivity: 1, invertY: !1, quality: "mid", shake: !0 }, ...ls.get("ayar", {}) }, lang = ls.get("dil", "tr");
   T[lang] || (lang = "tr");
-  let prog = { best: {}, pegs: {}, done: [], ...ls.get("ilerleme", {}) }, t = (k, x) => (T[lang][k] ?? T.tr[k] ?? k).replace("{x}", x ?? ""), style = document.createElement("style");
+  let prog = { best: {}, pegs: {}, done: [], ...ls.get("ilerleme", {}) }, t = (k, x) => (T[lang][k] ?? T.tr[k] ?? k).replace("{x}", x ?? ""), rep = createReplay({ THREE, t: (...a) => t(...a), toast: (...a) => toast(...a), play: (n) => play(n), store: ls, prog, save: () => ls.set("ilerleme", prog) }), style = document.createElement("style");
   style.textContent = FONT + style_default, document.head.append(style);
   let el = document.createElement("div");
   el.className = "ct", el.lang = lang, root.append(el), el.innerHTML = `<div class="perde"></div>${["menu", "socks", "lobby", "chapters", "hud", "pause", "settings", "finish", "load"].map((s) => `<section class="scr ${s}" data-s="${s}"></section>`).join("")}<svg class="band" aria-hidden="true"></svg><div class="toasts" role="status"></div>`;
   let $ = (q, p = el) => p.querySelector(q), S = Object.fromEntries([...el.querySelectorAll(".scr")].map((s) => [s.dataset.s, s])), band2 = new Band($(".band"));
   band2.calm = calm;
-  let sc = null, scr = "", cur = null, mode = "solo", role = null, partner = !1, chap = null, inGame = !1, device = "key", sel = 0, lob = "choose", code = "", err = "", freshDry = null, dead = !1, setFrom = "menu", lastMenu = 0, timers = [], saved = ls.get("coraplar", null), pickOf = (o) => chars.find((c) => c.k === o?.karakter) || null, renks = (c) => [].concat(c.renk), mk = (c, r) => ({ karakter: c.k, renk: Number.isInteger(r) && r >= 0 && r < renks(c).length ? r : 0 }), renkOf = (s) => renks(pickOf(s) || chars[0])[s.renk], selection = [0, 1].map((i) => {
+  let sc = null, scr = "", cur = null, mode = "solo", role = null, partner = !1, chap = null, inGame = !1, device = "key", sel = 0, lob = "choose", code = "", sonKod = "", err = "", freshDry = null, dead = !1, setFrom = "menu", lastMenu = 0, timers = [], saved = ls.get("coraplar", null), pickOf = (o) => chars.find((c) => c.k === o?.karakter) || null, renks = (c) => [].concat(c.renk), mk = (c, r) => ({ karakter: c.k, renk: Number.isInteger(r) && r >= 0 && r < renks(c).length ? r : 0 }), renkOf = (s) => renks(pickOf(s) || chars[0])[s.renk], selection = [0, 1].map((i) => {
     let c = pickOf(saved?.[i]);
     return c ? mk(c, saved[i].renk) : mk(chars[0], i);
   }), play = (n) => {
@@ -1546,7 +1930,9 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     cur && cur.isConnected ? band2.target(box(cur), j) : band2.target(null);
   }
   function onFocus(e) {
-    scr === "menu" && (lastMenu = +e.dataset.i, $(".desc", S.menu).textContent = t(e.dataset.a + "_d"), sc?.dial(lastMenu), sc?.led(t(e.dataset.a + "_led"), 3 + lastMenu * 2)), scr === "chapters" && e.dataset.c != null && (sel = +e.dataset.c, sc?.select(sel), info());
+    scr === "menu" && (lastMenu = +e.dataset.i, $(".desc", S.menu).textContent = t(e.dataset.a + "_d"), sc?.dial(lastMenu), sc?.led(t(e.dataset.a + "_led"), 3 + lastMenu * 2)), scr === "pause" && (S.pause.querySelectorAll("[data-hazir]").forEach((b) => {
+      b !== e && (b.textContent = b.dataset.hazir, delete b.dataset.hazir);
+    }), $(".ne", S.pause).textContent = e.dataset.d || ""), scr === "chapters" && e.dataset.c != null && (sel = +e.dataset.c, sc?.select(sel), info());
   }
   function step(dx, dy) {
     let L = navs();
@@ -1568,7 +1954,10 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
   }
   function press(e) {
     if (!e || e.disabled) return;
-    band2.snap();
+    if (band2.snap(), e.dataset.emin && !e.dataset.hazir) {
+      e.dataset.hazir = e.textContent, e.textContent = t("emin"), play("ui_open"), place();
+      return;
+    }
     let a = e.dataset.a;
     a && A[a] && A[a](e);
   }
@@ -1602,7 +1991,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       return S.socks.innerHTML = geri() + `<h1>${t("socks_d")}</h1>` + [0, 1].map((i) => {
         let c = pickOf(selection[i]) || chars[0];
         return `<div class="slot" style="left:${i ? 66 : 34}%" data-slot="${i}"><small>${t(mode === "online" && role && i === (role === "host" ? 0 : 1) ? "mine" : i ? "right" : "left")}</small><b class="${c.ad.length > 17 ? "uz" : ""}">${esc(c.ad)}</b><p>${esc(c.soz || "")}</p><div class="rk">${renks(c).map((r, k) => `<button data-n data-a="color" data-i="${i}" data-r="${k}" class="${selection[i].renk === k ? "sec" : ""}" style="background:${esc(r)}" aria-label="${t("color")} ${k + 1}" aria-pressed="${selection[i].renk === k}"></button>`).join("")}</div><button class="ar l" data-n data-a="prev" data-i="${i}" aria-label="‹">${AR}</button><button class="ar r" data-n data-a="nxt" data-i="${i}" aria-label="›">${AL}</button></div>`;
-      }).join(""), sc?.view("socks", "show"), sc?.led(t("socks_led"), 9), $(".ar.r", S.socks);
+      }).join(""), S.socks.insertAdjacentHTML("beforeend", `<div class="lastik"><h2>${t("l_baslik")}</h2>${rep.lastikler().map((l) => `<button data-n data-a="lastik" data-l="${l.id}" class="${l.sec ? "sec" : ""} ${l.acik ? "" : "kapali"}" aria-pressed="${l.sec}"><i style="background-image:url(${ornek(l.id)})"></i><span>${t("l_" + l.id)}${l.yeni ? ` <em>${t("l_yeni")}</em>` : ""}</span>${l.acik ? "" : `<small>${sart(l)}</small>`}</button>`).join("")}</div>`), sc?.view("socks", "show"), sc?.led(t("socks_led"), 9), $(".ar.r", S.socks);
     },
     lobby() {
       let h = "", cells = () => [0, 1, 2, 3, 4].map((i) => `<div class="${lob === "join" && i === code.length ? "im" : ""}">${esc(code[i] || "")}</div>`).join("");
@@ -1624,11 +2013,12 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     },
     settings() {
       let sl = (k, lab, a = 0, b = 1) => `<div class="opt" data-n data-adj="${k}" role="slider" tabindex="-1" aria-label="${t(lab)}" aria-valuemin="${a}" aria-valuemax="${b}" aria-valuenow="${set[k]}"><svg viewBox="0 0 32 32">${IC[k]}</svg><b>${t(lab)}</b><div class="slider"><i></i><u></u><s></s></div></div>`, pk = (k, ic, lab, v) => `<button class="opt" data-n data-adj="${k}" data-a="cycle"><svg viewBox="0 0 32 32">${IC[ic]}</svg><b>${t(lab)}</b><span class="pick">${AR}<span>${v}</span>${AL}</span></button>`, yn = (v) => t(v ? "on" : "off"), K = (...a) => a.map((x) => `<kbd>${x}</kbd>`).join(" "), rows = [["c_move", "W A S D", "← → ↑ ↓", "L"], ["c_jump", "Space", "Shift ▸", "A"], ["c_grab", "E", "Enter", "RT"], ["c_sling", "F", "Ctrl ▸", "LT"], ["c_reel", "Q", "⌫", "X"], ["c_swap", "Tab", "", "Y"], ["c_back", "R", "Del", "Back"], ["c_skip", "H", "", "B"], ["c_pause", "Esc", "", "Start"]];
-      return S.settings.classList.toggle("oyunda", setFrom !== "menu"), S.settings.innerHTML = geri() + `<div class="label"><h2>${t("care")}</h2><div>${sl("master", "master")}${sl("music", "music")}${sl("sfx", "sfx")}${sl("ambience", "ambience")}${sl("sensitivity", "camera", 0.2, 3)}${pk("invertY", "invertY", "invert", yn(set.invertY))}${pk("shake", "shake", "shake", yn(set.shake))}${pk("ipucu", "ipucu", "hints", yn(guide.on))}${pk("quality", "quality", "quality", t({ low: "q0", mid: "q1", high: "q2" }[set.quality]))}${pk("full", "full", "fullscreen", yn(tamMi()))}${pk("lang", "lang", "language", LANGS[lang])}</div><div><h3>${t("controls")}</h3><table><tr><th></th><th>${t("p1")}</th><th>${t("p2")}</th><th>${t("pad")}</th></tr>${rows.map((r) => `<tr><td>${t(r[0])}</td>${r.slice(1).map((k) => `<td>${k ? K(k) : ""}</td>`).join("")}</tr>`).join("")}</table><div class="emek"><h3>${t("credits")}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`, ["master", "music", "sfx", "ambience", "sensitivity"].forEach(drawSlider), setFrom === "menu" && (sc?.view("settings", "tumble"), sc?.led(t("settings_led"), 10)), navs()[1];
+      return S.settings.classList.toggle("oyunda", setFrom !== "menu"), S.settings.innerHTML = geri() + `<div class="label"><h2>${t("care")}</h2><div>${sl("master", "master")}${sl("music", "music")}${sl("sfx", "sfx")}${sl("ambience", "ambience")}${sl("sensitivity", "camera", 0.2, 3)}${pk("invertY", "invertY", "invert", yn(set.invertY))}${pk("shake", "shake", "shake", yn(set.shake))}${pk("ipucu", "ipucu", "hints", yn(guide.on))}${pk("hayalet", "hayalet", "ghost", yn(rep.hayalet))}${pk("quality", "quality", "quality", t({ low: "q0", mid: "q1", high: "q2" }[set.quality]))}${pk("full", "full", "fullscreen", yn(tamMi()))}${pk("lang", "lang", "language", LANGS[lang])}</div><div><h3>${t("controls")}</h3><table><tr><th></th><th>${t("p1")}</th><th>${t("p2")}</th><th>${t("pad")}</th></tr>${rows.map((r) => `<tr><td>${t(r[0])}</td>${r.slice(1).map((k) => `<td>${k ? K(k) : ""}</td>`).join("")}</tr>`).join("")}</table><div class="emek"><h3>${t("credits")}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`, ["master", "music", "sfx", "ambience", "sensitivity"].forEach(drawSlider), setFrom === "menu" && (sc?.view("settings", "tumble"), sc?.led(t("settings_led"), 10)), navs()[1];
     },
+    // duraklatma: girdiler role göre. emin: öbür oyuncuyu da etkileyen seçim iki basışta olur
     pause() {
-      let it = ["resume", "checkpoint", "restart", "settings", "tomenu"].filter((k) => !(k === "restart" && role === "guest"));
-      return S.pause.innerHTML = `<div class="label"><h2>${t(mode === "online" ? "paused_online" : "paused")}</h2><nav class="list">${it.map((k) => `<button data-n data-a="${k}">${t(k)}</button>`).join("")}</nav></div>`, navs()[0];
+      let net = mode === "online", g = net && role === "guest", h = net && role === "host", I = [["resume", "resume"], ["checkpoint", "checkpoint", net ? "d_cp2" : "d_cp"], ...role === "host" && !net && partner ? [["together", "together", "d_together"]] : [], ...sonKod && !net ? [["rejoin", "rejoin", "d_rejoin"]] : [], ...g ? [] : [["restart", "restart", net ? "d_re2" : "d_re", h], ["tochapters", "tochapters", net ? "d_ch2" : "d_ch", h]], ["settings", "settings"], ["tomenu", g ? "leaveroom" : h ? "closeroom" : "tomenu", g ? "d_leave" : h ? "d_close" : "", net]], not = g ? t("n_guest") : role === "host" && !net && !partner && code ? t("n_kod", code) : "";
+      return S.pause.innerHTML = `<div class="label"><h2>${t(net ? "paused_online" : "paused")}</h2><nav class="list">${I.map(([a, l, d, e]) => `<button data-n data-a="${a}" data-d="${d ? t(d) : ""}" ${e ? 'data-emin="1"' : ""}>${t(l)}</button>`).join("")}</nav><p class="ne" aria-live="polite"></p>${not ? `<p class="not">${not}</p>` : ""}</div>`, navs()[0];
     },
     hud() {
       return hudInit(), null;
@@ -1667,14 +2057,14 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     }
   }
   function refresh(keep) {
-    let k = cur && [cur.dataset.a, cur.dataset.adj, cur.dataset.i, cur.dataset.c, cur.dataset.r].join();
+    let k = cur && [cur.dataset.a, cur.dataset.adj, cur.dataset.i, cur.dataset.c, cur.dataset.r, cur.dataset.l].join();
     R[scr](), cur = null;
-    let e = navs().find((e2) => [e2.dataset.a, e2.dataset.adj, e2.dataset.i, e2.dataset.c, e2.dataset.r].join() === k) || navs()[0];
+    let e = navs().find((e2) => [e2.dataset.a, e2.dataset.adj, e2.dataset.i, e2.dataset.c, e2.dataset.r, e2.dataset.l].join() === k) || navs()[0];
     focus(e, !0, !0);
   }
   function info() {
     let c = BOLUMLER[sel], ok = open(sel), n = (prog.pegs[c] || []).filter(Boolean).length;
-    $(".info", S.chapters).innerHTML = `<div><b>${sel + 1}. ${t(c)}</b><p>${ok ? t(c + "_d") : t("locked", t(BOLUMLER[sel - 1]))}</p></div><div>${ok ? `<div class="pegs">${[0, 1, 2].map((i) => `<span class="${prog.pegs[c]?.[i] ? "" : "peg0"}">${PEG(i === 1 ? "#e23f28" : "#ffc233")}</span>`).join("")}</div>` : ""}</div>${ok ? `<p style="grid-column:1/-1">${prog.best[c] ? `${t("best")} ${fmt(prog.best[c])}` : t("notyet")}</p>` : ""}`;
+    $(".info", S.chapters).innerHTML = `<div><b>${sel + 1}. ${t(c)}</b><p>${ok ? t(c + "_d") : t("locked", t(BOLUMLER[sel - 1]))}</p></div><div>${ok ? `<div class="pegs">${[0, 1, 2].map((i) => `<span class="${prog.pegs[c]?.[i] ? "" : "peg0"}">${PEG(i === 1 ? "#e23f28" : "#ffc233")}</span>`).join("")}</div>${prog.toplam[c] ? `<p class="dg">${DUGME()} ${rep.dugme(c).var} / ${prog.toplam[c]}</p>` : ""}` : ""}</div>${ok ? `<p style="grid-column:1/-1">${prog.best[c] ? `${t("best")} ${fmt(prog.best[c])}` : t("notyet")}</p>` : ""}`;
   }
   function layTowels() {
     if (!sc) return;
@@ -1698,7 +2088,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       set[k] = clamp3(+(set[k] + d * (b - a) / (k === "sensitivity" ? 28 : 20)).toFixed(3), a, b), drawSlider(k), pushSettings(), play("ui_move");
       return;
     }
-    if ((k === "invertY" || k === "shake") && (set[k] = !set[k]), k === "ipucu" && (guide.on = !guide.on), k === "quality") {
+    if ((k === "invertY" || k === "shake") && (set[k] = !set[k]), k === "ipucu" && (guide.on = !guide.on), k === "hayalet" && (rep.hayalet = !rep.hayalet), k === "quality") {
       let q = ["low", "mid", "high"];
       set.quality = q[(q.indexOf(set.quality) + d + 3) % 3];
     }
@@ -1727,8 +2117,9 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     };
     kabuk || !ac ? tamT = setTimeout(son, 700) : son();
   }
+  let sart = (l) => t(l.dugme ? "l_dugme" : "l_mandal", l.dugme || l.mandal);
   function begin(c) {
-    guide.reset(), chap = c, go("load"), load(0), game?.start?.({ chapter: c, mode });
+    sonKod = "", guide.reset(), chap = c, go("load"), load(0), game?.start?.({ chapter: c, mode });
   }
   function cyc(i, d) {
     let n = chars.findIndex((c) => c.k === selection[i].karakter);
@@ -1763,8 +2154,16 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     },
     nxt: (e) => cyc(+e.dataset.i, 1),
     cycle: (e) => adjust(e, 1),
+    lastik(e) {
+      let id = e.dataset.l;
+      if (!rep.tak(id)) {
+        play("get_wet"), e.classList.remove("shake"), e.offsetWidth, e.classList.add("shake");
+        return;
+      }
+      rep.gorundu(id), play("twang"), sc?.lastik(rep.secili()), scr === "socks" ? refresh() : (e.disabled = !0, e.textContent = t("l_takili"), focus(navs()[0], !0));
+    },
     async host() {
-      leave(), role = "host", lob = "host", play("ui_select"), go("lobby");
+      leave(), sonKod = "", role = "host", lob = "host", play("ui_select"), go("lobby");
       let mine = /* @__PURE__ */ Symbol();
       A.tok = mine;
       try {
@@ -1781,7 +2180,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       leave(), lob = "join", play("ui_select"), go("lobby");
     },
     async connect() {
-      if (code.length < 5) {
+      if (sonKod = "", code.length < 5) {
         $(".kod input", S.lobby)?.focus();
         return;
       }
@@ -1823,7 +2222,14 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       play("ui_select"), go("hud"), game?.resume?.(), game?.restart?.();
     },
     tomenu() {
-      play("ui_back"), inGame = !1, leave(), game?.quit?.(), go("menu");
+      play("ui_back"), inGame = !1, sonKod = "", leave(), game?.quit?.(), go("menu");
+    },
+    together() {
+      mode = "online", play("ui_select"), begin(chap);
+    },
+    rejoin() {
+      let k = sonKod;
+      inGame = !1, game?.quit?.(), mode = "online", code = k, A.connect();
     },
     next() {
       begin(BOLUMLER[BOLUMLER.indexOf(chap) + 1]);
@@ -1837,18 +2243,18 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
   }, H = {};
   function hudInit() {
     if (H.ok) return;
-    S.hud.insertAdjacentHTML("afterbegin", `<div class="ip"><svg viewBox="0 0 340 42"><path d="M4 8Q170 24 336 8" fill="none" stroke="#fff1dc" stroke-width="3.500" stroke-linecap="round"/><path class="yol" d="M4 8Q170 24 336 8" fill="none" stroke="#f0452b" stroke-width="4.500" stroke-linecap="round" pathLength="100"/><g class="mn"><g transform="translate(-9 -14) scale(.76)">${PEG("#ffc233").replace(/<\/?svg[^>]*>/g, "")}</g></g></svg></div><div class="sure"></div>
+    S.hud.insertAdjacentHTML("afterbegin", `<div class="ip"><svg viewBox="0 0 340 42"><path d="M4 8Q170 24 336 8" fill="none" stroke="#fff1dc" stroke-width="3.500" stroke-linecap="round"/><path class="yol" d="M4 8Q170 24 336 8" fill="none" stroke="#f0452b" stroke-width="4.500" stroke-linecap="round" pathLength="100"/><g class="mn"><g transform="translate(-9 -14) scale(.76)">${PEG("#ffc233").replace(/<\/?svg[^>]*>/g, "")}</g></g></svg></div><div class="sure"></div><div class="ortak" role="status"></div><div class="yan"><p class="par"></p><p class="dg"></p></div>
   <div class="cift"><svg viewBox="0 0 250 100"><path class="ls" fill="none" stroke="#7d1809" stroke-linecap="round"/><path class="l" fill="none" stroke-linecap="round"/>${[0, 1].map((i) => `<g class="c${i}"><clipPath id="ct-w${i}"><path d="${SOCK}"/></clipPath><path d="${SOCK}" class="gv" stroke="#fff1dc" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#ct-w${i})"><rect y="0" width="70" height="13" fill="#fff1dc"/><path class="w" fill="#2f9fc4" opacity=".88" stroke="#d6f6ff" stroke-width="3.5"/></g><g class="yuz"></g><g class="gr" transform="translate(11 -20) scale(.8)">${PEG("#ffc233").replace(/<\/?svg[^>]*>/g, "")}</g></g>`).join("")}<text class="n0" x="38" y="98"></text><text class="n1" x="212" y="98"></text></svg></div><div class="prompt"></div>`);
     let q = (s) => $(s, S.hud);
-    guide && S.hud.append(...S.hud.querySelectorAll(".hedef,.yon,.kart")), H = { ok: 1, yol: q(".yol"), mn: q(".mn"), sure: q(".sure"), l: q(".l"), ls: q(".ls"), c: [q(".c0"), q(".c1")], w: [q(".c0 .w"), q(".c1 .w")], g: [q(".c0 .gr"), q(".c1 .gr")], gv: [q(".c0 .gv"), q(".c1 .gv")], n: [q(".n0"), q(".n1")], p: q(".prompt"), ph: 0, sc: [1, 1], f: [0, 1].map((i) => createFace(q(`.c${i} .yuz`), i)) };
+    guide && S.hud.append(...S.hud.querySelectorAll(".hedef,.yon,.kart")), H = { ok: 1, yol: q(".yol"), mn: q(".mn"), sure: q(".sure"), or: q(".ortak"), par: q(".par"), dg: q(".yan .dg"), l: q(".l"), ls: q(".ls"), c: [q(".c0"), q(".c1")], w: [q(".c0 .w"), q(".c1 .w")], g: [q(".c0 .gr"), q(".c1 .gr")], gv: [q(".c0 .gv"), q(".c1 .gv")], n: [q(".n0"), q(".n1")], p: q(".prompt"), ph: 0, sc: [1, 1], f: [0, 1].map((i) => createFace(q(`.c${i} .yuz`), i)) };
   }
-  let KEY = { tutun: ["E", "RT"], sapan: ["F", "LT"], topla: ["Q", "X"] }, guide = createGuide({ el: S.hud, t, toast: (x) => toast(x), play, store: ls, K: PEG, sock: SOCK, colors: () => selection.map(renkOf), device: () => device, visible: () => scr === "hud" }), sonIp = null;
+  let KEY = { tutun: ["E", "RT"], sapan: ["F", "LT"], topla: ["Q", "X"], kay: ["W", "L"], yayli: ["Space", "A"], atla: ["Space", "A"], bekle: ["E", "RT"] }, guide = createGuide({ el: S.hud, t, toast: (x) => toast(x), play, store: ls, K: PEG, sock: SOCK, colors: () => selection.map(renkOf), device: () => device, visible: () => scr === "hud" }), sonIp = null;
   function hud(s = {}) {
     sonIp = s.prompt, H.ok || hudInit(), H.ph += 0.08;
     let p = clamp3(s.progress || 0, 0, 1), X = 4 + 332 * p, Y = 8 + 32 * p * (1 - p);
     H.yol.setAttribute("stroke-dasharray", `${p * 100} 200`), H.mn.setAttribute("transform", `translate(${X} ${Y})`);
     let tm = fmt(s.time);
-    tm !== H.tm && (H.sure.textContent = H.tm = tm);
+    rep.time(s.time || 0), tm !== H.tm && (H.sure.textContent = H.tm = tm, yan(s.time || 0));
     let k = clamp3(s.tension || 0, 0, 1), j = k > 0.8 ? Math.sin(H.ph * 22) * (k - 0.8) * 14 : 0, d = `M52 44Q125 ${44 + 42 * (1 - Math.min(1, k * 1.4)) + j} 198 44`;
     H.l.setAttribute("d", d), H.ls.setAttribute("d", d), H.l.style.strokeWidth = 9 - k * 5, H.ls.style.strokeWidth = 12 - k * 5, H.l.style.stroke = k > 0.8 ? "#ffd23f" : "#f0452b", [0, 1].forEach((i) => {
       let pl = s.players?.[i] || {}, act = s.active == null || mode !== "solo" || s.active === i;
@@ -1862,12 +2268,23 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       let nm = pl.name || "";
       nm !== H["nm" + i] && (H.n[i].textContent = H["nm" + i] = nm);
     });
-    let pr = KEY[s.prompt] && !guide.teaching ? s.prompt + device + lang : "";
-    pr !== H.pr && (H.pr = pr, H.p.classList.toggle("on", !!pr), pr && (H.p.innerHTML = `<kbd>${KEY[s.prompt][device === "pad" ? 1 : 0]}</kbd>${t("prompt_" + s.prompt)}`));
+    let pr = s.prompt && !guide.teaching ? s.prompt + device + lang : "";
+    pr !== H.pr && (H.pr = pr, H.p.classList.toggle("on", !!pr), H.p.classList.toggle("duz", !!pr && !KEY[s.prompt]), pr && (H.p.innerHTML = KEY[s.prompt] ? `<kbd>${KEY[s.prompt][device === "pad" ? 1 : 0]}</kbd>${t("prompt_" + s.prompt)}` : esc(s.prompt)));
   }
-  function toast(x) {
+  let OR = { menu: !1, weak: !1 };
+  function ortak(o) {
+    OR = { ...OR, ...o }, H.ok || hudInit();
+    let k = OR.weak ? "o_zayif" : OR.menu ? "o_menu" : "";
+    H.or.classList.toggle("on", !!k), k && (H.or.textContent = t(k));
+  }
+  function yan(sn) {
+    let D = rep.dugme(chap), p = pars[chap], gec = sn > p, k = [chap, lang, gec, D.var, D.top].join();
+    k !== H.yk && (H.par.innerHTML = p ? `${PEG("#e23f28")} ${fmt(p)}` : "", H.par.classList.toggle("gec", gec), H.dg.innerHTML = D.top ? `${DUGME()} ${D.var} / ${D.top}` : "", H.yk && D.var > H.dv && H.yk.startsWith(chap) && (H.dg.classList.remove("hop"), H.dg.offsetWidth, H.dg.classList.add("hop")), H.yk = k, H.dv = D.var);
+  }
+  function toast(x, cls = "") {
+    for (let e of $(".toasts").children) e.textContent === String(x) && e.remove();
     let n = document.createElement("div");
-    for (n.className = "toast", n.textContent = x, $(".toasts").append(n), later(() => n.remove(), 2700); $(".toasts").children.length > 3; ) $(".toasts").firstChild.remove();
+    for (n.className = "toast " + cls, n.textContent = x, $(".toasts").append(n), later(() => n.remove(), cls === "uzun" ? 5e3 : 2700); $(".toasts").children.length > 3; ) $(".toasts").firstChild.remove();
   }
   let lp = 0;
   function load(p) {
@@ -1878,16 +2295,21 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     for (let x = 0; x < 100; x += 20) d += "q5 -4 10 0t10 0";
     su.setAttribute("d", d + "V100H0z"), $(".kp", S.load).setAttribute("d", d);
   }
+  let bitisDugme = () => `<div class="acts">${role === "guest" ? `<p style="font-size:1.4em;width:100%;text-align:center">${t("waithost")}</p><button class="btn" data-n data-a="tomenu">${t("tomenu")}</button>` : `${BOLUMLER[BOLUMLER.indexOf(chap) + 1] ? `<button class="btn pr" data-n data-a="next">${t("next")}</button>` : ""}<button class="btn" data-n data-a="again">${t("again")}</button><button class="btn" data-n data-a="tochapters">${t("chapters")}</button><button class="btn" data-n data-a="tomenu">${t("tomenu")}</button>`}</div>`;
   function finish({ chapter, time, falls = 0 }) {
     chap = chapter || chap, inGame = !0, mus = "";
     let i = BOLUMLER.indexOf(chap), wasOpen = open(Math.min(i + 1, 3)), pg = [!0, time <= pars[chap], falls === 0], old = prog.best[chap], nb = !old || time < old;
     nb && (prog.best[chap] = time), prog.pegs[chap] = pg.map((v, k) => v || !!prog.pegs[chap]?.[k]), prog.done.includes(chap) || prog.done.push(chap), ls.set("ilerleme", prog);
+    let D = rep.dugme(chap), yl = rep.lastikler().filter((l) => l.yeni);
+    yl.forEach((l) => rep.gorundu(l.id));
+    let sl = rep.lastikler().filter((l) => !l.acik).sort((a, b) => a.kalan - b.kalan)[0], kacan = D.liste?.find((d) => !d.var), alt = ["", pg[1] ? "" : t("pg2_kac", Math.ceil(time - pars[chap])), pg[2] ? "" : t("pg3_kac", falls | 0)];
+    nb && rep.rekor(chap);
     let nx = BOLUMLER[i + 1];
     nx && !wasOpen && (freshDry = nx), sel = nx ? i + 1 : i;
     let guest = role === "guest";
-    S.finish.innerHTML = `<div class="baslik"></div><div class="askı">${[t("pg1"), t("pg2", fmt(pars[chap])), t("pg3")].map((x, k) => `<div class="${pg[k] ? "tak" : ""}"><span class="${pg[k] ? "" : "peg0"}">${PEG(k === 1 ? "#e23f28" : "#ffc233")}</span>${x}</div>`).join("")}</div><div class="skor"><div><b>${fmt(time)}</b>${nb && old ? `<em>${t("newbest")}</em>` : t("time")}</div><div><b>${falls | 0}</b>${t("falls")}</div></div><div class="acts">${guest ? `<p style="font-size:1.4em;width:100%;text-align:center">${t("waithost")}</p><button class="btn" data-n data-a="tomenu">${t("tomenu")}</button>` : `${nx ? `<button class="btn pr" data-n data-a="next">${t("next")}</button>` : ""}<button class="btn" data-n data-a="again">${t("again")}</button><button class="btn" data-n data-a="tochapters">${t("chapters")}</button><button class="btn" data-n data-a="tomenu">${t("tomenu")}</button>`}</div>`, $(".baslik", S.finish).append(knit([t(nx ? "finish" : "finish_all")], { s: 9 })), S.finish.querySelectorAll(".tak svg").forEach((s, k) => {
+    S.finish.innerHTML = `<div class="baslik"></div><div class="askı">${[t("pg1"), t("pg2", fmt(pars[chap])), t("pg3")].map((x, k) => `<div class="${pg[k] ? "tak" : ""}"><span class="${pg[k] ? "" : "peg0"}">${PEG(k === 1 ? "#e23f28" : "#ffc233")}</span>${x}${alt[k] ? `<small>${alt[k]}</small>` : ""}</div>`).join("")}</div>${D.top ? `<div class="dgs"><div>${(D.liste || []).map((d, k) => `<span class="${d.var ? "" : "yok"} ${d.yeni ? "yeni" : ""}">${DUGME(DRENK[k % 3])}</span>`).join("")}</div><p>${t("t_dugme", D.var + " / " + D.top)}${kacan ? `. ${t("d_ipucu", t("k_" + kacan.ad) === "k_" + kacan.ad ? kacan.ad : t("k_" + kacan.ad))}` : ""}</p></div>` : ""}${yl.length ? `<div class="odul"><i style="background-image:url(${ornek(yl[0].id)})"></i><b>${t("l_acildi", t("l_" + yl[0].id))}</b><button class="btn" data-n data-a="lastik" data-l="${yl[0].id}">${t("l_tak")}</button></div>` : sl ? `<div class="odul az"><i style="background-image:url(${ornek(sl.id)})"></i><span>${t(sl.dugme ? "l_kald" : "l_kalm", sl.kalan).replace("{y}", t("l_" + sl.id))}</span></div>` : ""}<div class="skor"><div><b>${fmt(time)}</b>${nb && old ? `<em>${t("newbest")} −${(old - time).toFixed(1).replace(".", t("ondalik"))} ${t("sn")}</em>` : old && !nb ? `${t("best")} ${fmt(old)}` : t("time")}</div><div><b>${falls | 0}</b>${t("falls")}</div></div>${bitisDugme()}`, $(".baslik", S.finish).append(knit([t(nx ? "finish" : "finish_all")], { s: 9 })), S.finish.querySelectorAll(".tak svg").forEach((s, k) => {
       s.style.animationDelay = 0.5 + k * 0.32 + "s", later(() => play("checkpoint"), 500 + k * 320);
-    }), S.hud.classList.remove("on"), play(nx ? "chapter_win" : "final_win"), go("finish"), focus(navs()[0], !0, !0);
+    }), S.hud.classList.remove("on"), play(nx ? "chapter_win" : "final_win"), go("finish"), focus($(".acts [data-n]", S.finish), !0, !0);
   }
   function pause() {
     scr === "hud" && (play("ui_open"), game?.pause?.(), go("pause"));
@@ -1977,7 +2399,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
   let logo = document.createElement("span"), W = 0, HH = 0, ready = (async () => {
     if (await Promise.all([document.fonts.load('800 20px "CT Dar"', "AŞİ"), document.fonts.load('500 20px "CT Duz"', "AŞİ"), document.fonts.load('700 20px "CT Duz"', "AŞİ")]).catch(() => {
     }), !dead) {
-      if (logo = knit(["ÇORABIN", "TEKİ"], { s: 10 }), sc = createScene(THREE, { createSock }), sc.makeEnv(renderer), sc.setSocks(selection), pushSettings(), !scr || isMenu(scr)) {
+      if (logo = knit(["ÇORABIN", "TEKİ"], { s: 10 }), sc = createScene(THREE, { createSock }), sc.makeEnv(renderer), sc.setSocks(selection), sc.lastik(rep.secili()), pushSettings(), !scr || isMenu(scr)) {
         let s = scr || "menu";
         go(s), sc.view({ menu: "main" }[s] || s, null, !0);
       }
@@ -1998,7 +2420,13 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     render,
     hud,
     guide(s) {
-      s && (scr === "hud" || scr === "pause") && guide.frame(s, sonIp);
+      s && (scr === "hud" || scr === "pause") && (guide.frame(s, sonIp), rep.frame(s));
+    },
+    runStart(o) {
+      ortak({ menu: !1, weak: !1 }), chap = o?.chapter || chap, rep.start(o), H.yk = "";
+    },
+    pickup(id) {
+      rep.pickup(id), H.tm = "";
     },
     toast,
     finish,
@@ -2007,10 +2435,24 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       p < 1 ? (scr !== "load" && go("load"), load(p)) : (load(1), guide.reset(), inGame = !0, mus = "", H.pr = null, go("hud"), S.hud.classList.add("on"));
     },
     checkpoint() {
-      toast(t("cp")), play("checkpoint");
+      rep.tur ? rep.checkpoint() : toast(t("cp")), play("checkpoint");
     },
-    partner(s) {
-      partner = s === "joined", toast(t(partner ? "pin" : "pout")), play(partner ? "sock_happy" : "ui_back"), scr === "lobby" ? (!partner && role === "guest" && (leave(), lob = "choose"), go("lobby")) : !partner && scr === "chapters" && mode === "online" && go("lobby");
+    partner(s, { oyunda = !1, ayrildi = !1 } = {}) {
+      partner = s === "joined", ortak({ menu: !1, weak: !1 }), play(partner ? "sock_happy" : "ui_back");
+      let oyun = ["hud", "pause", "load", "finish"].includes(scr) || scr === "settings" && setFrom !== "menu";
+      if (partner)
+        toast(t("pin")), role === "host" && (oyunda || scr === "finish") && (mode = "online");
+      else {
+        let suren = oyun && mode === "online", ev = role === "host";
+        if (toast(t(ayrildi ? ev ? "pout" : "pkapat" : "pkop").replace(/\.?$/, ".") + (suren && scr !== "finish" ? " " + t("psende") : ""), "uzun"), suren && (mode = "solo", !ev)) {
+          let k = code;
+          leave(), sonKod = ayrildi ? "" : k;
+        }
+      }
+      scr === "pause" ? refresh() : scr === "finish" ? ($(".acts", S.finish).outerHTML = bitisDugme(), cur = null, focus($(".acts [data-n]", S.finish), !0, !0)) : scr === "lobby" ? (!partner && role === "guest" && (leave(), lob = "choose"), go("lobby")) : !partner && scr === "chapters" && mode === "online" && go("lobby");
+    },
+    partnerState(o) {
+      ortak(o);
     },
     show(s) {
       inGame = !1, s === "lobby" ? (mode = "online", go(role ? "lobby" : "menu")) : go("menu");
@@ -2021,7 +2463,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     dispose() {
       dead = !0, cancelAnimationFrame(raf), timers.forEach(clearTimeout), off.forEach((f) => f()), sc?.dispose(), el.remove(), style.remove();
     },
-    _test: { overlay, go, press, step, rehber: guide, get sc() {
+    _test: { overlay, go, press, step, rehber: guide, rep, prog, get sc() {
       return sc;
     }, get cur() {
       return cur;

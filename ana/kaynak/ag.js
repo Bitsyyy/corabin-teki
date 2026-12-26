@@ -24,8 +24,12 @@ export class Ag {
     });
   }
   bagla(c) { this.c = c; this.sonT = performance.now(); clearInterval(this.saatT); c.on('data', m => { if (m && typeof m === 'object') this.gelen(m); }); c.on('close', () => { if (this.c === c) { this.c = null; this.olay.gitti(); } }); c.on('iceStateChanged', s => { if ((s === 'failed' || s === 'closed') && this.c === c) c.close(); }); let onceki = performance.now(); this.saatT = setInterval(() => { if (this.c !== c) return; const an = performance.now(); if (an - onceki > 3000) this.sonT = an; onceki = an; // kendi sayfam donduysa suç ortakta değil
-    if (performance.now() - this.sonT > 8000 && performance.now() > (this.bekle || 0)) { this.c = null; c.close(); clearInterval(this.saatT); return this.olay.gitti(); } this.yolla({ t: 'p', a: performance.now() }); }, 1000); }
-  gelen(m) { this.sonT = performance.now(); if (m.t === 'd') this.bekle = 0; /* ortak yüklendi */ if (m.t === 'p') return this.yolla({ t: 'q', a: m.a, s: this.olay.saat() }); if (m.t === 'q') { const r = performance.now() - m.a; this.rtt = this.rtt ? this.rtt * .8 + r * .2 : r; if (!this.ev) this.fark = m.s + r / 2000; return this.olay.saatGeldi?.(m.s + r / 2000); } this.olay.mesaj(m); }
+    if (performance.now() - this.sonT > 8000 && performance.now() > (this.bekle || 0)) { this.c = null; c.close(); clearInterval(this.saatT); return this.olay.gitti(); } if (performance.now() - this.sonT > 2500) this.zayifla(true); this.yolla({ t: 'p', a: performance.now() }); }, 1000); }
+  zayifla(v) { if (!!this.zayif !== v) { this.zayif = v; this.olay.zayif?.(v); } }
+  // karşı taraf bilerek ayrıldı: 8 sn beklemeden kapat, oda açık kalır
+  ayrildi() { const c = this.c; this.c = null; clearInterval(this.saatT); this.zayifla(false); c?.close(); this.olay.gitti(true); }
+  gelen(m) { this.sonT = performance.now(); if (m.t === 'd') this.bekle = 0; /* ortak yüklendi */ this.zayifla(false); if (m.t === 'p') return this.yolla({ t: 'q', a: m.a, s: this.olay.saat() }); if (m.t === 'q') { const r = performance.now() - m.a; this.rtt = this.rtt ? this.rtt * .8 + r * .2 : r; if (!this.ev) this.fark = m.s + r / 2000; return this.olay.saatGeldi?.(m.s + r / 2000); } this.olay.mesaj(m); }
   yolla(m) { if (this.c?.open) try { this.c.send(m); } catch { /* kapanırken */ } }
-  kapat() { clearInterval(this.saatT); const c = this.c; this.c = null; this.bekleyen = null; c?.close(); this.peer?.destroy(); this.peer = null; this.rtt = 0; }
+  // bekle: son iletinin yola çıkması için kapanış bu kadar ms gecikir
+  kapat(bekle = 0) { clearInterval(this.saatT); const c = this.c, p = this.peer, son = () => { c?.close(); p?.destroy(); }; this.c = null; this.bekleyen = null; this.peer = null; this.rtt = 0; this.zayif = false; if (bekle && c) setTimeout(son, bekle); else son(); }
 }

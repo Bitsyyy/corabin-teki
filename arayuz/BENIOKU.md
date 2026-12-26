@@ -35,3 +35,22 @@ Yalnız menü ekranlarında durur: `hud` ve `load` ekranında hem mantık hem CS
 
 ## Tam ekran ayarı
 Satır durumu pencere boyundan okur (F11 ve kabuğun açtığı tam ekran da görünür). Electron'da `window.open('ct-ekran:tam')` / `('ct-ekran:pencere')` ister; kabuk `setWindowOpenHandler` içinde `p.setFullScreen(url === 'ct-ekran:tam')` yapar. Kabuk bunu bilmiyorsa F11 önerilir.
+
+## Tekrar oynama (`kaynak/tekrar.js`)
+- `ui.runStart({ chapter, mode, map, scene, elastic, found })`: bölüm kurulunca, gölgelendirici derlenmeden önce. Bulunmuş düğmeleri gizler ve `found`a ekler, seçili lastik desenini `elastic.o.material.map` tuvaline çizer, en iyi turun hayaletini sahneye koyar.
+- `ui.pickup(id)`: düğme toplanınca. Bildirimi arayüz gösterir.
+- Kayıt: `ct-ilerleme` (`dugme`, `toplam`, `ara`, `imza`, `lastikler`), `ct-lastik`, `ct-hayalet-<bölüm>`, `ct-hayalet-acik`.
+- Rekor, ara süreler ve hayalet, checkpoint ya da hedef konumu değişince silinir (`imza`). Mandallar ve düğmeler kalır.
+- Lastikler ve şartları `tekrar.js` başındaki `LASTIK` listesinde. Düğme yerlerinin çevirisi `i18n.js` içinde `k_<ad>`; yoksa Türkçesi yazılır.
+- `hud({ prompt })`: 'tutun' | 'sapan' | 'topla' | 'kay' | 'yayli' | 'atla' | 'bekle' dışındaki metin, kaçışlanıp düz yazı olarak gösterilir. Öğretici kartı açıkken gizlidir.
+
+## Duraklatma ve çevrimiçi durumlar
+| Durum | Girdiler |
+|---|---|
+| Tek kişi, aynı klavye | Devam, Son mandal, Baştan al, Bölüm seç, Ayarlar, Ana menü |
+| Odayı kuran | aynısı, sonda Odayı kapat. Baştan al, Bölüm seç ve Odayı kapat iki basış ister |
+| Katılan | Devam, Son mandal, Ayarlar, Odadan ayrıl |
+| Ortak kopunca | tek kişi menüsü. Kuranda oda kodu yazar; katılanda "Odaya yeniden katıl" çıkar |
+- `ui.partner('joined', { oyunda })`, `ui.partner('left', { ayrildi })`: bildirimi arayüz gösterir, menüyü ve bitiş düğmelerini yeniler.
+- `ui.partnerState({ menu, weak })`: "Arkadaşın menüde" ve "bağlantı zayıf" yazısı.
+- Oyun tarafı: `python3 cevrim-yama.py <kaynak klasörü>` (ag.js ve oyun.js'yi değiştirir, beklediği satırı bulamazsa durur). Yeni iletiler: `ayril`, `mola`, `don2`. Deneme: `ana/test/menu-iki.test.js`.
