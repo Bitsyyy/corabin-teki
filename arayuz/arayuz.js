@@ -350,6 +350,9 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     prompt_yayli: "İnerken zıpla",
     prompt_atla: "Zıpla, ortağını uçur",
     prompt_bekle: "Tutun, uçacaksın",
+    prompt_vazgec: "Vazgeç",
+    prompt_ortak: "Ortağın tutunmalı",
+    prompt_birak: "Atla, bırak",
     paused: "Program durdu",
     paused_online: "Menü açık, oyun sürüyor",
     resume: "Devam et",
@@ -580,6 +583,9 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     prompt_yayli: "Jump as you land",
     prompt_atla: "Jump to launch your partner",
     prompt_bekle: "Hold on, you will fly",
+    prompt_vazgec: "Cancel",
+    prompt_ortak: "Partner must hold on",
+    prompt_birak: "Jump off",
     paused: "Cycle paused",
     paused_online: "Menu open, game still running",
     resume: "Resume",
@@ -810,6 +816,9 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     prompt_yayli: "Beim Landen springen",
     prompt_atla: "Springen, Partner fliegt",
     prompt_bekle: "Festhalten, gleich fliegst du",
+    prompt_vazgec: "Abbrechen",
+    prompt_ortak: "Partner muss sich festhalten",
+    prompt_birak: "Abspringen",
     paused: "Programm angehalten",
     paused_online: "Menü offen, das Spiel läuft weiter",
     resume: "Weiter",
@@ -2248,7 +2257,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     let q = (s) => $(s, S.hud);
     guide && S.hud.append(...S.hud.querySelectorAll(".hedef,.yon,.kart")), H = { ok: 1, yol: q(".yol"), mn: q(".mn"), sure: q(".sure"), or: q(".ortak"), par: q(".par"), dg: q(".yan .dg"), l: q(".l"), ls: q(".ls"), c: [q(".c0"), q(".c1")], w: [q(".c0 .w"), q(".c1 .w")], g: [q(".c0 .gr"), q(".c1 .gr")], gv: [q(".c0 .gv"), q(".c1 .gv")], n: [q(".n0"), q(".n1")], p: q(".prompt"), ph: 0, sc: [1, 1], f: [0, 1].map((i) => createFace(q(`.c${i} .yuz`), i)) };
   }
-  let KEY = { tutun: ["E", "RT"], sapan: ["F", "LT"], topla: ["Q", "X"], kay: ["W", "L"], yayli: ["Space", "A"], atla: ["Space", "A"], bekle: ["E", "RT"] }, guide = createGuide({ el: S.hud, t, toast: (x) => toast(x), play, store: ls, K: PEG, sock: SOCK, colors: () => selection.map(renkOf), device: () => device, visible: () => scr === "hud" }), sonIp = null;
+  let KEY = { tutun: ["E", "RT"], sapan: ["F", "LT"], topla: ["Q", "X"], kay: ["W", "L"], yayli: ["Space", "A"], atla: ["Space", "A"], bekle: ["E", "RT"], vazgec: ["Space", "A"], ortak: ["E", "RT"], birak: ["Space", "A"] }, guide = createGuide({ el: S.hud, t, toast: (x) => toast(x), play, store: ls, K: PEG, sock: SOCK, colors: () => selection.map(renkOf), device: () => device, visible: () => scr === "hud" }), sonIp = null;
   function hud(s = {}) {
     sonIp = s.prompt, H.ok || hudInit(), H.ph += 0.08;
     let p = clamp3(s.progress || 0, 0, 1), X = 4 + 332 * p, Y = 8 + 32 * p * (1 - p);

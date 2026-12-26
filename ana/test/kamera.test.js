@@ -1,0 +1,23 @@
+// Kamera: dört bölümde rastgele oynayan biri (tek kişi ve bölünmüş ekran) varken eşyanın içine giriyor mu, sıçrıyor mu, çorabı saklıyor mu.
+// ana/ içinden: node test/kamera.test.js [bölüm]   (bölümler yan yana koşar; KARE=165 ekran hızını, SN=30 süreyi değiştirir)
+import { chromium } from 'playwright-core'; import fs from 'fs';
+const yol = [process.env.TARAYICI, '/opt/pw-browsers/chromium', '/usr/bin/google-chrome'].find(f => f && fs.existsSync(f) && fs.statSync(f).isFile()), KARE = +(process.env.KARE || 120), SN = +(process.env.SN || 30);
+const SINIR = { icinde: .5, sakli: 12, kapali: 4, sicrama: 3.6 }; // yüzde, yüzde, yüzde, birim (Tab ve kayıt yerine dönüş dışında tek karede)
+const b = await chromium.launch({ executablePath: yol, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let kalan = 0;
+const dene = async (ad, mod) => {
+  const p = await (await b.newContext({ viewport: { width: 640, height: 360 } })).newPage(), hata = []; p.setDefaultTimeout(200000); p.on('pageerror', e => hata.push(e.message)); await p.goto(new URL('../cikti/corabin-teki.html', import.meta.url).href + '?dene'); await p.waitForFunction(() => window.__ct);
+  const s = await p.evaluate(async ([ad, mod, KARE, SN]) => {
+    __ct.durdur(); __ct.game.settings({ quality: 'low', music: 0, sfx: 0, ambience: 0 }); localStorage['ct-acilis'] = '1'; await __ct.game.start({ chapter: ad, mode: mod }); __ct.renderer.render = () => {};
+    let R = 11; const rn = () => (R = R * 16807 % 2147483647) / 2147483647, T = __ct.tus, B = __ct.B, D = B.D, iki = mod === 'local', TUS = [['KeyW', 'KeyA', 'KeyD', 'KeyS', 'Space', 'KeyE', 'KeyF', 'KeyQ'], ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ShiftRight', 'Enter', 'ControlRight', 'Backspace']];
+    const s = { kare: 0, icinde: 0, sakli: 0, kapali: 0, sicrama: 0, nerede: '' }, bas = [[], []], kal = [0, 0], don = [0, 0], son = [null, null]; let tabT = -1e9, donT = -1e9, faz; B.kam.forEach(q => { q.giris = 0; });
+    const acik = (a, c) => { for (let i = 1; i < 60; i++) { const f = i / 60; if (f > .94) break; if (D.dolu(a.x + (c[0] - a.x) * f, a.y + (c[1] - a.y) * f, a.z + (c[2] - a.z) * f, 0, true)) return false; } return true; };
+    for (let f = 0; f < SN * KARE && !B.bitti; f++) { const yeni = new Set();
+      if (f % Math.round(SN * KARE / (B.m.checkpoints.length + 1)) === 0) { B.cp = Math.floor(f / (SN * KARE) * (B.m.checkpoints.length + 1)); __ct.game.toCheckpoint(); __ct.game.resume(); donT = f; }
+      for (let i = 0; i < (iki ? 2 : 1); i++) if (--kal[i] <= 0) { kal[i] = (.3 + rn() * 1.2) * KARE; const l = [], K = TUS[i]; if (rn() < .75) l.push(K[[0, 0, 0, 1, 2, 3][rn() * 6 | 0]]); for (const [k, o] of [[4, .3], [5, .25], [6, .3], [7, .2]]) if (rn() < o) l.push(K[k]); bas[i] = l; l.forEach(k => yeni.add(k)); don[i] = rn() < .5 ? 0 : (rn() - .5) * 3; if (!iki && rn() < .08) yeni.add('Tab'); }
+      T.b = new Set([...bas[0], ...bas[1], ...yeni]); T.yeni = yeni; const once = B.aktif, dusus = B.dusus; B.kam[iki ? 0 : B.aktif].yaw += don[0] / KARE; __ct.kare(1 / KARE); if (B.aktif !== once) tabT = f; if (B.dusus !== dusus) donT = f; const fz = window.__kov?.durum.faz; if (fz !== faz) { faz = fz; if (fz === 'uyan') donT = f; } // süpürgenin uyanış filmi bilerek keser
+      for (const j of iki ? [0, 1] : [B.aktif]) { const q = B.kam[j], a = q.k.position, c = B.c[j].p, ko = [a.x - c[0], a.y - c[1], a.z - c[2]]; s.kare++; if (D.dolu(a.x, a.y, a.z, .05, true)) s.icinde++; if (!q.gor[j]) s.sakli++; if (!acik(a, [c[0], c[1] + .8, c[2]]) && !acik(a, [c[0], c[1] + .4, c[2]])) s.kapali++;
+        if (son[j] && f - tabT > .5 * KARE && f - donT > 3) { const h = Math.hypot(...ko.map((v, e) => v - son[j][e])); if (h > s.sicrama) { s.sicrama = h; s.nerede = c.map(v => v.toFixed(1)).join(); } } son[j] = ko; if (!isFinite(a.x + a.y + a.z)) throw new Error('kamera NaN'); } }
+    for (const k of ['icinde', 'sakli', 'kapali']) s[k] = 100 * s[k] / s.kare; return s; }, [ad, mod, KARE, SN]).catch(e => { hata.push(e.message); return {}; });
+  const kotu = Object.keys(SINIR).filter(k => !(s[k] <= SINIR[k])); if (kotu.length || hata.length) kalan++; console.log(kotu.length || hata.length ? 'HATA' : 'ok  ', ad, mod, Object.keys(SINIR).map(k => k + ' ' + s[k]?.toFixed(2)).join(', '), s.nerede, kotu.join(), hata.slice(0, 2).join(' | ')); await p.close(); };
+const is = (process.argv[2] ? [process.argv[2]] : ['camasir-odasi', 'camasir-ipi', 'yatak-alti', 'cekmece']).flatMap(a => [[a, 'solo'], [a, 'local']]); await Promise.all([0, 1, 2, 3].map(async () => { while (is.length) await dene(...is.shift()); }));
+await b.close(); console.log(kalan ? `${kalan} deneme kaldı` : 'kamera testleri geçti'); process.exit(kalan ? 1 : 0);

@@ -101,6 +101,7 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
   const capaO = capali(o), kutle = kar(S.KUTLE, b.w);
 
   // lastiği toplama: lastiğin yolu boyunca tutunan ortağa kayar, eşyaların içinden değil kenarından geçer
+  if (b.tut?.oto && g.topla && capaO && d > 1.5) b.tut = null; // kendiliğinden tutunan çorap Q'ya basınca bırakır
   let cekis = 0; if (g.topla && capaO && !b.tut && !b.sers && (b.topla || d > 1.5)) {
     if (!b.topla) { ol.push('topla'); b.toplaY = { t: 0, en: 1e9, dur: 0, h: 0 }; }
     const T = b.toplaY, kal = ip ? ip.boy : d; T.t += dt; b.topla = 1; if (kal < T.en - .02) { T.en = kal; T.dur = 0; } else T.dur += dt; T.h = Math.min(1, T.h + dt * 5);
@@ -121,7 +122,7 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
   b.duvar = Math.max(0, (b.duvar || 0) - dt);
 
   // tutunma
-  if (b.tut?.oto) { if (g.tut) b.tut.oto = 0; else if (g.zip || (g.x || g.z) && !g.sapan && !g.topla) b.tut = null; }
+  if (b.tut?.oto) { if (g.tut) b.tut.oto = 0; else if (!b.tut.g && (g.zip || (g.x || g.z) && !g.sapan && !g.topla)) b.tut = null; } // asılıyken yön tuşları sallar, Boşluk atlatır
   else if (b.tut && !g.tut) { b.tut = null; ol.push('birakti'); }
   b.tutBek = Math.max(0, (b.tutBek || 0) - dt);
   if (!b.tut && !cekis && g.tut && !b.sers && b.ucus < 1.45 && !b.tutBek) { const t = D.tutamak(p); if (t && !(b.yer && t.g.p[1] < p[1] + .3 && t.g.kind !== 'rope')) { b.tut = t; b.ucus = 0; ol.push('tuttu'); } else if (b.yer) { b.tut = { g: null }; ol.push('tuttu'); } }
@@ -131,7 +132,8 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
 
   // sapan
   const olur = !cekis && capaO && d < sinir(b, o) && !b.sers && (b.yer || b.tut) && !(b.yer && b.zemin?.sapansiz); b.sapanOlur = olur;
-  if (g.sapan && olur) { if (!b.sapan) ol.push('germe'); b.sapan = Math.min(1, b.sapan + dt / S.SAPAN_SURE); b.yaw = donus(b.yaw, Math.atan2(g.yon[0], g.yon[2]), dt * 14); }
+  if (g.sapan && b.sapan && g.zip) { b.sapan = 0; b.sapanIp = true; g.zip = false; ol.push('birakti'); } if (!g.sapan) b.sapanIp = false; // gerilmişken Boşluk vazgeçirir
+  if (g.sapan && olur && !b.sapanIp) { if (!b.sapan) ol.push('germe'); b.sapan = Math.min(1, b.sapan + dt / S.SAPAN_SURE); b.yaw = donus(b.yaw, Math.atan2(g.yon[0], g.yon[2]), dt * 14); }
   else if (b.sapan) {
     if (olur && !g.sapan && b.sapan > .12) { const h = sapanHiz(b, o, g.yon, b.sapan); for (let i = 0; i < 3; i++) v[i] = h[i]; p[1] += .05; b.tut = null; b.yer = false; b.zemin = null; b.ucus = 1.6; b.coy = 0; ol.push('firladi');
       if (b.w > .05) { const w = b.w; b.w = Math.max(0, w - S.SIKMA * b.sapan); ol.push('sikildi'); if (w >= .5 && b.w < .5) ol.push('kurudu'); } b.sapan = 0; }

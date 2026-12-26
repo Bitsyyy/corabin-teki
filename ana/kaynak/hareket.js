@@ -109,7 +109,7 @@ export function hareketAdim(b, o, g, D, dt) {
     if (!b.sapan && (g.x * X + g.z * Z) / yatay > .4 || ayni && o.tut.s > h.os + .02) h.git = true; if (!ayni) h.os = 1; else h.os = Math.min(h.os, o.tut.s);
     const cok = (G.kay.hiz || 1) * kar(...H.KAY_HIZ, b.w), uz = b.gerim >= 1 && capa(o) && !ayni ? 1 : 0; // lastik sonuna kadar gerildiyse ortak tutar
     h.kv = h.git && !b.sapan ? h.kv + (cok * (1 - .75 * uz) - h.kv) * (1 - Math.exp(-dt * H.KAY_IVME / 9)) : 0;
-    const birak = T.oto ? g.zip || (g.x || g.z) && !g.sapan && !g.topla && !h.git : !g.tut || g.zip, ux = X / l, uy = Y / l, uz2 = Z / l;
+    const birak = T.oto ? g.zip : !g.tut || g.zip, ux = X / l, uy = Y / l, uz2 = Z / l;
     if (T.oto && h.git) T.oto = 0, g.tut = true;                                                         // toplanıp gelen çorap da kayabilsin
     if (birak) { v[0] += ux * h.kv; v[1] += Math.max(uy * h.kv, -3); v[2] += uz2 * h.kv; h.uc = .7; b.ucus = .7; h.ip = null; }
     else if (h.kv > 0) {

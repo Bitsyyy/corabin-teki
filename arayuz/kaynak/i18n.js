@@ -21,7 +21,7 @@ tr: {
  e_notfound:'Bu kodla açık bir oda yok. Harfleri arkadaşınla karşılaştır.', e_full:'Bu odada zaten iki kişi var. Arkadaşın yeni oda açsın.', f11:'Buradan olmadı. F11 tuşuna bas.', e_version:'Sürümleriniz farklı. İkiniz de oyunu kapatıp en yeni sürümle açın.', e_offline:'İnternete ulaşılamadı. Bağlantını kontrol edip yeniden dene.', retry:'Yeniden dene',
  care:'Bakım talimatı', master:'Genel ses', music:'Müzik', effects:'Efektler', camera:'Kamera hızı', invert:'Kamerayı ters çevir', shake:'Ekran sarsıntısı', quality:'Görüntü', q0:'Düşük', q1:'Orta', q2:'Yüksek', fullscreen:'Tam ekran', language:'Dil', on:'Açık', off:'Kapalı', controls:'Tuşlar',
  c_move:'Yürü', c_jump:'Zıpla', c_grab:'Tutun', c_pull:'Lastiği çek', c_camera:'Kamera', p1:'1. oyuncu', p2:'2. oyuncu', mouse:'Fare',
- 'prompt_kay':'Kay','prompt_yayli':'İnerken zıpla','prompt_atla':'Zıpla, ortağını uçur','prompt_bekle':'Tutun, uçacaksın',
+ 'prompt_kay':'Kay','prompt_yayli':'İnerken zıpla','prompt_atla':'Zıpla, ortağını uçur','prompt_bekle':'Tutun, uçacaksın','prompt_vazgec':'Vazgeç','prompt_ortak':'Ortağın tutunmalı','prompt_birak':'Atla, bırak',
  paused:'Program durdu', paused_online:'Menü açık, oyun sürüyor', resume:'Devam et', checkpoint:'Son mandala dön', restart:'Bölümü baştan al', tomenu:'Ana menü',
  finish:'ÇİFT TAMAM', finish_all:'ÇEKMECEDESİNİZ', time:'Süre', falls:'Düşüş', newbest:'Yeni rekor!', next:'Sonraki bölüm', again:'Tekrar oyna', pg1:'Bitirdin', pg2:'{x} altında', pg3:'Hiç düşmeden', dried:'{x} kurudu, artık açık.',
  cp:'Mandal takıldı', pin:'Arkadaşın geldi', pout:'Arkadaşın ayrıldı', loading:'Su alınıyor', hint_nav:'Seç', hint_ok:'Tamam', hint_back:'Geri'
@@ -47,7 +47,7 @@ en: {
  e_notfound:'No open room has this code. Compare the letters with your friend.', e_full:'This room already has two players. Ask your friend to open a new one.', f11:'That did not work here. Press F11.', e_version:'Your game versions differ. Both of you, close the game and open the newest version.', e_offline:'Could not reach the internet. Check your connection and try again.', retry:'Try again',
  care:'Care instructions', master:'Main volume', music:'Music', effects:'Effects', camera:'Camera speed', invert:'Invert camera', shake:'Screen shake', quality:'Picture', q0:'Low', q1:'Medium', q2:'High', fullscreen:'Full screen', language:'Language', on:'On', off:'Off', controls:'Keys',
  c_move:'Walk', c_jump:'Jump', c_grab:'Grab', c_pull:'Pull the elastic', c_camera:'Camera', p1:'Player 1', p2:'Player 2', mouse:'Mouse',
- 'prompt_kay':'Slide','prompt_yayli':'Jump as you land','prompt_atla':'Jump to launch your partner','prompt_bekle':'Hold on, you will fly',
+ 'prompt_kay':'Slide','prompt_yayli':'Jump as you land','prompt_atla':'Jump to launch your partner','prompt_bekle':'Hold on, you will fly','prompt_vazgec':'Cancel','prompt_ortak':'Partner must hold on','prompt_birak':'Jump off',
  paused:'Cycle paused', paused_online:'Menu open, game still running', resume:'Resume', checkpoint:'Back to last peg', restart:'Restart chapter', tomenu:'Main menu',
  finish:'PAIR COMPLETE', finish_all:'SAFE IN THE DRAWER', time:'Time', falls:'Falls', newbest:'New best!', next:'Next chapter', again:'Play again', pg1:'Finished', pg2:'Under {x}', pg3:'No falls', dried:'{x} is dry and now open.',
  cp:'Peg clipped', pin:'Your friend is here', pout:'Your friend left', loading:'Filling with water', hint_nav:'Choose', hint_ok:'OK', hint_back:'Back'
@@ -73,7 +73,7 @@ de: {
  e_notfound:'Zu diesem Code gibt es keinen offenen Raum. Vergleicht die Buchstaben.', e_full:'In diesem Raum sind schon zwei Leute. Öffnet einen neuen.', f11:'Hier ging es nicht. Drücke F11.', e_version:'Eure Spielversionen sind verschieden. Schließt beide das Spiel und öffnet die neueste Version.', e_offline:'Kein Internet. Prüfe die Verbindung und versuche es noch einmal.', retry:'Noch einmal',
  care:'Pflegehinweise', master:'Lautstärke', music:'Musik', effects:'Effekte', camera:'Kameratempo', invert:'Kamera umkehren', shake:'Bildwackeln', quality:'Bild', q0:'Niedrig', q1:'Mittel', q2:'Hoch', fullscreen:'Vollbild', language:'Sprache', on:'An', off:'Aus', controls:'Tasten',
  c_move:'Laufen', c_jump:'Springen', c_grab:'Festhalten', c_pull:'Gummi ziehen', c_camera:'Kamera', p1:'Spieler 1', p2:'Spieler 2', mouse:'Maus',
- 'prompt_kay':'Rutschen','prompt_yayli':'Beim Landen springen','prompt_atla':'Springen, Partner fliegt','prompt_bekle':'Festhalten, gleich fliegst du',
+ 'prompt_kay':'Rutschen','prompt_yayli':'Beim Landen springen','prompt_atla':'Springen, Partner fliegt','prompt_bekle':'Festhalten, gleich fliegst du','prompt_vazgec':'Abbrechen','prompt_ortak':'Partner muss sich festhalten','prompt_birak':'Abspringen',
  paused:'Programm angehalten', paused_online:'Menü offen, das Spiel läuft weiter', resume:'Weiter', checkpoint:'Zur letzten Klammer', restart:'Kapitel neu starten', tomenu:'Hauptmenü',
  finish:'PAAR KOMPLETT', finish_all:'IN DER SCHUBLADE', time:'Zeit', falls:'Stürze', newbest:'Neue Bestzeit!', next:'Nächstes Kapitel', again:'Noch einmal', pg1:'Geschafft', pg2:'Unter {x}', pg3:'Ohne Sturz', dried:'{x} ist trocken und offen.',
  cp:'Klammer sitzt', pin:'Dein Mitspieler ist da', pout:'Dein Mitspieler ist weg', loading:'Wasser läuft ein', hint_nav:'Wählen', hint_ok:'OK', hint_back:'Zurück'
