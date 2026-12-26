@@ -19,8 +19,8 @@ export class Tuslar {
   var(l) { return l.some(k => this.b.has(k)); } basti(l) { return l.some(k => this.yeni.has(k)); }
   // no: klavye düzeni, kol: oyun kolu sırası ya da -1. Dönen: ham girdi
   oku(no, kol, fare) {
-    const K = KL[no], f = (a) => fare && this.b.has(a), fy = a => fare && this.yeni.has(a);
-    const r = { x: (this.var(K.sag) ? 1 : 0) - (this.var(K.sol) ? 1 : 0), y: (this.var(K.ileri) ? 1 : 0) - (this.var(K.geri) ? 1 : 0), zip: this.basti(K.zip), zipBas: this.var(K.zip), tut: this.var(K.tut) || f('Fare0'), sapan: this.var(K.sapan) || f('Fare2'), topla: this.var(K.topla), gec: this.basti(K.gec), don: this.basti(K.don), bx: 0, by: 0, dur: false };
+    const K = KL[no], f = (a) => fare && this.b.has(a);
+    const r = { x: (this.var(K.sag) ? 1 : 0) - (this.var(K.sol) ? 1 : 0), y: (this.var(K.ileri) ? 1 : 0) - (this.var(K.geri) ? 1 : 0), zip: this.basti(K.zip), zipBas: this.var(K.zip), tut: this.var(K.tut), sapan: this.var(K.sapan) || f('Fare2'), topla: this.var(K.topla), gec: this.basti(K.gec), don: this.basti(K.don), bx: 0, by: 0, dur: false };
     const g = kol >= 0 ? navigator.getGamepads?.()[kol] : null;
     if (g) { const o = v => Math.abs(v) < .18 ? 0 : (v - Math.sign(v) * .18) / .82, B = i => !!g.buttons[i]?.pressed, e = (this['k' + kol] ||= {}), y = i => { const n = B(i) && !e[i]; e[i] = B(i); return n; }; r.x += o(g.axes[0]); r.y -= o(g.axes[1]); r.bx = o(g.axes[2]); r.by = o(g.axes[3]); r.zip = y(0) || r.zip; r.zipBas ||= B(0); r.tut ||= B(7); r.sapan ||= B(6); r.topla ||= B(2); r.gec = y(3) || r.gec; r.don = y(8) || r.don; r.dur = y(9); }
     const b = Math.hypot(r.x, r.y); if (b > 1) { r.x /= b; r.y /= b; } return r;

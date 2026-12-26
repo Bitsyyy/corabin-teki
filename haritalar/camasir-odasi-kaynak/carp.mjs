@@ -1,0 +1,9 @@
+// görünen ağlar ile çarpışma şekillerini denetim için dışarı verir: bl/carp.json + bl/carp.bin (carp.py okur)
+import * as THREE from 'three'; import fs from 'fs';
+const any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 1 : k === 'width' ? 1 : any(), apply: () => any(), set: () => true });
+globalThis.document = { createElement: () => ({ getContext: () => any() }) }; globalThis.Image = class { decode() {} }; URL.createObjectURL = () => ''; URL.revokeObjectURL = () => {}; globalThis.__ekle = []; Error.stackTraceLimit = 30;
+const { build } = await import('./camasir-odasi.js'); const m = await build(THREE, { isiksiz: 1, yukle: async a => { const b = fs.readFileSync('doku/' + a.split('/').pop()); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } });
+const kod = fs.readFileSync('camasir-odasi.js', 'utf8').split('\n'), son = kod.findIndex(l => l.includes('yapım takımı ----------')), L = [], B = []; let o = 0; const put = a => { const b = Buffer.from(a.buffer, a.byteOffset, a.byteLength); B.push(b); const r = o; o += b.length; return r; };
+for (const e of __ekle) { const g = e.g.clone(); if (e.mv) g.applyMatrix4(e.mv.g.matrix); const f = [...e.y.matchAll(/camasir-odasi\.js:(\d+):(\d+)/g)].map(x => [+x[1], +x[2]]).filter(x => x[0] <= son); const I = g.index ? new Uint32Array(g.index.array) : Uint32Array.from({ length: g.attributes.position.count }, (_, i) => i);
+  L.push({ s: f[0], k: kod[f[0][0] - 1].slice(f[0][1] - 1, f[0][1] + 75), f: f.slice(0, 3).map(x => x.join(':')).join('<'), n: g.attributes.position.count, t: I.length / 3, p: put(new Float32Array(g.attributes.position.array)), i: put(I), mv: e.mv?.id || '', cam: !!e.mat.transparent }); }
+fs.writeFileSync('bl/carp.json', JSON.stringify({ L, C: m.colliders, G: m.grabs })); fs.writeFileSync('bl/carp.bin', Buffer.concat(B)); console.log(L.length, 'parça', m.colliders.length, 'çarpışma');

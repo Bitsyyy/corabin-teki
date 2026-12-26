@@ -4,6 +4,7 @@ var style_default = `.ct{position:absolute;inset:0;overflow:hidden;font:500 max(
 .ct button,.ct input,.ct select{font:inherit;color:inherit;background:none;border:0;padding:0;outline:0;letter-spacing:inherit}
 .ct .scr{position:absolute;inset:0;pointer-events:auto;opacity:0;transition:opacity .28s;visibility:hidden}
 .ct .scr.on{opacity:1;visibility:visible}
+.ct[data-ekran=hud] .band,.ct[data-ekran=load] .band{display:none}
 .ct .band{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;overflow:visible;transition:opacity .15s}
 .ct .band path{fill:none;stroke-linejoin:round}.ct .band-a{stroke:#f0452b}.ct .band-b{stroke:#ff9c84;transform:translate(-.5px,-1.2px)}.ct .band-sh{stroke:rgba(5,20,26,.38);transform:translate(2px,4px)}
 .ct .dar{font-family:"CT Dar",sans-serif;font-weight:800;line-height:1}
@@ -73,7 +74,7 @@ var style_default = `.ct{position:absolute;inset:0;overflow:hidden;font:500 max(
 .ct .hud{pointer-events:none}
 .ct .ip{position:absolute;left:50%;top:1.2em;width:34em;transform:translateX(-50%)}.ct .ip svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 .15em .2em rgba(3,18,24,.55))}
 .ct .sure{position:absolute;right:1.5em;top:.7em;font:800 2.1em/1 "CT Dar",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 .06em .22em rgba(3,18,24,.85)}
-.ct .cift{position:absolute;left:50%;bottom:1.2em;width:25em;transform:translateX(-50%)}.ct .cift svg{width:100%;overflow:visible;display:block;filter:drop-shadow(0 .2em .25em rgba(3,18,24,.55))}
+.ct .cift{position:absolute;left:50%;bottom:1.2em;width:29em;transform:translateX(-50%)}.ct .cift svg{width:100%;overflow:visible;display:block;filter:drop-shadow(0 .2em .25em rgba(3,18,24,.55))}
 .ct .cift text{font:800 17px "CT Dar",sans-serif;fill:#fff1dc;text-anchor:middle;paint-order:stroke;stroke:#0b3a45;stroke-width:4px;stroke-linejoin:round}
 .ct .prompt{position:absolute;left:50%;bottom:7.4em;transform:translateX(-50%);padding:.45em .9em .5em .55em;border-radius:.8em;background:rgba(6,34,41,.86);font:800 1.6em/1 "CT Dar",sans-serif;display:flex;gap:.55em;align-items:center;opacity:0;transition:opacity .15s}.ct .prompt.on{opacity:1}
 .ct .toasts{position:absolute;left:50%;top:6.4em;transform:translateX(-50%);display:flex;flex-direction:column;gap:.5em;align-items:center;z-index:8}
@@ -93,6 +94,27 @@ var style_default = `.ct{position:absolute;inset:0;overflow:hidden;font:500 max(
 .ct .load{background:#0b3a45;display:grid;place-items:center}.ct .load svg{width:17em;height:17em}.ct .load{text-align:center}.ct .load small{font-size:1.3em;color:#bcd9d8;display:block;margin-top:.5em}.ct .load p{font:800 3em/1 "CT Dar",sans-serif;margin-top:.7em;text-align:center}
 .ct .perde{position:absolute;inset:0;background:#0b3a45;transition:opacity .5s;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.ct *{animation-duration:.01s!important;transition-duration:.01s!important}.ct .toast{animation:none}}
+/* yol gösterme */
+.ct .hedef{position:absolute;left:50%;top:3.9em;transform:translateX(-50%);max-width:46em;padding:.5em 1em .55em;border-radius:.7em;background:rgba(6,34,41,.86);font-size:1.75em;line-height:1.25;font-weight:700;text-align:center;text-wrap:balance;opacity:0;transition:font-size .5s,opacity .4s,background .5s,top .5s}
+.ct .hedef.on{opacity:1}.ct .hedef span{font:800 1.05em/1 "CT Dar",sans-serif;color:var(--mus);margin-right:.3em}
+.ct .hedef.kucuk{font-size:1.2em;top:4.2em;background:rgba(6,34,41,.62)}
+.ct .hedef.yeni{animation:ct-hd .5s both}@keyframes ct-hd{0%{opacity:0;transform:translate(-50%,-60%)}70%{transform:translate(-50%,8%)}}
+.ct .toasts{top:11em}
+.ct .yon{position:absolute;left:0;top:0;text-align:center;font:800 1.35em/1 "CT Dar",sans-serif;text-shadow:0 .06em .22em rgba(3,18,24,.9)}
+.ct .yon span svg{width:1.9em;height:3.3em;display:block;margin:0 auto .1em;filter:drop-shadow(0 .15em .2em rgba(3,18,24,.6));animation:ct-yn 1.5s ease-in-out infinite}@keyframes ct-yn{50%{transform:translateY(-.35em)}}
+.ct .yon i{display:none;position:absolute;left:50%;top:1.55em;width:0;height:0}.ct .yon i svg{position:absolute;width:1.3em;left:-.65em;top:-3.7em;fill:var(--mus);stroke:#22303a;stroke-width:1.5}
+.ct .yon.dis i{display:block}
+.ct .kart{position:absolute;left:2em;bottom:2em;width:29em;color:var(--ink);background:repeating-linear-gradient(0deg,rgba(40,60,70,.045) 0 1px,transparent 1px 3px),linear-gradient(100deg,#f4f2ec,#fff 42%,#eeebe3);border-radius:.4em;padding:1.5em 1.4em 1em;box-shadow:0 .7em 1.5em rgba(3,18,24,.45);opacity:0;transform:translateY(1.5em) rotate(-1deg);transition:opacity .25s,transform .25s;visibility:hidden}
+.ct .kart.on{opacity:1;transform:rotate(-1deg);visibility:visible}.ct .kart:before{content:"";position:absolute;left:.8em;right:.8em;top:.6em;border-top:.18em dashed var(--red)}
+.ct .kart.sag{left:auto;right:2em;transform:translateY(1.5em) rotate(1deg)}.ct .kart.sag.on{transform:rotate(1deg)}
+.ct .kart .sahne{width:100%;height:8.6em;display:block;overflow:visible}
+.ct .yz{display:flex;gap:1em;align-items:center;margin-top:.5em;min-height:4.2em}.ct .yz p{font-size:1.3em;line-height:1.3;font-weight:700;flex:1}
+.ct .ks{display:flex;gap:.25em}.ct .ks kbd{font-size:2em;background:var(--ink);color:#fff;box-shadow:0 .16em 0 #0b151b}
+.ct .ks.yr{display:grid;grid-template-columns:repeat(3,1fr)}.ct .ks.yr kbd{font-size:1.35em}.ct .ks.yr kbd:first-child{grid-column:2}.ct .ks.yr kbd:nth-child(2){grid-column:1}
+.ct .kart .bar{height:.5em;border-radius:1em;background:#c9cfd0;overflow:hidden;margin-top:.5em;transition:opacity .2s}.ct .kart .bar u{display:block;height:100%;background:var(--red)}
+.ct .dk{display:flex;gap:.45em;margin-top:.7em;align-items:center}.ct .dk i{width:1.5em;height:.4em;border-radius:1em;background:#c9cfd0}.ct .dk .d{background:var(--petrol)}.ct .dk .c{background:var(--red)}
+.ct .kart small{margin-left:auto;font-size:1em;color:#4b5b63}
+.ct .kart.tamam:after{content:"";position:absolute;right:-.7em;top:-1em;width:3.4em;height:3.4em;border-radius:50%;background:#2e8f5b url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 13l5 5 9-11" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>') center/70% no-repeat;animation:ct-tm .35s cubic-bezier(.3,1.7,.5,1) both}@keyframes ct-tm{0%{transform:scale(0)}}
 `;
 
 // node_modules/@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-800-normal.woff2
@@ -116,6 +138,53 @@ var sofia_sans_latin_ext_700_normal_default = "data:font/woff2;base64,d09GMgABAA
 // src/i18n.js
 var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
   tr: {
+    hints: "İpuçları",
+    c_skip: "Öğreticiyi geç",
+    ondalik: ",",
+    r_hedef: "Hedef",
+    r_izle: "Mandal işaretini izleyin.",
+    r_gec: "öğreticiyi geç",
+    r_gecildi: "Öğretici kapandı. Ayarlar, İpuçları ile geri açabilirsin.",
+    r_yuru: "Yürü. Fareyle etrafına bak.",
+    r_zip: "Zıpla. Uzun basarsan daha yükseğe çıkarsın.",
+    r_sapan: "Basılı tut ve geril, bakarak nişan al. Bırakınca fırlarsın.",
+    r_bekle: "Önce ortağın tutunsun, sonra sen gerilip fırla.",
+    r_topla: "Basılı tut. Lastik seni öbür çorabın yanına çeker.",
+    r_yakin: "Çoraplar yan yana. Önce biraz uzaklaş, sonra lastiği topla.",
+    r_bekle2: "Ortağın tutununca lastiği topla, yanına çekilirsin.",
+    r_tut: "Basılı tut ve tutun. Ortağın senden güç alıp fırlayacak.",
+    r_cek: "Tutunmaya devam et. Ortağın lastiği toplayıp yanına gelecek.",
+    r_son: "Hazırsınız! Biri fırlasın, öbürü lastiği toplasın. Takılırsanız bu tuş son mandala döndürür.",
+    r_kanca: "Sarı halka tutunma yeri. Basılı tut, orada asılı kal.",
+    r_islak: "Islandın! Ağırsın: az zıplar, yakına uçarsın. Ama yerde tutununca sağlam çapasın. Sıcak hava seni kurutur.",
+    r_kuru: "Kurudun! Hafifsin, artık en uzağa sen uçarsın.",
+    r_gecis: "Öbür çoraba geç. Bıraktığın çorap olduğu yere tutunur.",
+    "h_camasir-odasi_tezgah": "Makineden çıkın, tezgâha tırmanın.",
+    "h_camasir-odasi_yuksekraf": "Kurutucunun sıcak havasıyla yüksek rafa çıkın. Yalnız kuru çorap yükselir.",
+    "h_camasir-odasi_mandalsepeti_a": "Çamaşır ipindeki ilk mandal sepetine geçin.",
+    "h_camasir-odasi_mandalsepeti_b": "İpten sıradaki mandal sepetine geçin.",
+    "h_camasir-odasi_utumasasi": "Ütü masasına inin.",
+    "h_camasir-odasi_son": "Açık pencereden birlikte dışarı çıkın.",
+    "h_camasir-ipi_k0": "Eşyalara basıp balkon korkuluğuna çıkın.",
+    "h_camasir-ipi_k1": "İpteki çamaşırların üstünden ilerleyin.",
+    "h_camasir-ipi_k2": "Karşı apartmana geçin. Rüzgârda ıslak çorap daha az savrulur.",
+    "h_camasir-ipi_k3": "Klimanın ve tentenin üstünden yukarı tırmanın.",
+    "h_camasir-ipi_k4": "Üst balkona tırmanın.",
+    "h_camasir-ipi_k5": "Üst iplerden geri dönün.",
+    "h_camasir-ipi_k6": "Rüzgârlı ipin sonuna ulaşın.",
+    "h_camasir-ipi_son": "Açık pencereden yatak odasına girin.",
+    "h_yatak-alti_k0": "Toz ormanını geçip harf küplerine tırmanın.",
+    "h_yatak-alti_k1": "Küplerden kutunun üstüne geçin.",
+    "h_yatak-alti_k2": "Kitapların üstüne geçin.",
+    "h_yatak-alti_k3": "Kurabiye kutusuna geçin. Süpürgeye yakalanmayın.",
+    "h_yatak-alti_k4": "Battaniyeye tırmanın.",
+    "h_yatak-alti_son": "Kaloriferin sıcak havasıyla komodine uçun. Yalnız kuru çorap yükselir.",
+    h_cekmece_k0: "Kitap ve şapkadan pufun üstüne çıkın.",
+    h_cekmece_k1: "Kazak çekmecesine girin.",
+    h_cekmece_k2: "Kravat çekmecesine tırmanın.",
+    h_cekmece_k3: "Eldivenleri aşıp bir üst çekmeceye çıkın.",
+    h_cekmece_k4: "Dolabın tepesine tırmanın.",
+    h_cekmece_son: "Çorap Sarayı’na atlayın. Çift olarak girmeniz lazım!",
     socks: "Çoraplar",
     socks_d: "Kim hangi çorap olacak?",
     socks_led: "SEÇ 2",
@@ -186,6 +255,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     waithost: "Arkadaşın bölümü seçiyor",
     e_notfound: "Bu kodla açık bir oda yok. Harfleri arkadaşınla karşılaştır.",
     e_full: "Bu odada zaten iki kişi var. Arkadaşın yeni oda açsın.",
+    e_version: "Sürümleriniz farklı. İkiniz de oyunu kapatıp en yeni sürümle açın.",
     e_offline: "İnternete ulaşılamadı. Bağlantını kontrol edip yeniden dene.",
     retry: "Yeniden dene",
     care: "Bakım talimatı",
@@ -238,6 +308,53 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     hint_back: "Geri"
   },
   en: {
+    hints: "Hints",
+    c_skip: "Skip tutorial",
+    ondalik: ".",
+    r_hedef: "Goal",
+    r_izle: "Follow the peg marker.",
+    r_gec: "skip tutorial",
+    r_gecildi: "Tutorial closed. Turn it back on in Settings, Hints.",
+    r_yuru: "Walk. Look around with the mouse.",
+    r_zip: "Jump. Hold it to go higher.",
+    r_sapan: "Hold to stretch and look to aim. Let go to launch.",
+    r_bekle: "Your partner holds on first, then you stretch and launch.",
+    r_topla: "Hold it. The elastic pulls you to the other sock.",
+    r_yakin: "The socks are side by side. Move away a little, then reel in.",
+    r_bekle2: "Once your partner holds on, reel in to get pulled over.",
+    r_tut: "Hold it to hang on. Your partner launches off you.",
+    r_cek: "Keep holding on. Your partner reels in and joins you.",
+    r_son: "You are ready! One launches, the other reels in. If you get stuck, this key takes you to the last peg.",
+    r_kanca: "A yellow ring is a grab point. Hold the key to hang there.",
+    r_islak: "You are wet! Heavy, so jumps and flights are short. But holding on, you are a solid anchor. Hot air dries you.",
+    r_kuru: "You are dry! Light again, so you fly the farthest.",
+    r_gecis: "Switch to the other sock. The one you leave holds on by itself.",
+    "h_camasir-odasi_tezgah": "Get out of the machine and climb onto the worktop.",
+    "h_camasir-odasi_yuksekraf": "Ride the dryer’s hot air to the high shelf. Only a dry sock rises.",
+    "h_camasir-odasi_mandalsepeti_a": "Reach the first peg basket on the clothesline.",
+    "h_camasir-odasi_mandalsepeti_b": "Follow the line to the next peg basket.",
+    "h_camasir-odasi_utumasasi": "Get down to the ironing board.",
+    "h_camasir-odasi_son": "Leave together through the open window.",
+    "h_camasir-ipi_k0": "Climb the clutter up to the balcony railing.",
+    "h_camasir-ipi_k1": "Cross along the laundry on the line.",
+    "h_camasir-ipi_k2": "Reach the building opposite. Wind pushes a wet sock less.",
+    "h_camasir-ipi_k3": "Climb up over the air conditioner and the awning.",
+    "h_camasir-ipi_k4": "Climb to the upper balcony.",
+    "h_camasir-ipi_k5": "Head back along the upper lines.",
+    "h_camasir-ipi_k6": "Reach the end of the windy line.",
+    "h_camasir-ipi_son": "Go through the open window into the bedroom.",
+    "h_yatak-alti_k0": "Cross the dust forest and climb the letter blocks.",
+    "h_yatak-alti_k1": "Get from the blocks onto the box.",
+    "h_yatak-alti_k2": "Get across to the books.",
+    "h_yatak-alti_k3": "Reach the biscuit tin. Mind the vacuum.",
+    "h_yatak-alti_k4": "Climb onto the blanket.",
+    "h_yatak-alti_son": "Ride the radiator’s hot air to the nightstand. Only a dry sock rises.",
+    h_cekmece_k0: "Climb the book and the hat onto the pouffe.",
+    h_cekmece_k1: "Get into the jumper drawer.",
+    h_cekmece_k2: "Climb to the tie drawer.",
+    h_cekmece_k3: "Get past the gloves to the drawer above.",
+    h_cekmece_k4: "Climb to the top of the dresser.",
+    h_cekmece_son: "Jump into the Sock Palace. You have to arrive as a pair!",
     socks: "Socks",
     socks_d: "Who wears what?",
     socks_led: "PICK 2",
@@ -308,6 +425,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     waithost: "Your friend is picking a chapter",
     e_notfound: "No open room has this code. Compare the letters with your friend.",
     e_full: "This room already has two players. Ask your friend to open a new one.",
+    e_version: "Your game versions differ. Both of you, close the game and open the newest version.",
     e_offline: "Could not reach the internet. Check your connection and try again.",
     retry: "Try again",
     care: "Care instructions",
@@ -360,6 +478,53 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     hint_back: "Back"
   },
   de: {
+    hints: "Hinweise",
+    c_skip: "Einführung überspringen",
+    ondalik: ",",
+    r_hedef: "Ziel",
+    r_izle: "Folgt der Klammer.",
+    r_gec: "Einführung überspringen",
+    r_gecildi: "Einführung beendet. Unter Einstellungen, Hinweise kommt sie zurück.",
+    r_yuru: "Laufe. Sieh dich mit der Maus um.",
+    r_zip: "Spring. Halte länger für mehr Höhe.",
+    r_sapan: "Halten zum Spannen, mit dem Blick zielen. Loslassen zum Fliegen.",
+    r_bekle: "Erst hält sich dein Partner fest, dann spannst du und fliegst.",
+    r_topla: "Gedrückt halten. Das Gummi zieht dich zur anderen Socke.",
+    r_yakin: "Die Socken stehen nebeneinander. Geh erst etwas weg, dann einholen.",
+    r_bekle2: "Sobald dein Partner sich festhält, hol das Gummi ein.",
+    r_tut: "Halte dich fest. Dein Partner schießt sich von dir ab.",
+    r_cek: "Halte dich weiter fest. Dein Partner holt das Gummi ein.",
+    r_son: "Ihr seid bereit! Eine fliegt, die andere holt ein. Wenn ihr festhängt, bringt euch diese Taste zur letzten Klammer.",
+    r_kanca: "Ein gelber Ring ist ein Haltepunkt. Taste halten und dranhängen.",
+    r_islak: "Du bist nass! Schwer, also kurze Sprünge und Flüge. Dafür bist du ein fester Anker. Heiße Luft trocknet dich.",
+    r_kuru: "Du bist trocken! Wieder leicht, also fliegst du am weitesten.",
+    r_gecis: "Wechsle zur anderen Socke. Die verlassene hält sich selbst fest.",
+    "h_camasir-odasi_tezgah": "Raus aus der Maschine, rauf auf die Arbeitsplatte.",
+    "h_camasir-odasi_yuksekraf": "Mit der heißen Trocknerluft aufs hohe Regal. Nur eine trockene Socke steigt.",
+    "h_camasir-odasi_mandalsepeti_a": "Zum ersten Klammerkorb an der Leine.",
+    "h_camasir-odasi_mandalsepeti_b": "An der Leine weiter zum nächsten Klammerkorb.",
+    "h_camasir-odasi_utumasasi": "Runter aufs Bügelbrett.",
+    "h_camasir-odasi_son": "Zusammen durchs offene Fenster hinaus.",
+    "h_camasir-ipi_k0": "Über den Krempel hoch aufs Balkongeländer.",
+    "h_camasir-ipi_k1": "Über die Wäsche auf der Leine weiter.",
+    "h_camasir-ipi_k2": "Zum Haus gegenüber. Der Wind schiebt eine nasse Socke weniger.",
+    "h_camasir-ipi_k3": "Über Klimagerät und Markise nach oben.",
+    "h_camasir-ipi_k4": "Hoch auf den oberen Balkon.",
+    "h_camasir-ipi_k5": "Über die oberen Leinen zurück.",
+    "h_camasir-ipi_k6": "Bis ans Ende der windigen Leine.",
+    "h_camasir-ipi_son": "Durchs offene Fenster ins Schlafzimmer.",
+    "h_yatak-alti_k0": "Durch den Staubwald auf die Buchstabenwürfel.",
+    "h_yatak-alti_k1": "Von den Würfeln auf die Schachtel.",
+    "h_yatak-alti_k2": "Weiter zu den Büchern.",
+    "h_yatak-alti_k3": "Zur Keksdose. Vorsicht vor dem Staubsauger.",
+    "h_yatak-alti_k4": "Hoch auf die Decke.",
+    "h_yatak-alti_son": "Mit der warmen Heizungsluft zum Nachttisch. Nur eine trockene Socke steigt.",
+    h_cekmece_k0: "Über Buch und Hut auf den Hocker.",
+    h_cekmece_k1: "In die Pulloverschublade.",
+    h_cekmece_k2: "Hoch zur Krawattenschublade.",
+    h_cekmece_k3: "An den Handschuhen vorbei eine Schublade höher.",
+    h_cekmece_k4: "Ganz nach oben auf die Kommode.",
+    h_cekmece_son: "Springt in den Sockenpalast. Ihr müsst zu zweit ankommen!",
     socks: "Socken",
     socks_d: "Wer nimmt welche?",
     socks_led: "WAHL 2",
@@ -430,6 +595,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     waithost: "Das Kapitel wird gerade gewählt",
     e_notfound: "Zu diesem Code gibt es keinen offenen Raum. Vergleicht die Buchstaben.",
     e_full: "In diesem Raum sind schon zwei Leute. Öffnet einen neuen.",
+    e_version: "Eure Spielversionen sind verschieden. Schließt beide das Spiel und öffnet die neueste Version.",
     e_offline: "Kein Internet. Prüfe die Verbindung und versuche es noch einmal.",
     retry: "Noch einmal",
     care: "Pflegehinweise",
@@ -573,6 +739,269 @@ var Band = class {
     this.sh.setAttribute("d", d), this.a.setAttribute("d", d), this.b.setAttribute("d", d), this.a.style.strokeWidth = lw, this.b.style.strokeWidth = lw * 0.28, this.sh.style.strokeWidth = lw;
   }
 };
+
+// src/rehber.js
+var clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (x) => x * x * (3 - 2 * x), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), TUS = { tut: [["E"], ["Enter"], ["RT"]], sapan: [["F"], ["Ctrl ▸"], ["LT"]], topla: [["Q"], ["⌫"], ["X"]], zip: [["Space"], ["Shift ▸"], ["A"]], yuru: [["W", "A", "S", "D"], ["↑", "←", "↓", "→"], ["L"]], gec: [["Tab"], ["Tab"], ["Y"]], don: [["R"], ["Del"], ["Back"]] };
+function createGuide({ el, t, toast, play, store, K, sock: sock2, colors, device, visible }) {
+  let seen = { ...store.get("rehber", {}) }, on = store.get("ipucu", !0) !== !1;
+  el.insertAdjacentHTML("beforeend", `<div class="hedef" aria-live="polite"></div>${[0, 1].map(() => '<div class="yon"></div><div class="kart"></div>').join("")}`);
+  let box = el.querySelector(".hedef"), yon = [...el.querySelectorAll(".yon")], kart = [...el.querySelectorAll(".kart")];
+  yon.forEach((y) => {
+    y.style.display = "none", y.innerHTML = `<i><svg viewBox="0 0 20 20"><path d="M10 1l8 13H2z"/></svg></i><span>${K("#ffc233")}</span><b></b>`;
+  });
+  let g = null, clk = 0, prevClk = 0, sess = null, tipQ = [], lastKey = "", save = () => store.set("rehber", seen), solo = () => g.mode === "solo", who = () => g.mode === "local" ? [0, 1] : [g.active], keys = (a, i) => {
+    let L = g.mode === "local", pads = (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(Boolean).length, p = L ? i ? pads > 0 : pads > 1 && device() === "pad" : device() === "pad";
+    return TUS[a][p ? 2 : L && i ? 1 : 0];
+  }, dist = () => {
+    let [a, b] = g.socks;
+    return Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]);
+  }, A = {
+    yuru: { k: ["yuru"], s: "yuru", ok: (f) => f.yol > 2.5 },
+    zip: { k: ["zip"], s: "zip", ok: (f) => f.zip },
+    sapan: { k: ["sapan"], s: "sapan", ok: (f) => f.firla, txt: (i, o) => !solo() && !o.tut && !g.socks[i].sapan ? "r_bekle" : "r_sapan", bar: (i) => g.socks[i].sapan },
+    gec: { k: ["gec"], s: "gec", ok: (f) => f.gec, txt: () => "r_gecis" },
+    topla: { k: ["topla"], s: "topla", ok: (f) => f.topla, txt: (i, o) => dist() < 1.7 && !g.socks[i].topla ? "r_yakin" : !solo() && !o.tut ? "r_bekle2" : "r_topla" },
+    tut: { k: ["tut"], s: "tut", ok: (f, i, o) => f.tuttu && f.oFirla },
+    cek: { k: ["tut"], s: "topla", ok: (f) => f.oTopla },
+    son: { k: ["don"], s: "hedef", sure: 6, ok: () => !1 }
+  }, PLAN = { solo: [["yuru", "zip", "sapan", "gec", "topla", "son"]], cift: [["yuru", "zip", "sapan", "cek", "son"], ["yuru", "zip", "tut", "topla", "son"]] };
+  function begin() {
+    sess = {
+      ch: g.chapter,
+      mode: g.mode,
+      cp: -1,
+      goalT: 0,
+      f: [0, 1].map(() => ({ yol: 0 })),
+      old: g.socks.map((b) => [...b.p]),
+      act: g.active,
+      run: on && g.chapter === "camasir-odasi" && !seen.ogretici && g.cp <= 1,
+      st: [0, 0],
+      stT: [0, 0],
+      okT: [0, 0],
+      tip: [null, null],
+      wasWet: [!1, !1]
+    }, kart.forEach((k) => {
+      k._k = "", k.classList.remove("on", "tamam");
+    });
+  }
+  let plan = (i) => solo() ? PLAN.solo[0] : PLAN.cift[i];
+  function facts(dt) {
+    let s = sess;
+    if (g.socks.forEach((b, i) => {
+      let f = s.f[i], o = g.socks[1 - i], q = s.old[i], m = Math.hypot(b.p[0] - q[0], b.p[2] - q[2]);
+      !(b.ucus > 0) && !b.topla && !b.uz && m < 1 && Math.hypot(b.v[0], b.v[2]) > 1 && (f.yol += m), !b.yer && b.v[1] > 3.5 && !(b.ucus > 0) && !b.topla && !b.tut && f.yer && !b.ruzgar && (f.zip = !0), f.yer = b.yer, b.ucus > 1 && (f.firla = !0), o.ucus > 0.2 && b.tut && (f.oFirla = !0), b.tut && (f.tuttu = !0), b.topla ? (f.tt = (f.tt || 0) + dt, f.tt > 0.25 && (f.topla = !0)) : (f.tt && dist() < 1.7 && (f.topla = !0), f.tt = 0), o.topla && (f.oTopla = !0), s.old[i] = [...b.p];
+    }), g.active !== s.act && solo() && (s.f.forEach((f) => f.gec = !0), s.run && (s.f[g.active].topla = !1)), s.act = g.active, solo()) {
+      let [a, b] = s.f;
+      for (let k of ["zip", "firla"]) a[k] = b[k] = a[k] || b[k];
+      a.yol = b.yol = Math.max(a.yol, b.yol);
+    }
+  }
+  function end(skip) {
+    sess.run = !1, seen.ogretici = 1, save(), skip && toast(t("r_gecildi"));
+  }
+  let TIP = { kanca: { k: ["tut"], s: "kanca", sure: 9 }, islak: { k: [], s: "islak", sure: 7 }, kuru: { k: [], s: "kuru", sure: 6 } };
+  function tips(i, prompt) {
+    let b = g.socks[i], s = sess, tp = s.tip[i];
+    if (tp)
+      return (clk > tp.son || tp.id === "kanca" && b.tut?.g) && (s.tip[i] = null), s.tip[i];
+    b.w >= 0.5 && (s.wasWet[i] = !0);
+    let yeni = (id) => seen[id] ? !1 : (seen[id] = 1, save(), s.tip[i] = { id, son: clk + TIP[id].sure }, play("ui_open"), !0);
+    return b.w >= 0.5 && !b.sapan && !s.okT[i] && yeni("islak") || s.wasWet[i] && b.w < 0.25 && yeni("kuru") || !s.run && prompt === "tutun" && i === g.active && yeni("kanca") ? s.tip[i] : null;
+  }
+  function card(slot, i, id, def, txt, dots, bar, done) {
+    let k = kart[slot], ks = def.k.flatMap((a) => keys(a, i)), key = [id, txt, ks.join(), dots, done].join("|");
+    if (k._k !== key) {
+      k._k = key;
+      let yr = def.k[0] === "yuru" && ks.length === 4;
+      k.innerHTML = `<svg class="sahne" viewBox="0 0 260 92"></svg><div class="yz">${ks.length ? `<div class="ks${yr ? " yr" : ""}">${ks.map((x) => `<kbd>${x}</kbd>`).join("")}</div>` : ""}<p>${t(txt)}</p></div><div class="bar"><u></u></div>${dots ? `<div class="dk">${dots}<small>${g.mode !== "local" && device() === "pad" ? "B" : "H"}: ${t("r_gec")}</small></div>` : ""}`, k._s = scene(k.querySelector(".sahne"));
+    }
+    k.classList.toggle("tamam", !!done), k.classList.add("on"), k.querySelector(".bar").style.opacity = bar ? 1 : 0, k.querySelector(".bar u").style.width = (bar || 0) * 100 + "%", k._s(def.s, clk);
+  }
+  function steps(i, slot) {
+    let s = sess, P2 = plan(i), n = s.st[i], id = P2[n], a = A[id];
+    if (!a) return !1;
+    let f = s.f[i], o = g.socks[1 - i], age = clk - s.stT[i];
+    !s.okT[i] && (a.sure ? age > a.sure : age > 0.9 && a.ok(f, i, o)) && (s.okT[i] = clk, a.sure || play("checkpoint"));
+    let done = s.okT[i] && !a.sure;
+    if (s.okT[i] && (a.sure || clk - s.okT[i] > 0.8))
+      return s.okT[i] = 0, s.st[i]++, s.stT[i] = clk, solo() && (s.st = [s.st[i], s.st[i]], s.stT = [clk, clk]), who().every((w) => s.st[w] >= plan(w).length) && end(), steps(i, slot);
+    let dots = P2.map((_, k) => `<i class="${k < n || k === n && done ? "d" : k === n ? "c" : ""}"></i>`).join("");
+    return card(slot, i, id, a, a.txt ? a.txt(i, o) : "r_" + id, dots, a.bar?.(i), done), !0;
+  }
+  function goalLine() {
+    let s = sess, n = (g.checkpoints || [])[g.cp], id = n ? n.id : "son", key = g.chapter + "|" + g.cp + "|" + t("r_hedef");
+    if (key !== lastKey || s.cp < 0) {
+      lastKey = key, s.cp = g.cp, s.goalT = clk;
+      let h = t("h_" + g.chapter + "_" + id), m = h.startsWith("h_") ? t("r_izle") : h;
+      box.innerHTML = `<span>${t("r_hedef")}</span> ${m}`, box.classList.remove("yeni"), box.offsetWidth, box.classList.add("yeni");
+    }
+    box.classList.toggle("on", on && !g.over), box.classList.toggle("kucuk", clk - s.goalT > 7);
+  }
+  function marker(slot, i) {
+    let y = yon[slot], n = (g.checkpoints || [])[g.cp] || g.goal, cam = g.cameras[i];
+    if (!n || !cam || g.over || g.intro || !on) {
+      y.style.display = "none";
+      return;
+    }
+    let b = g.socks[i], d = Math.hypot(n.c[0] - b.p[0], n.c[1] - b.p[1], n.c[2] - b.p[2]);
+    if (d < 2.2) {
+      y.style.display = "none";
+      return;
+    }
+    let m = cam.matrixWorldInverse.elements, P2 = cam.projectionMatrix.elements, [x, z0, z] = [n.c[0], n.c[1] + (n === g.goal ? 0 : 0.4), n.c[2]], vx = m[0] * x + m[4] * z0 + m[8] * z + m[12], vy = m[1] * x + m[5] * z0 + m[9] * z + m[13], vz = m[2] * x + m[6] * z0 + m[10] * z + m[14], w = Math.max(0.01, Math.abs(vz)), nx = P2[0] * vx / w, ny = P2[5] * vy / w, ark = vz > -0.05, L = g.mode === "local", W = el.clientWidth, H = el.clientHeight, hw = L ? W / 2 : W, x0 = L && slot ? W / 2 : 0, mx = 1 - Math.max(11, Math.min(W * 0.01, H * 0.017778)) * 12.6 / hw, yu = 1 - 230 / H, ya = -1 + (kart[slot].classList.contains("on") ? 2 * (kart[slot].offsetHeight + 58) : 330) / H;
+    if (ark) {
+      let q = Math.hypot(nx, ny) || 1;
+      nx = nx / q * 3, ny = -Math.abs(ny / q) * 0.4;
+    }
+    let dis = ark || Math.abs(nx) > mx || ny > yu || ny < ya, px = nx, py = ny;
+    dis && (px = clamp(nx, -mx, mx), py = clamp(ny, ya, yu)), y.style.display = "", y.classList.toggle("dis", dis), y.style.transform = `translate(${x0 + (px + 1) / 2 * hw}px,${(1 - py) / 2 * H}px) translate(-50%,-100%)`, dis && (y.firstChild.style.transform = `rotate(${Math.atan2(nx - px || 1e-6 * nx, ny - py)}rad)`);
+    let cm = d * 10, tx = cm < 100 ? Math.round(cm / 5) * 5 + " cm" : (cm / 100).toFixed(1).replace(".", t("ondalik")) + " m";
+    y._t !== tx && (y.lastChild.textContent = y._t = tx);
+  }
+  function scene(svg) {
+    let c = colors(), peg = K("#ffc233").replace(/<\/?svg[^>]*>/g, "");
+    svg.innerHTML = `<path class="z" d="M4 84H256" stroke="#22303a" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/><path class="z2" stroke="#22303a" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" fill="none"/><path class="nk" fill="none" stroke="#22303a" stroke-opacity=".45" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/><path class="l" fill="none" stroke-linecap="round"/>${[1, 0].map((i) => `<g class="c${i}"><path d="${sock2}" fill="${c[i]}" stroke="#22303a" stroke-width="4"/><rect x="8" y="2" width="26" height="11" fill="#fff1dc" stroke="#22303a" stroke-width="3"/><path class="su" fill="#2f9fc4" opacity="0" d="M10 40h24q3 9 17 10 11 3 9 12-2 8-14 8H28Q11 70 10 50z"/><circle cx="17" cy="26" r="5" fill="#fff"/><circle cx="29" cy="26" r="5" fill="#fff"/><circle cx="18.500" cy="26.500" r="2.500"/><circle cx="30.500" cy="26.500" r="2.500"/></g>`).join("")}<g class="mn"><g transform="scale(.8)">${peg}</g></g><circle class="hl" r="9" fill="none" stroke="#e9a800" stroke-width="4"/>`;
+    let q = (x) => svg.querySelector(x), E = { a: q(".c0"), b: q(".c1"), l: q(".l"), z2: q(".z2"), nk: q(".nk"), mn: q(".mn"), hl: q(".hl"), sa: q(".c0 .su") }, put = (e, x, y, o = {}) => {
+      let sx = (o.f ? -1 : 1) * 0.62 * (o.sx || 1), sy = 0.62 * (o.sy || 1);
+      e.setAttribute("transform", `translate(${x} ${y}) rotate(${o.r || 0}) scale(${sx} ${sy}) translate(-24 -74)`), e.style.opacity = o.o ?? 1;
+    };
+    return (name, now) => {
+      let a = [70, 84, {}], b = [176, 84, { f: 1 }], z = "", nk = "", mn = null, hl = null, ger = 0, su = 0, T2 = (n) => now % n / n;
+      if (name === "yuru") {
+        let u = T2(3);
+        a = [u < 0.5 ? lerp(48, 120, ease(u * 2)) : lerp(120, 48, ease(u * 2 - 1)), 84 - Math.abs(Math.sin(now * 9)) * 5, { f: u >= 0.5 }];
+      } else if (name === "zip") {
+        let u = T2(1.3), h = seg(u, 0.2, 0.8);
+        a = [84, 84 - Math.sin(h * Math.PI) * 34, { sy: u < 0.2 ? 1 - 0.22 * Math.sin(u / 0.2 * 3.14) : 1 }];
+      } else if (name === "sapan") {
+        z = "M206 44H250";
+        let u = T2(3.2);
+        if (u < 0.45) {
+          let k = ease(u / 0.45);
+          a = [lerp(98, 34, k), 84, { r: -16 * k, sx: 1 + 0.1 * k }], ger = k, nk = "M70 60Q150 -34 226 34";
+        } else if (u < 0.72) {
+          let k = (u - 0.45) / 0.27;
+          a = [lerp(34, 226, k), 84 - 40 * k - Math.sin(k * Math.PI) * 42, { r: -16 + 376 * k }];
+        } else a = [226, 44, { sy: 1 - 0.2 * Math.sin(seg(u, 0.72, 0.8) * 3.14), f: 1 }];
+        b = [128, 84, {}], mn = [118, 30];
+      } else if (name === "gec") {
+        let u = T2(2.4) < 0.5;
+        a = [70, 84 - (u ? Math.abs(Math.sin(now * 6)) * 6 : 0), { o: u ? 1 : 0.5 }], b = [186, 84 - (u ? 0 : Math.abs(Math.sin(now * 6)) * 6), { f: 1, o: u ? 0.5 : 1 }], hl = [u ? 70 : 186, 22];
+      } else if (name === "topla") {
+        z = "M170 42H250", b = [212, 42, { f: 1 }];
+        let u = T2(2.6), k = ease(seg(u, 0.3, 0.75));
+        a = [lerp(52, 180, k), lerp(84, 42, k) - Math.sin(k * 3.14) * 10, { r: k > 0 && k < 1 ? 24 : 0 }], ger = u < 0.3 ? 0.7 : 0.7 * (1 - k);
+      } else if (name === "tut") {
+        let u = 0.5 + 0.5 * Math.sin(now * 2.4);
+        a = [176, 84, {}], b = [lerp(120, 46, u), 84, { r: -14 * u }], ger = u, mn = [166, 30];
+      } else if (name === "kanca") {
+        hl = [130, 14];
+        let r2 = Math.sin(now * 2.6) * 9;
+        a = [130 + r2 * 0.4, 74, { r: r2 }], b = [214, 84, { f: 1 }];
+      } else if (name === "islak")
+        su = 1, a = [92, 84, { sx: 1.12, sy: 0.93 + 0.03 * Math.sin(now * 4) }], b = [196, 84 - Math.abs(Math.sin(now * 5)) * 9, { f: 1 }], mn = [82, 34];
+      else if (name === "kuru") {
+        let u = T2(2);
+        a = [lerp(40, 150, u), 84 - Math.sin(u * 3.14) * 52, { r: u * 14 }], b = [214, 84, { f: 1 }];
+      } else {
+        let y = Math.abs(Math.sin(now * 7));
+        a = [lerp(30, 58, 0.5 + 0.5 * Math.sin(now)), 84 - y * 5, {}], b = [a[0] + 66, 84 - Math.abs(Math.sin(now * 7 + 1)) * 5, {}], mn = [212, 40 + Math.sin(now * 3) * 5];
+      }
+      put(E.a, ...a), put(E.b, ...b), E.sa.setAttribute("opacity", su * 0.8);
+      let w = (v) => {
+        let q2 = (v[2].r || 0) * Math.PI / 180;
+        return [v[0] + Math.sin(q2) * 22, v[1] - Math.cos(q2) * 22];
+      }, [p, r] = [w(a), w(b)], L = Math.hypot(p[0] - r[0], p[1] - r[1]), sg = Math.max(0, 34 - L * 0.12) * (1 - ger);
+      E.l.setAttribute("d", `M${p}Q${(p[0] + r[0]) / 2} ${(p[1] + r[1]) / 2 + sg} ${r}`), E.l.style.stroke = ger > 0.75 ? "#f0a500" : "#e23f28", E.l.style.strokeWidth = 6 - ger * 2.5, E.z2.setAttribute("d", z || "M0 0"), E.z2.style.opacity = z ? 1 : 0, E.nk.setAttribute("d", nk || "M0 0"), E.nk.style.opacity = nk ? 1 : 0, E.mn.style.display = mn ? "" : "none", mn && E.mn.setAttribute("transform", `translate(${mn[0]} ${mn[1] - 14})`), E.hl.style.display = hl ? "" : "none", hl && (E.hl.setAttribute("cx", hl[0]), E.hl.setAttribute("cy", hl[1]));
+    };
+  }
+  function hide() {
+    kart.forEach((k) => k.classList.remove("on")), yon.forEach((y) => {
+      y.style.display = "none";
+    }), box.classList.remove("on");
+  }
+  return {
+    tick(dt) {
+      visible() && (clk += dt);
+    },
+    frame(s, prompt) {
+      if (g = s, !sess || sess.ch !== g.chapter || g.cp < sess.cp) begin();
+      else if (sess.mode !== g.mode) {
+        let r = sess.run;
+        begin(), sess.run = r && g.mode !== "solo";
+      }
+      let dt = clamp(clk - prevClk, 0, 0.1);
+      prevClk = clk, goalLine();
+      let w = who();
+      kart[1].classList.toggle("sag", !0), el.classList.toggle("ikili", g.mode === "local"), !on || g.over ? kart.forEach((k) => k.classList.remove("on")) : (facts(dt), g.intro ? (sess.stT = [clk, clk], kart.forEach((k) => k.classList.remove("on"))) : w.forEach((i, slot) => {
+        let tp = tips(i, prompt), v = !0;
+        tp ? (card(slot, i, tp.id, TIP[tp.id], "r_" + tp.id, "", 0, !1), sess.run && (sess.stT[i] += dt)) : v = sess.run && steps(i, slot), v || kart[slot].classList.remove("on");
+      }), w.length < 2 && kart[1].classList.remove("on")), w.forEach((i, slot) => marker(slot, i)), w.length < 2 && (yon[1].style.display = "none");
+    },
+    // öğretici aynı şeyi anlatırken küçük tuş ipucu susar
+    get teaching() {
+      return !!(sess && on && g.intro) || !!(sess && on && kart.some((k) => k.classList.contains("on")));
+    },
+    get step() {
+      return sess?.run ? plan(who()[0])[sess.st[who()[0]]] : null;
+    },
+    get tip() {
+      return sess?.tip.map((x) => x?.id || null);
+    },
+    skip() {
+      return sess?.run && on ? (end(!0), !0) : !1;
+    },
+    reset() {
+      sess = null, lastKey = "", hide();
+    },
+    get on() {
+      return on;
+    },
+    set on(v) {
+      if (on = v, store.set("ipucu", v), v) {
+        for (let k in seen) delete seen[k];
+        save();
+      } else hide();
+      sess && (lastKey = ""), v && g && sess && begin();
+    }
+  };
+}
+
+// src/surat.js
+var lerp2 = (a, b, t) => a + (b - a) * t, clamp2 = (v, a, b) => Math.max(a, Math.min(b, v)), seg2 = (t, a, b) => (t = clamp2((t - a) / (b - a), 0, 1), t * t * (3 - 2 * t)), INK = "#1b1420", KR = "#fff1dc", RAHAT = { ry: 4.4, rx: 5.6, b: 2.9, ky: 16.8, ke: -0.6, w: 5.5, u: 4.6, a: 4.6 }, IKIN = { ry: 4.6, rx: 6.2, b: 2.5, ky: 20.2, ke: 3.2, w: 8.8, u: -8, a: 8 }, PANIK = { ry: 7.6, rx: 6.9, b: 1.7, ky: 13.6, ke: -3.4, w: 6.6, u: -7, a: 11 }, SIKI = { ry: 5.8, rx: 6.6, b: 1.9, ky: 17.4, ke: 3.6, w: 9.8, u: -11, a: 12 }, mix = (p, q, t) => {
+  let o = {};
+  for (let k in p) o[k] = lerp2(p[k], q[k], t);
+  return o;
+};
+function createFace(g, i) {
+  let X = [16.6, 30.4], MY = 41.5;
+  g.innerHTML = `${[0, 1].map((n) => `<ellipse class="g" fill="#fff" stroke="${INK}" stroke-width="1.2" cx="${X[n]}" cy="27"/><circle class="b" fill="${INK}"/>`).join("")}<path class="kk" fill="none" stroke="${KR}" stroke-width="5.4" stroke-linecap="round"/><path class="k" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/><path class="ak" fill="${KR}" stroke="${KR}" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"/><path class="a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path class="di" fill="none" stroke="${INK}" stroke-width="1.3"/><path class="dl" fill="#f2694f"/>${[0, 1].map(() => '<path class="t" d="M0-5Q4.600 1.200 0 4 -4.600 1.200 0-5z" fill="#bff0ff" stroke="#2f7f9c" stroke-width="1"/>').join("")}`;
+  let all = (q2) => [...g.querySelectorAll(q2)], [G2, B, T2] = [all(".g"), all(".b"), all(".t")], q = (s2) => g.querySelector(s2), kk = q(".kk"), ka = q(".k"), ak = q(".ak"), ag = q(".a"), di = q(".di"), dl = q(".dl"), k = 0, s = 0, son = 0, kirp = 1 + i * 1.3;
+  return (hedef, { grip = !1 } = {}) => {
+    let now = performance.now() / 1e3, dt = clamp2(now - son, 0, 0.05);
+    son = now, k += (hedef - k) * (1 - Math.exp(-dt * (hedef > k ? 14 : 5))), s += ((grip ? 1 : 0) - s) * (1 - Math.exp(-dt * 8));
+    let p1 = seg2(k, 0.12, 0.5), p2 = seg2(k, 0.55, 0.95), f = mix(mix(RAHAT, IKIN, p1), mix(PANIK, SIKI, s), p2);
+    kirp -= dt, kirp < -0.13 && (kirp = 2 + Math.random() * 3);
+    let goz = kirp < 0 && p2 < 0.3 ? 0.12 : 1, tr = p1 * 0.35 + p2 * 1.1, jx = Math.sin(now * 47 + i) * tr, jy = Math.cos(now * 61 + i * 2) * tr * 0.7;
+    g.setAttribute("transform", `translate(${jx.toFixed(2)} ${jy.toFixed(2)})`), G2.forEach((e, n) => {
+      e.setAttribute("rx", f.rx), e.setAttribute("ry", Math.max(0.6, f.ry * goz)), B[n].setAttribute("cx", X[n] + lerp2(1.5, 2.3, p1) * (1 - p2 * 0.55)), B[n].setAttribute("cy", 27 + lerp2(0.8, 0, p1)), B[n].setAttribute("r", Math.min(f.b, f.ry * goz));
+    });
+    let [l, r] = X, d = `M${l - 5} ${f.ky - f.ke / 2}L${l + 4.5} ${f.ky + f.ke / 2}M${r - 4.5} ${f.ky + f.ke / 2}L${r + 5} ${f.ky - f.ke / 2}`;
+    kk.setAttribute("d", d), ka.setAttribute("d", d);
+    let c = 23.5, x0 = c - f.w, x1 = c + f.w, y = MY - lerp2(1.5, 0, p1), m = `M${x0} ${y}Q${c} ${y + f.u} ${x1} ${y}Q${c} ${y + f.a} ${x0} ${y}Z`;
+    ak.setAttribute("d", m), ag.setAttribute("d", m);
+    let dis = p1 * (1 - p2 * (1 - s));
+    ag.setAttribute("fill", dis > 0.5 ? "#fff" : "#5a1220");
+    let z = `M${x0 + 1} ${y}H${x1 - 1}`;
+    for (let n = -2; n <= 2; n++) z += `M${c + n * f.w * 0.34} ${y - 2.6}v5.2`;
+    di.setAttribute("d", z), di.style.opacity = dis > 0.5 ? 1 : 0;
+    let dil = p2 * (1 - s);
+    dl.style.opacity = dil > 0.6 ? 1 : 0, dl.setAttribute("d", `M${c - 3.6} ${y + f.a * 0.42}Q${c} ${y + f.a * 0.12} ${c + 3.6} ${y + f.a * 0.42}Q${c} ${y + f.a * 0.56} ${c - 3.6} ${y + f.a * 0.42}Z`), T2.forEach((e, n) => {
+      let u = (now * 1.5 + n * 0.5) % 1, o = seg2(k, 0.6, 0.85) * Math.sin(u * Math.PI);
+      e.style.opacity = o, e.setAttribute("transform", `translate(${n ? 41 + u * 6 : 3 - u * 6} ${17 - Math.sin(u * 2.4) * 8 + u * 9})`);
+    });
+  };
+}
 
 // src/art.js
 var P = { petrol: "#0f4a55", deep: "#0a333c", red: "#e23f28", mus: "#ffc233", cream: "#fff1dc", pink: "#ff9fb0", sky: "#8fd3e0", blue: "#2f7fc4", dust: "#b9a6c9", wood: "#b5653a" };
@@ -1057,7 +1486,7 @@ float gri=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseCol
 }
 
 // src/main.js
-var BOLUMLER = ["camasir-odasi", "camasir-ipi", "yatak-alti", "cekmece"], ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", EXT = "U+0100-02BA,U+1E00-1E9F,U+20A0-20C0", FONT = [["CT Dar", "700 900", sofia_sans_extra_condensed_latin_800_normal_default], ["CT Dar", "700 900", sofia_sans_extra_condensed_latin_ext_800_normal_default, 1], ["CT Duz", "500", sofia_sans_latin_500_normal_default], ["CT Duz", "500", sofia_sans_latin_ext_500_normal_default, 1], ["CT Duz", "700", sofia_sans_latin_700_normal_default], ["CT Duz", "700", sofia_sans_latin_ext_700_normal_default, 1]].map(([f, w, u, x]) => `@font-face{font-family:"${f}";font-weight:${w};src:url(${u}) format("woff2");unicode-range:${x ? EXT : "U+0000-00FF,U+0131,U+2000-206F,U+20AC"}}`).join(""), YEDEK = [{ k: "corap", ad: "Kayıp Tek", soz: "Eşini 2019'dan beri arıyor.", renk: ["#f3e6cc", "#2f8f9d", "#7a4fc9", "#3f8f4f"] }], PAR = { "camasir-odasi": 240, "camasir-ipi": 300, "yatak-alti": 300, cekmece: 360 }, esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), fmt = (s) => (s = Math.max(0, s || 0), `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, "0")}`), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ls = { get(k, d) {
+var BOLUMLER = ["camasir-odasi", "camasir-ipi", "yatak-alti", "cekmece"], ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", EXT = "U+0100-02BA,U+1E00-1E9F,U+20A0-20C0", FONT = [["CT Dar", "700 900", sofia_sans_extra_condensed_latin_800_normal_default], ["CT Dar", "700 900", sofia_sans_extra_condensed_latin_ext_800_normal_default, 1], ["CT Duz", "500", sofia_sans_latin_500_normal_default], ["CT Duz", "500", sofia_sans_latin_ext_500_normal_default, 1], ["CT Duz", "700", sofia_sans_latin_700_normal_default], ["CT Duz", "700", sofia_sans_latin_ext_700_normal_default, 1]].map(([f, w, u, x]) => `@font-face{font-family:"${f}";font-weight:${w};src:url(${u}) format("woff2");unicode-range:${x ? EXT : "U+0000-00FF,U+0131,U+2000-206F,U+20AC"}}`).join(""), YEDEK = [{ k: "corap", ad: "Kayıp Tek", soz: "Eşini 2019'dan beri arıyor.", renk: ["#f3e6cc", "#2f8f9d", "#7a4fc9", "#3f8f4f"] }], PAR = { "camasir-odasi": 240, "camasir-ipi": 300, "yatak-alti": 300, cekmece: 360 }, esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), fmt = (s) => (s = Math.max(0, s || 0), `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, "0")}`), clamp3 = (v, a, b) => Math.max(a, Math.min(b, v)), ls = { get(k, d) {
   try {
     return JSON.parse(localStorage.getItem("ct-" + k)) ?? d;
   } catch {
@@ -1068,7 +1497,7 @@ var BOLUMLER = ["camasir-odasi", "camasir-ipi", "yatak-alti", "cekmece"], ABC = 
     localStorage.setItem("ct-" + k, JSON.stringify(v));
   } catch {
   }
-} }, PEG = (c) => `<svg viewBox="0 0 24 42" aria-hidden="true"><path d="M5 2h5.4v38H8.200Q6 40 5.600 36z" fill="${c}"/><path d="M13.600 2H19l-.6 34q-.4 4-2.600 4h-2.200z" fill="${c}"/><path d="M5 2h2v36.500Q6 38 5.600 36z" fill="#fff" opacity=".35"/><rect x="3.500" y="15" width="17" height="4.500" rx="2" fill="#aeb8bc"/></svg>`, AR = '<svg viewBox="0 0 10 12"><path d="M9 1v10L1 6z"/></svg>', AL = '<svg viewBox="0 0 10 12"><path d="M1 1v10l8-5z"/></svg>', TUB = "M3 9l3 18h20l3-18", IC = { master: `<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M13 23v-6l5 3z"/>`, music: `<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M14 23v-7l6-1v7"/><circle cx="12.500" cy="23" r="1.500"/><circle cx="18.500" cy="22" r="1.500"/>`, sfx: '<rect x="4" y="4" width="24" height="24"/><circle cx="16" cy="16" r="9"/><path d="M13 16h6M16 13v6"/>', ambience: '<rect x="4" y="4" width="24" height="24"/><path d="M10 4v24M16 4v24M22 4v24"/>', sensitivity: '<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>', invertY: '<path d="M10 5v22M5 10l5-5 5 5M22 27V5M17 22l5 5 5-5"/>', shake: '<path d="M3 25h26l-3-12q-1-3-4-3h-9M8 25q1-8 8-8h11"/>', quality: '<path d="M16 5l12 21H4z"/><path d="M12 21h8"/>', full: '<path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7"/>', lang: '<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4q-9 12 0 24 9-12 0-24"/>' }, SOCK = "M8 2h26v40q3 7 17 8 13 2 11 14-2 10-16 9H28Q8 72 8 50z";
+} }, PEG = (c) => `<svg viewBox="0 0 24 42" aria-hidden="true"><path d="M5 2h5.4v38H8.200Q6 40 5.600 36z" fill="${c}"/><path d="M13.600 2H19l-.6 34q-.4 4-2.600 4h-2.200z" fill="${c}"/><path d="M5 2h2v36.500Q6 38 5.600 36z" fill="#fff" opacity=".35"/><rect x="3.500" y="15" width="17" height="4.500" rx="2" fill="#aeb8bc"/></svg>`, AR = '<svg viewBox="0 0 10 12"><path d="M9 1v10L1 6z"/></svg>', AL = '<svg viewBox="0 0 10 12"><path d="M1 1v10l8-5z"/></svg>', TUB = "M3 9l3 18h20l3-18", IC = { master: `<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M13 23v-6l5 3z"/>`, music: `<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M14 23v-7l6-1v7"/><circle cx="12.500" cy="23" r="1.500"/><circle cx="18.500" cy="22" r="1.500"/>`, sfx: '<rect x="4" y="4" width="24" height="24"/><circle cx="16" cy="16" r="9"/><path d="M13 16h6M16 13v6"/>', ambience: '<rect x="4" y="4" width="24" height="24"/><path d="M10 4v24M16 4v24M22 4v24"/>', sensitivity: '<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>', invertY: '<path d="M10 5v22M5 10l5-5 5 5M22 27V5M17 22l5 5 5-5"/>', shake: '<path d="M3 25h26l-3-12q-1-3-4-3h-9M8 25q1-8 8-8h11"/>', ipucu: '<path d="M11 12a5 5 0 1 1 7.500 4.300Q16 17.500 16 20M16 25v.5"/><circle cx="16" cy="16" r="13"/>', quality: '<path d="M16 5l12 21H4z"/><path d="M12 21h8"/>', full: '<path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7"/>', lang: '<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4q-9 12 0 24 9-12 0-24"/>' }, SOCK = "M8 2h26v40q3 7 17 8 13 2 11 14-2 10-16 9H28Q8 72 8 50z";
 function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } = {}) {
   let chars = KARAKTERLER?.length ? KARAKTERLER : YEDEK, pars = { ...PAR, ...par }, calm = matchMedia("(prefers-reduced-motion:reduce)").matches, set = { ...{ master: 0.9, music: 0.7, sfx: 0.9, ambience: 0.7, sensitivity: 1, invertY: !1, quality: "mid", shake: !0 }, ...ls.get("ayar", {}) }, lang = ls.get("dil", "tr");
   T[lang] || (lang = "tr");
@@ -1097,9 +1526,9 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     for (let k of ["music", "sfx", "ambience"]) v[k] *= master;
     volumes(), game?.settings?.({ ...v });
   }
-  let open = (i) => i === 0 || prog.done.includes(BOLUMLER[i - 1]) || prog.done.includes(BOLUMLER[i]), isMenu = (s) => ["menu", "socks", "lobby", "chapters"].includes(s) || s === "settings" && setFrom === "menu", navs = () => [...S[scr]?.querySelectorAll("[data-n]:not([disabled])") || []].filter((e) => e.offsetParent !== null);
+  let open = (i) => i === 0 || prog.done.includes(BOLUMLER[i - 1]) || prog.done.includes(BOLUMLER[i]), isMenu = (s) => ["menu", "socks", "lobby", "chapters"].includes(s) || s === "settings" && setFrom === "menu", OYUN = (s) => !s || s === "hud" || s === "load", navs = () => [...S[scr]?.querySelectorAll("[data-n]:not([disabled])") || []].filter((e) => e.offsetParent !== null);
   function focus(e, quiet, jump) {
-    !e || e === cur && !jump || (cur?.classList.remove("cur"), cur = e, e.classList.add("cur"), e.matches("input") || e.focus({ preventScroll: !0 }), quiet || play("ui_move"), place(jump), onFocus(e));
+    !e || e === cur && !jump || OYUN(scr) || !S[scr]?.contains(e) || (cur?.classList.remove("cur"), cur = e, e.classList.add("cur"), e.matches("input") || e.focus({ preventScroll: !0 }), quiet || play("ui_move"), place(jump), onFocus(e));
   }
   function box(e) {
     let o = el.getBoundingClientRect(), r = e.getBoundingClientRect(), p = 2;
@@ -1186,8 +1615,8 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       return layTowels(), $(`[data-c="${sel}"]`, S.chapters);
     },
     settings() {
-      let sl = (k, lab, a = 0, b = 1) => `<div class="opt" data-n data-adj="${k}" role="slider" tabindex="-1" aria-label="${t(lab)}" aria-valuemin="${a}" aria-valuemax="${b}" aria-valuenow="${set[k]}"><svg viewBox="0 0 32 32">${IC[k]}</svg><b>${t(lab)}</b><div class="slider"><i></i><u></u><s></s></div></div>`, pk = (k, ic, lab, v) => `<button class="opt" data-n data-adj="${k}" data-a="cycle"><svg viewBox="0 0 32 32">${IC[ic]}</svg><b>${t(lab)}</b><span class="pick">${AR}<span>${v}</span>${AL}</span></button>`, yn = (v) => t(v ? "on" : "off"), K = (...a) => a.map((x) => `<kbd>${x}</kbd>`).join(" "), rows = [["c_move", "W A S D", "← → ↑ ↓", "L"], ["c_jump", "Space", "Shift ▸", "A"], ["c_grab", "E", "Enter", "RT"], ["c_sling", "F", "Ctrl ▸", "LT"], ["c_reel", "Q", "⌫", "X"], ["c_swap", "Tab", "", "Y"], ["c_back", "R", "Del", "Back"], ["c_pause", "Esc", "", "Start"]];
-      return S.settings.classList.toggle("oyunda", setFrom !== "menu"), S.settings.innerHTML = geri() + `<div class="label"><h2>${t("care")}</h2><div>${sl("master", "master")}${sl("music", "music")}${sl("sfx", "sfx")}${sl("ambience", "ambience")}${sl("sensitivity", "camera", 0.2, 3)}${pk("invertY", "invertY", "invert", yn(set.invertY))}${pk("shake", "shake", "shake", yn(set.shake))}${pk("quality", "quality", "quality", t({ low: "q0", mid: "q1", high: "q2" }[set.quality]))}${pk("full", "full", "fullscreen", yn(!!document.fullscreenElement))}${pk("lang", "lang", "language", LANGS[lang])}</div><div><h3>${t("controls")}</h3><table><tr><th></th><th>${t("p1")}</th><th>${t("p2")}</th><th>${t("pad")}</th></tr>${rows.map((r) => `<tr><td>${t(r[0])}</td>${r.slice(1).map((k) => `<td>${k ? K(k) : ""}</td>`).join("")}</tr>`).join("")}</table><div class="emek"><h3>${t("credits")}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`, ["master", "music", "sfx", "ambience", "sensitivity"].forEach(drawSlider), setFrom === "menu" && (sc?.view("settings", "tumble"), sc?.led(t("settings_led"), 10)), navs()[1];
+      let sl = (k, lab, a = 0, b = 1) => `<div class="opt" data-n data-adj="${k}" role="slider" tabindex="-1" aria-label="${t(lab)}" aria-valuemin="${a}" aria-valuemax="${b}" aria-valuenow="${set[k]}"><svg viewBox="0 0 32 32">${IC[k]}</svg><b>${t(lab)}</b><div class="slider"><i></i><u></u><s></s></div></div>`, pk = (k, ic, lab, v) => `<button class="opt" data-n data-adj="${k}" data-a="cycle"><svg viewBox="0 0 32 32">${IC[ic]}</svg><b>${t(lab)}</b><span class="pick">${AR}<span>${v}</span>${AL}</span></button>`, yn = (v) => t(v ? "on" : "off"), K = (...a) => a.map((x) => `<kbd>${x}</kbd>`).join(" "), rows = [["c_move", "W A S D", "← → ↑ ↓", "L"], ["c_jump", "Space", "Shift ▸", "A"], ["c_grab", "E", "Enter", "RT"], ["c_sling", "F", "Ctrl ▸", "LT"], ["c_reel", "Q", "⌫", "X"], ["c_swap", "Tab", "", "Y"], ["c_back", "R", "Del", "Back"], ["c_skip", "H", "", "B"], ["c_pause", "Esc", "", "Start"]];
+      return S.settings.classList.toggle("oyunda", setFrom !== "menu"), S.settings.innerHTML = geri() + `<div class="label"><h2>${t("care")}</h2><div>${sl("master", "master")}${sl("music", "music")}${sl("sfx", "sfx")}${sl("ambience", "ambience")}${sl("sensitivity", "camera", 0.2, 3)}${pk("invertY", "invertY", "invert", yn(set.invertY))}${pk("shake", "shake", "shake", yn(set.shake))}${pk("ipucu", "ipucu", "hints", yn(guide.on))}${pk("quality", "quality", "quality", t({ low: "q0", mid: "q1", high: "q2" }[set.quality]))}${pk("full", "full", "fullscreen", yn(!!document.fullscreenElement))}${pk("lang", "lang", "language", LANGS[lang])}</div><div><h3>${t("controls")}</h3><table><tr><th></th><th>${t("p1")}</th><th>${t("p2")}</th><th>${t("pad")}</th></tr>${rows.map((r) => `<tr><td>${t(r[0])}</td>${r.slice(1).map((k) => `<td>${k ? K(k) : ""}</td>`).join("")}</tr>`).join("")}</table><div class="emek"><h3>${t("credits")}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`, ["master", "music", "sfx", "ambience", "sensitivity"].forEach(drawSlider), setFrom === "menu" && (sc?.view("settings", "tumble"), sc?.led(t("settings_led"), 10)), navs()[1];
     },
     pause() {
       let it = ["resume", "checkpoint", "restart", "settings", "tomenu"].filter((k) => !(k === "restart" && role === "guest"));
@@ -1214,7 +1643,8 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       } catch {
       }
     }
-    scr = s, cur?.classList.remove("cur"), cur = null;
+    for (let k in S) k !== s && k !== "hud" && S[k].classList.remove("on");
+    scr = el.dataset.ekran = s, cur?.classList.remove("cur"), cur = null, OYUN(s) && (document.activeElement?.closest?.(".ct") && document.activeElement.blur(), band2.target(null));
     let f = R[s](o);
     S[s].classList.add("on"), (s === "pause" || s === "settings" && setFrom !== "menu") && inGame && S.hud.classList.add("on"), s === "menu" && S[s].insertAdjacentHTML("beforeend", hints()), isMenu(s) && music(), f ? focus(f, !0, !band2.on) : band2.target(null), api.menuActive = isMenu(s);
   }
@@ -1257,10 +1687,10 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     let k = e.dataset.adj;
     if (RG[k]) {
       let [a, b] = RG[k];
-      set[k] = clamp(+(set[k] + d * (b - a) / (k === "sensitivity" ? 28 : 20)).toFixed(3), a, b), drawSlider(k), pushSettings(), play("ui_move");
+      set[k] = clamp3(+(set[k] + d * (b - a) / (k === "sensitivity" ? 28 : 20)).toFixed(3), a, b), drawSlider(k), pushSettings(), play("ui_move");
       return;
     }
-    if ((k === "invertY" || k === "shake") && (set[k] = !set[k]), k === "quality") {
+    if ((k === "invertY" || k === "shake") && (set[k] = !set[k]), k === "ipucu" && (guide.on = !guide.on), k === "quality") {
       let q = ["low", "mid", "high"];
       set.quality = q[(q.indexOf(set.quality) + d + 3) % 3];
     }
@@ -1272,7 +1702,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     }), pushSettings(), play("ui_select"), refresh();
   }
   function begin(c) {
-    chap = c, go("load"), load(0), game?.start?.({ chapter: c, mode });
+    guide.reset(), chap = c, go("load"), load(0), game?.start?.({ chapter: c, mode });
   }
   function cyc(i, d) {
     let n = chars.findIndex((c) => c.k === selection[i].karakter);
@@ -1381,32 +1811,32 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
   }, H = {};
   function hudInit() {
     if (H.ok) return;
-    S.hud.innerHTML = `<div class="ip"><svg viewBox="0 0 340 42"><path d="M4 8Q170 24 336 8" fill="none" stroke="#fff1dc" stroke-width="3.500" stroke-linecap="round"/><path class="yol" d="M4 8Q170 24 336 8" fill="none" stroke="#f0452b" stroke-width="4.500" stroke-linecap="round" pathLength="100"/><g class="mn"><g transform="translate(-9 -14) scale(.76)">${PEG("#ffc233").replace(/<\/?svg[^>]*>/g, "")}</g></g></svg></div><div class="sure"></div>
-  <div class="cift"><svg viewBox="0 0 250 100"><path class="ls" fill="none" stroke="#7d1809" stroke-linecap="round"/><path class="l" fill="none" stroke-linecap="round"/>${[0, 1].map((i) => `<g class="c${i}"><clipPath id="ct-w${i}"><path d="${SOCK}"/></clipPath><path d="${SOCK}" class="gv" stroke="#fff1dc" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#ct-w${i})"><rect y="0" width="70" height="13" fill="#fff1dc"/><path class="w" fill="#2f9fc4" opacity=".88" stroke="#d6f6ff" stroke-width="3.5"/></g><circle cx="17" cy="27" r="5.500" fill="#fff"/><circle cx="30" cy="27" r="5.500" fill="#fff"/><circle cx="18.500" cy="27.500" r="2.800" fill="#1b1420"/><circle cx="31.500" cy="27.500" r="2.800" fill="#1b1420"/><g class="gr" transform="translate(11 -20) scale(.8)">${PEG("#ffc233").replace(/<\/?svg[^>]*>/g, "")}</g></g>`).join("")}<text class="n0" x="38" y="98"></text><text class="n1" x="212" y="98"></text></svg></div><div class="prompt"></div>`;
+    S.hud.insertAdjacentHTML("afterbegin", `<div class="ip"><svg viewBox="0 0 340 42"><path d="M4 8Q170 24 336 8" fill="none" stroke="#fff1dc" stroke-width="3.500" stroke-linecap="round"/><path class="yol" d="M4 8Q170 24 336 8" fill="none" stroke="#f0452b" stroke-width="4.500" stroke-linecap="round" pathLength="100"/><g class="mn"><g transform="translate(-9 -14) scale(.76)">${PEG("#ffc233").replace(/<\/?svg[^>]*>/g, "")}</g></g></svg></div><div class="sure"></div>
+  <div class="cift"><svg viewBox="0 0 250 100"><path class="ls" fill="none" stroke="#7d1809" stroke-linecap="round"/><path class="l" fill="none" stroke-linecap="round"/>${[0, 1].map((i) => `<g class="c${i}"><clipPath id="ct-w${i}"><path d="${SOCK}"/></clipPath><path d="${SOCK}" class="gv" stroke="#fff1dc" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#ct-w${i})"><rect y="0" width="70" height="13" fill="#fff1dc"/><path class="w" fill="#2f9fc4" opacity=".88" stroke="#d6f6ff" stroke-width="3.5"/></g><g class="yuz"></g><g class="gr" transform="translate(11 -20) scale(.8)">${PEG("#ffc233").replace(/<\/?svg[^>]*>/g, "")}</g></g>`).join("")}<text class="n0" x="38" y="98"></text><text class="n1" x="212" y="98"></text></svg></div><div class="prompt"></div>`);
     let q = (s) => $(s, S.hud);
-    H = { ok: 1, yol: q(".yol"), mn: q(".mn"), sure: q(".sure"), l: q(".l"), ls: q(".ls"), c: [q(".c0"), q(".c1")], w: [q(".c0 .w"), q(".c1 .w")], g: [q(".c0 .gr"), q(".c1 .gr")], gv: [q(".c0 .gv"), q(".c1 .gv")], n: [q(".n0"), q(".n1")], p: q(".prompt"), ph: 0, sc: [1, 1] };
+    guide && S.hud.append(...S.hud.querySelectorAll(".hedef,.yon,.kart")), H = { ok: 1, yol: q(".yol"), mn: q(".mn"), sure: q(".sure"), l: q(".l"), ls: q(".ls"), c: [q(".c0"), q(".c1")], w: [q(".c0 .w"), q(".c1 .w")], g: [q(".c0 .gr"), q(".c1 .gr")], gv: [q(".c0 .gv"), q(".c1 .gv")], n: [q(".n0"), q(".n1")], p: q(".prompt"), ph: 0, sc: [1, 1], f: [0, 1].map((i) => createFace(q(`.c${i} .yuz`), i)) };
   }
-  let KEY = { tutun: ["E", "RT"], sapan: ["F", "LT"], topla: ["Q", "X"] };
+  let KEY = { tutun: ["E", "RT"], sapan: ["F", "LT"], topla: ["Q", "X"] }, guide = createGuide({ el: S.hud, t, toast: (x) => toast(x), play, store: ls, K: PEG, sock: SOCK, colors: () => selection.map(renkOf), device: () => device, visible: () => scr === "hud" }), sonIp = null;
   function hud(s = {}) {
-    H.ok || hudInit(), H.ph += 0.08;
-    let p = clamp(s.progress || 0, 0, 1), X = 4 + 332 * p, Y = 8 + 32 * p * (1 - p);
+    sonIp = s.prompt, H.ok || hudInit(), H.ph += 0.08;
+    let p = clamp3(s.progress || 0, 0, 1), X = 4 + 332 * p, Y = 8 + 32 * p * (1 - p);
     H.yol.setAttribute("stroke-dasharray", `${p * 100} 200`), H.mn.setAttribute("transform", `translate(${X} ${Y})`);
     let tm = fmt(s.time);
     tm !== H.tm && (H.sure.textContent = H.tm = tm);
-    let k = clamp(s.tension || 0, 0, 1), j = k > 0.8 ? Math.sin(H.ph * 22) * (k - 0.8) * 14 : 0, d = `M52 44Q125 ${44 + 42 * (1 - Math.min(1, k * 1.4)) + j} 198 44`;
+    let k = clamp3(s.tension || 0, 0, 1), j = k > 0.8 ? Math.sin(H.ph * 22) * (k - 0.8) * 14 : 0, d = `M52 44Q125 ${44 + 42 * (1 - Math.min(1, k * 1.4)) + j} 198 44`;
     H.l.setAttribute("d", d), H.ls.setAttribute("d", d), H.l.style.strokeWidth = 9 - k * 5, H.ls.style.strokeWidth = 12 - k * 5, H.l.style.stroke = k > 0.8 ? "#ffd23f" : "#f0452b", [0, 1].forEach((i) => {
       let pl = s.players?.[i] || {}, act = s.active == null || mode !== "solo" || s.active === i;
       H.sc[i] += ((act ? 1 : 0.8) - H.sc[i]) * 0.2;
       let w = H.sc[i] * 0.98;
-      H.c[i].setAttribute("transform", i ? `translate(236 76) scale(${-w} ${w}) translate(0 -72)` : `translate(14 76) scale(${w}) translate(0 -72)`), H.c[i].style.opacity = act ? 1 : 0.75;
-      let y = 74 - 74 * clamp(pl.wet || 0, 0, 1);
+      H.c[i].setAttribute("transform", i ? `translate(236 76) scale(${-w} ${w}) translate(0 -72)` : `translate(14 76) scale(${w}) translate(0 -72)`), H.c[i].style.opacity = act ? 1 : 0.75, H.f[i](k, { grip: !!pl.grip, act });
+      let y = 74 - 74 * clamp3(pl.wet || 0, 0, 1);
       H.w[i].setAttribute("d", `M0 ${y}q9 ${-4 * Math.sin(H.ph)} 18 0t18 0 18 0 18 0V80H0z`), H.g[i].style.display = pl.grip ? "" : "none";
       let col = renkOf(selection[i]);
       col !== H["r" + i] && (H["r" + i] = col, H.gv[i].setAttribute("fill", col));
       let nm = pl.name || "";
       nm !== H["nm" + i] && (H.n[i].textContent = H["nm" + i] = nm);
     });
-    let pr = KEY[s.prompt] ? s.prompt + device + lang : "";
+    let pr = KEY[s.prompt] && !guide.teaching ? s.prompt + device + lang : "";
     pr !== H.pr && (H.pr = pr, H.p.classList.toggle("on", !!pr), pr && (H.p.innerHTML = `<kbd>${KEY[s.prompt][device === "pad" ? 1 : 0]}</kbd>${t("prompt_" + s.prompt)}`));
   }
   function toast(x) {
@@ -1415,7 +1845,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
   }
   let lp = 0;
   function load(p) {
-    lp = clamp(p, 0, 1);
+    lp = clamp3(p, 0, 1);
     let y = 88 - 76 * lp, su = $(".su", S.load);
     if (!su) return;
     let d = `M0 ${y}`;
@@ -1441,7 +1871,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
   }, off = [];
   on(window, "keydown", (e) => {
     if (device = "key", scr === "hud") {
-      e.code === "Escape" && (e.preventDefault(), pause());
+      e.code === "Escape" ? (e.preventDefault(), pause()) : e.code === "KeyH" && !e.repeat && guide.skip() && play("ui_back");
       return;
     }
     if (scr === "load" || !scr) return;
@@ -1468,7 +1898,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
   });
   let drag = null, slide = (e) => {
     let k = drag.dataset.adj, [a, b] = RG[k], r = $(".slider", drag).getBoundingClientRect();
-    set[k] = +(a + (b - a) * clamp((e.clientX - r.left) / r.width, 0, 1)).toFixed(3), drawSlider(k);
+    set[k] = +(a + (b - a) * clamp3((e.clientX - r.left) / r.width, 0, 1)).toFixed(3), drawSlider(k);
   };
   on(el, "pointerdown", (e) => {
     let o = e.target.closest?.(".slider")?.closest("[data-adj]");
@@ -1497,7 +1927,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     if (!g) return;
     let b = (i) => !!g.buttons[i]?.pressed, edge = (i) => b(i) && !padP[i];
     if ((g.buttons.some((x) => x.pressed) || Math.hypot(g.axes[0], g.axes[1]) > 0.5) && (device = "pad"), scr === "hud")
-      edge(9) && pause();
+      edge(9) ? pause() : edge(1) && guide.skip() && play("ui_back");
     else if (scr !== "load") {
       let x = (b(15) || g.axes[0] > 0.5) - (b(14) || g.axes[0] < -0.5), y = (b(13) || g.axes[1] > 0.5) - (b(12) || g.axes[1] < -0.5);
       padT -= dt, !x && !y ? padT = 0 : padT <= 0 && (padT = padT === 0 ? 0.38 : 0.13, y ? step(0, y) : step(x, 0)), edge(0) && press(cur), (edge(1) || scr === "pause" && edge(9)) && back();
@@ -1512,6 +1942,10 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     last = now, overlay(dt), pads(dt);
   }
   function overlay(dt) {
+    if (guide.tick(dt), OYUN(scr)) {
+      (cur || band2.on) && (cur = null, band2.target(null));
+      return;
+    }
     scr === "chapters" ? layTowels() : cur && place(), band2.update(dt);
   }
   let logo = document.createElement("span"), W = 0, HH = 0, ready = (async () => {
@@ -1537,11 +1971,14 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     ready,
     render,
     hud,
+    guide(s) {
+      s && (scr === "hud" || scr === "pause") && guide.frame(s, sonIp);
+    },
     toast,
     finish,
     pause,
     loading(p) {
-      p < 1 ? (scr !== "load" && go("load"), load(p)) : (load(1), inGame = !0, mus = "", H.pr = null, go("hud"), S.hud.classList.add("on"));
+      p < 1 ? (scr !== "load" && go("load"), load(p)) : (load(1), guide.reset(), inGame = !0, mus = "", H.pr = null, go("hud"), S.hud.classList.add("on"));
     },
     checkpoint() {
       toast(t("cp")), play("checkpoint");
@@ -1558,7 +1995,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     dispose() {
       dead = !0, cancelAnimationFrame(raf), timers.forEach(clearTimeout), off.forEach((f) => f()), sc?.dispose(), el.remove(), style.remove();
     },
-    _test: { overlay, go, press, step, get sc() {
+    _test: { overlay, go, press, step, rehber: guide, get sc() {
       return sc;
     }, get cur() {
       return cur;

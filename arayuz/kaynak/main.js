@@ -8,6 +8,8 @@ import n7x from '@fontsource/sofia-sans/files/sofia-sans-latin-ext-700-normal.wo
 import {T,LANGS} from './i18n.js';
 import {knit} from './knit.js';
 import {Band} from './band.js';
+import {createGuide} from './rehber.js';
+import {createFace} from './surat.js';
 import {createScene} from './scene.js';
 
 export const BOLUMLER=['camasir-odasi','camasir-ipi','yatak-alti','cekmece'];
@@ -24,7 +26,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem('ct-'+k));return 
 const PEG=c=>`<svg viewBox="0 0 24 42" aria-hidden="true"><path d="M5 2h5.4v38H8.200Q6 40 5.600 36z" fill="${c}"/><path d="M13.600 2H19l-.6 34q-.4 4-2.600 4h-2.200z" fill="${c}"/><path d="M5 2h2v36.500Q6 38 5.600 36z" fill="#fff" opacity=".35"/><rect x="3.500" y="15" width="17" height="4.500" rx="2" fill="#aeb8bc"/></svg>`;
 const AR='<svg viewBox="0 0 10 12"><path d="M9 1v10L1 6z"/></svg>',AL='<svg viewBox="0 0 10 12"><path d="M1 1v10l8-5z"/></svg>';
 const TUB='M3 9l3 18h20l3-18';
-const IC={master:`<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M13 23v-6l5 3z"/>`,music:`<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M14 23v-7l6-1v7"/><circle cx="12.500" cy="23" r="1.500"/><circle cx="18.500" cy="22" r="1.500"/>`,sfx:'<rect x="4" y="4" width="24" height="24"/><circle cx="16" cy="16" r="9"/><path d="M13 16h6M16 13v6"/>',ambience:'<rect x="4" y="4" width="24" height="24"/><path d="M10 4v24M16 4v24M22 4v24"/>',sensitivity:'<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>',invertY:'<path d="M10 5v22M5 10l5-5 5 5M22 27V5M17 22l5 5 5-5"/>',shake:'<path d="M3 25h26l-3-12q-1-3-4-3h-9M8 25q1-8 8-8h11"/>',quality:'<path d="M16 5l12 21H4z"/><path d="M12 21h8"/>',full:'<path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7"/>',lang:'<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4q-9 12 0 24 9-12 0-24"/>'};
+const IC={master:`<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M13 23v-6l5 3z"/>`,music:`<path d="${TUB}M3 9q3.250 4 6.500 0t6.500 0 6.500 0 6.500 0M14 23v-7l6-1v7"/><circle cx="12.500" cy="23" r="1.500"/><circle cx="18.500" cy="22" r="1.500"/>`,sfx:'<rect x="4" y="4" width="24" height="24"/><circle cx="16" cy="16" r="9"/><path d="M13 16h6M16 13v6"/>',ambience:'<rect x="4" y="4" width="24" height="24"/><path d="M10 4v24M16 4v24M22 4v24"/>',sensitivity:'<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>',invertY:'<path d="M10 5v22M5 10l5-5 5 5M22 27V5M17 22l5 5 5-5"/>',shake:'<path d="M3 25h26l-3-12q-1-3-4-3h-9M8 25q1-8 8-8h11"/>',ipucu:'<path d="M11 12a5 5 0 1 1 7.500 4.300Q16 17.500 16 20M16 25v.5"/><circle cx="16" cy="16" r="13"/>',quality:'<path d="M16 5l12 21H4z"/><path d="M12 21h8"/>',full:'<path d="M4 11V4h7M21 4h7v7M28 21v7h-7M11 28H4v-7"/>',lang:'<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4q-9 12 0 24 9-12 0-24"/>'};
 const SOCK='M8 2h26v40q3 7 17 8 13 2 11 14-2 10-16 9H28Q8 72 8 50z';
 
 export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={}){
@@ -51,8 +53,9 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
  const isMenu=s=>['menu','socks','lobby','chapters'].includes(s)||(s==='settings'&&setFrom==='menu');
 
  // ---- gezinme
+ const OYUN=s=>!s||s==='hud'||s==='load'; // bu ekranlarda seçim işareti hiç olmaz
  const navs=()=>[...S[scr]?.querySelectorAll('[data-n]:not([disabled])')||[]].filter(e=>e.offsetParent!==null);
- function focus(e,quiet,jump){if(!e||e===cur&&!jump)return;cur?.classList.remove('cur');cur=e;e.classList.add('cur');if(!e.matches('input'))e.focus({preventScroll:true});if(!quiet)play('ui_move');place(jump);onFocus(e);}
+ function focus(e,quiet,jump){if(!e||e===cur&&!jump||OYUN(scr)||!S[scr]?.contains(e))return;cur?.classList.remove('cur');cur=e;e.classList.add('cur');if(!e.matches('input'))e.focus({preventScroll:true});if(!quiet)play('ui_move');place(jump);onFocus(e);}
  function box(e){const o=el.getBoundingClientRect(),r=e.getBoundingClientRect(),p=2;return{left:r.left-o.left-p,top:r.top-o.top-p,right:r.right-o.left+p,bottom:r.bottom-o.top+p};}
  function place(j){cur&&cur.isConnected?band.target(box(cur),j):band.target(null);}
  function onFocus(e){
@@ -99,9 +102,9 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
   settings(){const sl=(k,lab,a=0,b=1)=>`<div class="opt" data-n data-adj="${k}" role="slider" tabindex="-1" aria-label="${t(lab)}" aria-valuemin="${a}" aria-valuemax="${b}" aria-valuenow="${set[k]}"><svg viewBox="0 0 32 32">${IC[k]}</svg><b>${t(lab)}</b><div class="slider"><i></i><u></u><s></s></div></div>`;
    const pk=(k,ic,lab,v)=>`<button class="opt" data-n data-adj="${k}" data-a="cycle"><svg viewBox="0 0 32 32">${IC[ic]}</svg><b>${t(lab)}</b><span class="pick">${AR}<span>${v}</span>${AL}</span></button>`;const yn=v=>t(v?'on':'off');
    const K=(...a)=>a.map(x=>`<kbd>${x}</kbd>`).join(' ');
-   const rows=[['c_move','W A S D','← → ↑ ↓','L'],['c_jump','Space','Shift ▸','A'],['c_grab','E','Enter','RT'],['c_sling','F','Ctrl ▸','LT'],['c_reel','Q','⌫','X'],['c_swap','Tab','','Y'],['c_back','R','Del','Back'],['c_pause','Esc','','Start']];
+   const rows=[['c_move','W A S D','← → ↑ ↓','L'],['c_jump','Space','Shift ▸','A'],['c_grab','E','Enter','RT'],['c_sling','F','Ctrl ▸','LT'],['c_reel','Q','⌫','X'],['c_swap','Tab','','Y'],['c_back','R','Del','Back'],['c_skip','H','','B'],['c_pause','Esc','','Start']];
    S.settings.classList.toggle('oyunda',setFrom!=='menu');
-   S.settings.innerHTML=geri()+`<div class="label"><h2>${t('care')}</h2><div>${sl('master','master')}${sl('music','music')}${sl('sfx','sfx')}${sl('ambience','ambience')}${sl('sensitivity','camera',.2,3)}${pk('invertY','invertY','invert',yn(set.invertY))}${pk('shake','shake','shake',yn(set.shake))}${pk('quality','quality','quality',t({low:'q0',mid:'q1',high:'q2'}[set.quality]))}${pk('full','full','fullscreen',yn(!!document.fullscreenElement))}${pk('lang','lang','language',LANGS[lang])}</div><div><h3>${t('controls')}</h3><table><tr><th></th><th>${t('p1')}</th><th>${t('p2')}</th><th>${t('pad')}</th></tr>${rows.map(r=>`<tr><td>${t(r[0])}</td>${r.slice(1).map(k=>`<td>${k?K(k):''}</td>`).join('')}</tr>`).join('')}</table><div class="emek"><h3>${t('credits')}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`;
+   S.settings.innerHTML=geri()+`<div class="label"><h2>${t('care')}</h2><div>${sl('master','master')}${sl('music','music')}${sl('sfx','sfx')}${sl('ambience','ambience')}${sl('sensitivity','camera',.2,3)}${pk('invertY','invertY','invert',yn(set.invertY))}${pk('shake','shake','shake',yn(set.shake))}${pk('ipucu','ipucu','hints',yn(guide.on))}${pk('quality','quality','quality',t({low:'q0',mid:'q1',high:'q2'}[set.quality]))}${pk('full','full','fullscreen',yn(!!document.fullscreenElement))}${pk('lang','lang','language',LANGS[lang])}</div><div><h3>${t('controls')}</h3><table><tr><th></th><th>${t('p1')}</th><th>${t('p2')}</th><th>${t('pad')}</th></tr>${rows.map(r=>`<tr><td>${t(r[0])}</td>${r.slice(1).map(k=>`<td>${k?K(k):''}</td>`).join('')}</tr>`).join('')}</table><div class="emek"><h3>${t('credits')}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`;
    ['master','music','sfx','ambience','sensitivity'].forEach(drawSlider);if(setFrom==='menu'){sc?.view('settings','tumble');sc?.led(t('settings_led'),10);}return navs()[1];},
   pause(){const it=['resume','checkpoint','restart','settings','tomenu'].filter(k=>!(k==='restart'&&role==='guest'));S.pause.innerHTML=`<div class="label"><h2>${t(mode==='online'?'paused_online':'paused')}</h2><nav class="list">${it.map(k=>`<button data-n data-a="${k}">${t(k)}</button>`).join('')}</nav></div>`;return navs()[0];},
   hud(){hudInit();return null;},
@@ -110,7 +113,8 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
  };
  function go(s,o={}){if(dead)return;S[scr]?.classList.remove('on');if(s!=='hud'&&s!=='pause'&&s!=='settings'&&s!=='finish')S.hud.classList.remove('on');
   const dk=s==='pause'||s==='settings'&&setFrom!=='menu';if(dk!==ducked){ducked=dk;try{game?.audio?.duck?.(dk);}catch{}}
-  scr=s;cur?.classList.remove('cur');cur=null;const f=R[s](o);S[s].classList.add('on');if((s==='pause'||s==='settings'&&setFrom!=='menu')&&inGame)S.hud.classList.add('on');
+  for(const k in S)if(k!==s&&k!=='hud')S[k].classList.remove('on');
+  scr=el.dataset.ekran=s;cur?.classList.remove('cur');cur=null;if(OYUN(s)){document.activeElement?.closest?.('.ct')&&document.activeElement.blur();band.target(null);}const f=R[s](o);S[s].classList.add('on');if((s==='pause'||s==='settings'&&setFrom!=='menu')&&inGame)S.hud.classList.add('on');
   if(s==='menu')S[s].insertAdjacentHTML('beforeend',hints());
   if(isMenu(s))music();if(f)focus(f,true,!band.on);else band.target(null);api.menuActive=isMenu(s);}
  let mus='',ducked=false;function music(){if(mus!=='menu'){mus='menu';try{game?.audio?.music?.('menu');}catch{}}}
@@ -122,12 +126,13 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
  function drawSlider(k){const o=$(`[data-adj="${k}"]`,S.settings);if(!o)return;const [a,b]=RG[k],p=(set[k]-a)/(b-a)*100;$('u',o).style.width=p+'%';$('s',o).style.left=p+'%';o.setAttribute('aria-valuenow',set[k].toFixed(2));}
  function adjust(e,d){const k=e.dataset.adj;if(RG[k]){const [a,b]=RG[k];set[k]=clamp(+(set[k]+d*(b-a)/ (k==='sensitivity'?28:20)).toFixed(3),a,b);drawSlider(k);pushSettings();play('ui_move');return;}
   if(k==='invertY'||k==='shake')set[k]=!set[k];
+  if(k==='ipucu')guide.on=!guide.on;
   if(k==='quality'){const q=['low','mid','high'];set.quality=q[(q.indexOf(set.quality)+d+3)%3];}
   if(k==='lang'){const L=Object.keys(LANGS);lang=L[(L.indexOf(lang)+d+L.length)%L.length];ls.set('dil',lang);el.lang=lang;}
   if(k==='full'){const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.then?.(()=>scr==='settings'&&refresh()).catch?.(()=>{});}
   pushSettings();play('ui_select');refresh();}
  // ---- eylemler
- function begin(c){chap=c;go('load');load(0);game?.start?.({chapter:c,mode});}
+ function begin(c){guide.reset();chap=c;go('load');load(0);game?.start?.({chapter:c,mode});}
  function cyc(i,d){const n=chars.findIndex(c=>c.k===selection[i].karakter);selection[i]=mk(chars[(n+d+chars.length)%chars.length]);picked();}
  function picked(){ls.set('coraplar',selection);sc?.setSocks(selection);play('ui_move');refresh();}
  const A={
@@ -146,17 +151,18 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
  };
  // ---- oyun içi
  let H={};
- function hudInit(){if(H.ok)return;S.hud.innerHTML=`<div class="ip"><svg viewBox="0 0 340 42"><path d="M4 8Q170 24 336 8" fill="none" stroke="#fff1dc" stroke-width="3.500" stroke-linecap="round"/><path class="yol" d="M4 8Q170 24 336 8" fill="none" stroke="#f0452b" stroke-width="4.500" stroke-linecap="round" pathLength="100"/><g class="mn"><g transform="translate(-9 -14) scale(.76)">${PEG('#ffc233').replace(/<\/?svg[^>]*>/g,'')}</g></g></svg></div><div class="sure"></div>
-  <div class="cift"><svg viewBox="0 0 250 100"><path class="ls" fill="none" stroke="#7d1809" stroke-linecap="round"/><path class="l" fill="none" stroke-linecap="round"/>${[0,1].map(i=>`<g class="c${i}"><clipPath id="ct-w${i}"><path d="${SOCK}"/></clipPath><path d="${SOCK}" class="gv" stroke="#fff1dc" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#ct-w${i})"><rect y="0" width="70" height="13" fill="#fff1dc"/><path class="w" fill="#2f9fc4" opacity=".88" stroke="#d6f6ff" stroke-width="3.5"/></g><circle cx="17" cy="27" r="5.500" fill="#fff"/><circle cx="30" cy="27" r="5.500" fill="#fff"/><circle cx="18.500" cy="27.500" r="2.800" fill="#1b1420"/><circle cx="31.500" cy="27.500" r="2.800" fill="#1b1420"/><g class="gr" transform="translate(11 -20) scale(.8)">${PEG('#ffc233').replace(/<\/?svg[^>]*>/g,'')}</g></g>`).join('')}<text class="n0" x="38" y="98"></text><text class="n1" x="212" y="98"></text></svg></div><div class="prompt"></div>`;
-  const q=s=>$(s,S.hud);H={ok:1,yol:q('.yol'),mn:q('.mn'),sure:q('.sure'),l:q('.l'),ls:q('.ls'),c:[q('.c0'),q('.c1')],w:[q('.c0 .w'),q('.c1 .w')],g:[q('.c0 .gr'),q('.c1 .gr')],gv:[q('.c0 .gv'),q('.c1 .gv')],n:[q('.n0'),q('.n1')],p:q('.prompt'),ph:0,sc:[1,1]};}
+ function hudInit(){if(H.ok)return;S.hud.insertAdjacentHTML('afterbegin',`<div class="ip"><svg viewBox="0 0 340 42"><path d="M4 8Q170 24 336 8" fill="none" stroke="#fff1dc" stroke-width="3.500" stroke-linecap="round"/><path class="yol" d="M4 8Q170 24 336 8" fill="none" stroke="#f0452b" stroke-width="4.500" stroke-linecap="round" pathLength="100"/><g class="mn"><g transform="translate(-9 -14) scale(.76)">${PEG('#ffc233').replace(/<\/?svg[^>]*>/g,'')}</g></g></svg></div><div class="sure"></div>
+  <div class="cift"><svg viewBox="0 0 250 100"><path class="ls" fill="none" stroke="#7d1809" stroke-linecap="round"/><path class="l" fill="none" stroke-linecap="round"/>${[0,1].map(i=>`<g class="c${i}"><clipPath id="ct-w${i}"><path d="${SOCK}"/></clipPath><path d="${SOCK}" class="gv" stroke="#fff1dc" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#ct-w${i})"><rect y="0" width="70" height="13" fill="#fff1dc"/><path class="w" fill="#2f9fc4" opacity=".88" stroke="#d6f6ff" stroke-width="3.5"/></g><g class="yuz"></g><g class="gr" transform="translate(11 -20) scale(.8)">${PEG('#ffc233').replace(/<\/?svg[^>]*>/g,'')}</g></g>`).join('')}<text class="n0" x="38" y="98"></text><text class="n1" x="212" y="98"></text></svg></div><div class="prompt"></div>`);
+  const q=s=>$(s,S.hud);guide&&S.hud.append(...S.hud.querySelectorAll('.hedef,.yon,.kart'));H={ok:1,yol:q('.yol'),mn:q('.mn'),sure:q('.sure'),l:q('.l'),ls:q('.ls'),c:[q('.c0'),q('.c1')],w:[q('.c0 .w'),q('.c1 .w')],g:[q('.c0 .gr'),q('.c1 .gr')],gv:[q('.c0 .gv'),q('.c1 .gv')],n:[q('.n0'),q('.n1')],p:q('.prompt'),ph:0,sc:[1,1],f:[0,1].map(i=>createFace(q(`.c${i} .yuz`),i))};}
  const KEY={tutun:['E','RT'],sapan:['F','LT'],topla:['Q','X']};
- function hud(s={}){if(!H.ok)hudInit();H.ph+=.08;const p=clamp(s.progress||0,0,1),X=4+332*p,Y=8+32*p*(1-p);H.yol.setAttribute('stroke-dasharray',`${p*100} 200`);H.mn.setAttribute('transform',`translate(${X} ${Y})`);
+ const guide=createGuide({el:S.hud,t,toast:x=>toast(x),play,store:ls,K:PEG,sock:SOCK,colors:()=>selection.map(renkOf),device:()=>device,visible:()=>scr==='hud'});let sonIp=null;
+ function hud(s={}){sonIp=s.prompt;if(!H.ok)hudInit();H.ph+=.08;const p=clamp(s.progress||0,0,1),X=4+332*p,Y=8+32*p*(1-p);H.yol.setAttribute('stroke-dasharray',`${p*100} 200`);H.mn.setAttribute('transform',`translate(${X} ${Y})`);
   const tm=fmt(s.time);if(tm!==H.tm)H.sure.textContent=H.tm=tm;const k=clamp(s.tension||0,0,1);
   const j=k>.8?Math.sin(H.ph*22)*(k-.8)*14:0,d=`M52 44Q125 ${44+42*(1-Math.min(1,k*1.4))+j} 198 44`;H.l.setAttribute('d',d);H.ls.setAttribute('d',d);H.l.style.strokeWidth=9-k*5;H.ls.style.strokeWidth=12-k*5;H.l.style.stroke=k>.8?'#ffd23f':'#f0452b';
-  [0,1].forEach(i=>{const pl=s.players?.[i]||{},act=s.active==null||mode!=='solo'||s.active===i;H.sc[i]+=((act?1:.8)-H.sc[i])*.2;const w=H.sc[i]*.98;H.c[i].setAttribute('transform',i?`translate(${236} 76) scale(${-w} ${w}) translate(0 -72)`:`translate(14 76) scale(${w}) translate(0 -72)`);H.c[i].style.opacity=act?1:.75;
+  [0,1].forEach(i=>{const pl=s.players?.[i]||{},act=s.active==null||mode!=='solo'||s.active===i;H.sc[i]+=((act?1:.8)-H.sc[i])*.2;const w=H.sc[i]*.98;H.c[i].setAttribute('transform',i?`translate(${236} 76) scale(${-w} ${w}) translate(0 -72)`:`translate(14 76) scale(${w}) translate(0 -72)`);H.c[i].style.opacity=act?1:.75;H.f[i](k,{grip:!!pl.grip,act});
    const y=74-74*clamp(pl.wet||0,0,1);H.w[i].setAttribute('d',`M0 ${y}q9 ${-4*Math.sin(H.ph)} 18 0t18 0 18 0 18 0V80H0z`);H.g[i].style.display=pl.grip?'':'none';const col=renkOf(selection[i]);if(col!==H['r'+i]){H['r'+i]=col;H.gv[i].setAttribute('fill',col);}
    const nm=pl.name||'';if(nm!==H['nm'+i])H.n[i].textContent=H['nm'+i]=nm;});
-  const pr=KEY[s.prompt]?s.prompt+device+lang:'';if(pr!==H.pr){H.pr=pr;H.p.classList.toggle('on',!!pr);if(pr)H.p.innerHTML=`<kbd>${KEY[s.prompt][device==='pad'?1:0]}</kbd>${t('prompt_'+s.prompt)}`;}}
+  const pr=KEY[s.prompt]&&!guide.teaching?s.prompt+device+lang:'';if(pr!==H.pr){H.pr=pr;H.p.classList.toggle('on',!!pr);if(pr)H.p.innerHTML=`<kbd>${KEY[s.prompt][device==='pad'?1:0]}</kbd>${t('prompt_'+s.prompt)}`;}}
  function toast(x){const n=document.createElement('div');n.className='toast';n.textContent=x;$('.toasts').append(n);later(()=>n.remove(),2700);while($('.toasts').children.length>3)$('.toasts').firstChild.remove();}
  let lp=0;function load(p){lp=clamp(p,0,1);const y=88-76*lp,su=$('.su',S.load);if(!su)return;let d=`M0 ${y}`;for(let x=0;x<100;x+=20)d+=`q5 -4 10 0t10 0`;su.setAttribute('d',d+'V100H0z');$('.kp',S.load).setAttribute('d',d);}
  function finish({chapter,time,falls=0}){chap=chapter||chap;inGame=true;mus='';const i=BOLUMLER.indexOf(chap),wasOpen=open(Math.min(i+1,3)),pg=[true,time<=pars[chap],falls===0],old=prog.best[chap],nb=!old||time<old;
@@ -169,7 +175,7 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
 
  // ---- girdi
  const on=(o,e,f,c)=>{o.addEventListener(e,f,c);off.push(()=>o.removeEventListener(e,f,c));},off=[];
- on(window,'keydown',e=>{device='key';if(scr==='hud'){if(e.code==='Escape'){e.preventDefault();pause();}return;}
+ on(window,'keydown',e=>{device='key';if(scr==='hud'){if(e.code==='Escape'){e.preventDefault();pause();}else if(e.code==='KeyH'&&!e.repeat&&guide.skip())play('ui_back');return;}
   if(scr==='load'||!scr)return;const typing=e.target.matches?.('.ct input');const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]}[e.code];
   if(m&&!(typing&&(e.code.startsWith('Key')||m[0]))){e.preventDefault();step(...m);}
   else if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space'&&!typing){e.preventDefault();if(!e.repeat)press(cur);}
@@ -183,24 +189,24 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
  for(const n of['pointerup','pointercancel'])on(el,n,()=>{if(drag){drag=null;pushSettings();play('ui_select');}});
  on(el,'click',e=>{const n=e.target.closest?.('[data-n]');if(!n||n.disabled||n.matches('[role=slider]'))return;if(n.matches('label')){$('input',n).focus();return;}focus(n,true);if(n.dataset.adj){const s=e.target.closest('.pick svg');return adjust(n,s&&s===n.querySelector('.pick svg')?-1:1);}press(n);});
  let padT=0,padP=[];function pads(dt){const g=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!g)return;const b=i=>!!g.buttons[i]?.pressed,edge=i=>b(i)&&!padP[i];const any=g.buttons.some(x=>x.pressed)||Math.hypot(g.axes[0],g.axes[1])>.5;if(any)device='pad';
-  if(scr==='hud'){if(edge(9))pause();}else if(scr!=='load'){const x=(b(15)||g.axes[0]>.5)-(b(14)||g.axes[0]<-.5),y=(b(13)||g.axes[1]>.5)-(b(12)||g.axes[1]<-.5);padT-=dt;if(!x&&!y)padT=0;else if(padT<=0){padT=padT===0?.38:.13;y?step(0,y):step(x,0);}if(edge(0))press(cur);if(edge(1)||scr==='pause'&&edge(9))back();}
+  if(scr==='hud'){if(edge(9))pause();else if(edge(1)&&guide.skip())play('ui_back');}else if(scr!=='load'){const x=(b(15)||g.axes[0]>.5)-(b(14)||g.axes[0]<-.5),y=(b(13)||g.axes[1]>.5)-(b(12)||g.axes[1]<-.5);padT-=dt;if(!x&&!y)padT=0;else if(padT<=0){padT=padT===0?.38:.13;y?step(0,y):step(x,0);}if(edge(0))press(cur);if(edge(1)||scr==='pause'&&edge(9))back();}
   padP=g.buttons.map(x=>x.pressed);}
 
  // ---- döngü: yalnız HTML katmanı (lastik, oyun kolu)
  let raf=0,last=0;function tick(now){if(dead)return;raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000||0);last=now;overlay(dt);pads(dt);}
- function overlay(dt){if(scr==='chapters')layTowels();else if(cur)place();band.update(dt);}
+ function overlay(dt){guide.tick(dt);if(OYUN(scr)){if(cur||band.on){cur=null;band.target(null);}return;}if(scr==='chapters')layTowels();else if(cur)place();band.update(dt);}
  let logo=document.createElement('span'),W=0,HH=0;
  const ready=(async()=>{await Promise.all([document.fonts.load('800 20px "CT Dar"','AŞİ'),document.fonts.load('500 20px "CT Duz"','AŞİ'),document.fonts.load('700 20px "CT Duz"','AŞİ')]).catch(()=>{});if(dead)return;
   logo=knit(['ÇORABIN','TEKİ'],{s:10});sc=createScene(THREE,{createSock});sc.makeEnv(renderer);sc.setSocks(selection);pushSettings();if(!scr||isMenu(scr)){const s=scr||'menu';go(s);sc.view({menu:'main'}[s]||s,null,true);}later(()=>$('.perde')?.remove(),650);$('.perde').style.opacity=0;})();
  function render(dt){if(!sc||!api.menuActive)return;const w=el.clientWidth,h=el.clientHeight;if(w!==W||h!==HH){W=w;HH=h;sc.size(w,h);}sc.update(Math.min(dt||0,.05),calm);
   const r=renderer,o=[r.toneMapping,r.toneMappingExposure,r.shadowMap.enabled,r.autoClear,r.getRenderTarget()];r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;r.shadowMap.enabled=true;r.autoClear=true;r.setRenderTarget(null);r.render(sc.scene,sc.cam);[r.toneMapping,r.toneMappingExposure,r.shadowMap.enabled,r.autoClear]=o;r.setRenderTarget(o[4]);}
- const api={menuActive:true,selection,ready,render,hud,toast,finish,pause,
-  loading(p){if(p<1){if(scr!=='load'){go('load');}load(p);}else{load(1);inGame=true;mus='';H.pr=null;go('hud');S.hud.classList.add('on');}},
+ const api={menuActive:true,selection,ready,render,hud,guide(s){if(s&&(scr==='hud'||scr==='pause'))guide.frame(s,sonIp);},toast,finish,pause,
+  loading(p){if(p<1){if(scr!=='load'){go('load');}load(p);}else{load(1);guide.reset();inGame=true;mus='';H.pr=null;go('hud');S.hud.classList.add('on');}},
   checkpoint(){toast(t('cp'));play('checkpoint');},
   partner(s){partner=s==='joined';toast(t(partner?'pin':'pout'));play(partner?'sock_happy':'ui_back');if(scr==='lobby'){if(!partner&&role==='guest'){leave();lob='choose';}go('lobby');}else if(!partner&&scr==='chapters'&&mode==='online'){go('lobby');}},
   show(s){inGame=false;if(s==='lobby'){mode='online';go(role?'lobby':'menu');}else go('menu');},
   get screen(){return scr;},
   dispose(){dead=true;cancelAnimationFrame(raf);timers.forEach(clearTimeout);off.forEach(f=>f());sc?.dispose();el.remove();style.remove();},
-  _test:{overlay,go,press,step,get sc(){return sc;},get cur(){return cur;}}};
+  _test:{overlay,go,press,step,rehber:guide,get sc(){return sc;},get cur(){return cur;}}};
  raf=requestAnimationFrame(tick);return api;
 }

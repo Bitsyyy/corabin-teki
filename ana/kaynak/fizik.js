@@ -3,14 +3,14 @@ export const S = {
   G: 24, ADIM: 1 / 120, R: .3, BOY: 1,
   hiz: [5.2, 3.8], zip: [8.77, 6.58], ivme: 46, havaIvme: 20, EGIM: Math.cos(40 * Math.PI / 180),
   RAHAT: 3, GERME: 8, SINIR: 14, YAY: 12, SONUM: 1.6, TUT: 1.2,
-  SAPAN_DUZ: 16, SAPAN_DIK: 19.7, SAPAN_SURE: .8, CAPA_KURU: .88, UCAN_ISLAK: .57, KENDI_KURU: 1 / 70, KUTLE: [1, 2.3],
+  SAPAN_DUZ: 16, SAPAN_DIK: 19.7, SAPAN_SURE: .8, CAPA_KURU: .88, UCAN_ISLAK: .57, KENDI_KURU: 1 / 70, KUTLE: [1, 2.3], CAP: .34,
 };
 const kis = (v, a, b) => v < a ? a : v > b ? b : v, kar = (c, w) => c[0] + (c[1] - c[0]) * w;
 const boy3 = a => Math.hypot(a[0], a[1], a[2]);
 export const uzak = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 function don(q, x, y, z, o) { const [a, b, c, w] = q, tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x); o[0] = x + w * tx + b * tz - c * ty; o[1] = y + w * ty + c * tx - a * tz; o[2] = z + w * tz + a * ty - b * tx; return o; }
 function geri(q, x, y, z, o) { return don([-q[0], -q[1], -q[2], q[3]], x, y, z, o); }
-const L = [0, 0, 0], N = [0, 0, 0], BQ = [0, 0, 0, 1];
+export const NRM = [0, 0, 0]; const L = [0, 0, 0], N = NRM, BQ = [0, 0, 0, 1];
 
 // Noktanın engele uzaklığı (içerideyse eksi) ve dışa bakan yönü -> N
 export function mesafe(c, x, y, z) {
@@ -27,12 +27,19 @@ export function mesafe(c, x, y, z) {
 }
 const sinirR = c => c.type === 'box' ? Math.hypot(...c.h) : c.type === 'capsule' ? c.r + c.hh : Math.hypot(c.r, c.hh);
 
+const KV = [0, 0, 0], YT = [0, 0, 0, 0];
 export class Dunya {
   constructor(m) {
-    this.m = m; this.C = m.colliders || []; this.G = m.grabs || []; this.Z = m.zones || []; this.t = 0; this.killY = m.killY ?? -20;
+    this.m = m; this.C = m.colliders || []; this.G = m.grabs || []; this.Z = m.zones || []; this.t = 0; this.kare = new Map(); this.killY = m.killY ?? -20;
     const id = new Map(this.C.map(c => [c.id, c])); this.oynak = [];
     for (const c of this.C) c._r = sinirR(c);
     for (const mv of m.movers || []) for (const i of mv.colliderIds || []) { const c = id.get(i); if (c) { c._o = { c: [...c.c], q: [...(c.q || BQ)] }; this.oynak.push(c); } }
+  }
+  // (x, z) çevresindeki engeller: 3 birimlik kareler, kare ilk sorulduğunda dolar; oynayanlar her karede vardır
+  yan(x, z) {
+    const i = Math.floor(x / 3), j = Math.floor(z / 3), a = i * 8192 + j; let l = this.kare.get(a); if (l) return l; const x0 = i * 3 - 1.2, x1 = x0 + 5.4, z0 = j * 3 - 1.2, z1 = z0 + 5.4;
+    l = this.C.filter(c => { if (c._o) return true; let ax = c._r, az = c._r; if (c.type === 'box') { ax = az = 0; for (let k = 0; k < 3; k++) { don(c.q || BQ, k === 0 ? c.h[0] : 0, k === 1 ? c.h[1] : 0, k === 2 ? c.h[2] : 0, KV); ax += Math.abs(KV[0]); az += Math.abs(KV[2]); } } return c.c[0] + ax > x0 && c.c[0] - ax < x1 && c.c[2] + az > z0 && c.c[2] - az < z1; });
+    this.kare.set(a, l); return l;
   }
   adim(dt) { this.t += dt; for (const c of this.oynak) { for (let i = 0; i < 3; i++) c._o.c[i] = c.c[i]; const q = c.q || BQ; for (let i = 0; i < 4; i++) c._o.q[i] = q[i]; } this.m.update?.(dt, this.t); }
   bolgeler(p, f) { for (const z of this.Z) { geri(z.q || BQ, p[0] - z.c[0], p[1] + .5 - z.c[1], p[2] - z.c[2], L); if (Math.abs(L[0]) <= z.h[0] + .2 && Math.abs(L[1]) <= z.h[1] + .45 && Math.abs(L[2]) <= z.h[2] + .2) f(z); } }
@@ -41,7 +48,7 @@ export class Dunya {
     for (const g of this.G) { const q = tutYer(g, hx, hy, hz), d = Math.hypot(q[0] - hx, q[1] - hy, q[2] - hz) - (g.r || .4) * .5; if (d < S.TUT && d < em) { em = d; en = { g, s: q[3] }; } }
     return en;
   }
-  dolu(x, y, z, pay = 0) { for (const c of this.C) { if (c.oneWay) continue; const dx = x - c.c[0], dy = y - c.c[1], dz = z - c.c[2], r = c._r + pay; if (dx * dx + dy * dy + dz * dz < r * r && mesafe(c, x, y, z) < pay) return c; } return null; }
+  dolu(x, y, z, pay = 0, kam = false) { for (const c of pay > 1 ? this.C : this.yan(x, z)) { if (c.oneWay || kam && c.noCam) continue; const dx = x - c.c[0], dy = y - c.c[1], dz = z - c.c[2], r = c._r + pay; if (dx * dx + dy * dy + dz * dz < r * r && mesafe(c, x, y, z) < pay) return c; } return null; }
 }
 export function tutYer(g, hx, hy, hz, s) {
   if (g.kind !== 'rope' || !g.a) return [g.p[0], g.p[1], g.p[2], 0];
@@ -75,29 +82,36 @@ export function adim(b, o, g, D, dt) { // b benim çorabım, o ortağım
   }); b.sudaki = isl; b.ruzgar = !!ruz; b.ilik = kur; if (!isl) b.w = Math.max(0, b.w - dt * S.KENDI_KURU);
   if (p[1] < D.killY) b.dus = 1; if (b.dus) { ol.push('dustu'); return; }
 
-  const dx = o.p[0] - p[0], dy = o.p[1] - p[1], dz = o.p[2] - p[2], d = Math.hypot(dx, dy, dz) || 1e-6, ux = dx / d, uy = dy / d, uz = dz / d; b.gerim = kis((d - S.RAHAT) / (S.GERME - S.RAHAT), 0, 1); b.mes = d;
+  const dx = o.p[0] - p[0], dy = o.p[1] - p[1], dz = o.p[2] - p[2], d = Math.hypot(dx, dy, dz) || 1e-6, ux = dx / d, uy = dy / d, uz = dz / d; b.mes = d;
+  // lastik bir şeyin kenarından dolanıyorsa çekiş o kenara doğrudur
+  const ip = b.ip?.var && b.ip.dolasik ? b.ip : null, ld = ip ? Math.max(d, ip.boy) : d, iu = ip ? (b.no ? ip.ucB : ip.ucA) : [ux, uy, uz]; b.gerim = kis((ld - S.RAHAT) / (S.GERME - S.RAHAT), 0, 1);
   const capaO = capali(o), kutle = kar(S.KUTLE, b.w);
 
-  // lastiği toplama: tutunan ortağın yanına kayar
-  if (g.topla && capaO && !b.tut && !b.sers && (b.topla || d > 1.5)) {
-    if (!b.toplaY) { const h = Math.hypot(dx, dz) || 1, yk = o.tut.g ? 0 : 1, hed = [o.p[0] - dx / h * .75 * yk, o.p[1] + .1, o.p[2] - dz / h * .75 * yk]; b.toplaY = { a: [...p], k: 0, h: hed, s: Math.max(.35, d / (9.5 - 3.5 * b.w)), ust: Math.max(p[1], hed[1]) + .9, yuk: hed[1] - p[1] > 1.2 }; ol.push('topla'); }
-    // ortak oynak zeminde gidiyorsa hedef onu izler
-    const T = b.toplaY; if (T.o) for (let i = 0; i < 3; i++) T.h[i] += o.p[i] - T.o[i]; T.o = [...o.p]; b.topla = T.k = Math.min(1, T.k + dt / T.s); const k = T.k * T.k * (3 - 2 * T.k), e = [...p];
-    if (T.yuk) { const y = kis(k / .72, 0, 1), x = kis((k - .62) / .38, 0, 1), xs = x * x * (3 - 2 * x); p[1] = k < .72 ? T.a[1] + (T.ust - T.a[1]) * y : T.ust + (T.h[1] - T.ust) * kis((k - .72) / .28, 0, 1); p[0] = T.a[0] + (T.h[0] - T.a[0]) * xs; p[2] = T.a[2] + (T.h[2] - T.a[2]) * xs; }
-    else for (let i = 0; i < 3; i++) p[i] = T.a[i] + (T.h[i] - T.a[i]) * k + (i === 1 ? Math.sin(k * Math.PI) * .7 : 0);
-    for (let i = 0; i < 3; i++) v[i] = kis((p[i] - e[i]) / dt, -9, 9); b.yaw = donus(b.yaw, Math.atan2(dx, dz), dt * 12); b.yer = false; b.zemin = null;
-    if (T.k >= 1) { b.toplaY = null; b.topla = 0; v[0] = v[2] = 0; v[1] = 0; if (o.tut.g) { b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; } ol.push('vardi'); }
-    return;
-  }
-  if (b.toplaY) { b.toplaY = null; b.topla = 0; }
+  // lastiği toplama: lastiğin yolu boyunca tutunan ortağa kayar, eşyaların içinden değil kenarından geçer
+  let cekis = 0; if (g.topla && capaO && !b.tut && !b.sers && (b.topla || d > 1.5)) {
+    if (!b.topla) { ol.push('topla'); b.toplaY = { t: 0, en: 1e9, dur: 0, h: 0 }; }
+    const T = b.toplaY, kal = ip ? ip.boy : d; T.t += dt; b.topla = 1; if (kal < T.en - .02) { T.en = kal; T.dur = 0; } else T.dur += dt; T.h = Math.min(1, T.h + dt * 5);
+    const yk = o.tut.g ? 0 : 1, yakin = yk ? Math.hypot(dx, dz) < .85 && Math.abs(dy) < .45 : d < .6;
+    if (yakin) { b.toplaY = null; b.topla = 0; v[0] = v[1] = v[2] = 0; if (o.tut.g) b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; ol.push('vardi'); return; }
+    if (T.dur > .45 || T.gec) { // sıkıştı: son çare ortağın yanına yukarıdan süzülür
+      if (!T.gec) T.gec = { a: [...p], k: 0, s: Math.max(.35, d / 9), hx: yk ? -dx / (Math.hypot(dx, dz) || 1) * .75 : 0, hz: yk ? -dz / (Math.hypot(dx, dz) || 1) * .75 : 0 };
+      const K = T.gec, e = [...p]; K.k = Math.min(1, K.k + dt / K.s); const k = K.k * K.k * (3 - 2 * K.k), h = [o.p[0] + K.hx, o.p[1] + .1, o.p[2] + K.hz], ust = Math.max(0, h[1] - K.a[1]) * .35 + .7;
+      for (let i = 0; i < 3; i++) { p[i] = K.a[i] + (h[i] - K.a[i]) * k + (i === 1 ? Math.sin(k * Math.PI) * ust : 0); v[i] = kis((p[i] - e[i]) / dt, -9, 9); } b.yaw = donus(b.yaw, Math.atan2(dx, dz), dt * 12); b.yer = false; b.zemin = null;
+      if (K.k >= 1) { b.toplaY = null; b.topla = 0; v[0] = v[1] = v[2] = 0; if (o.tut.g) b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; ol.push('vardi'); } return;
+    }
+    const hizT = (10.5 - 3.5 * b.w) * T.h * kis(kal / 1.6, .45, 1); cekis = 1; let cx = iu[0], cy = iu[1], cz = iu[2]; if (!ip && yk) { const h = Math.hypot(dx, dz) || 1, X = dx - dx / h * .7, Z = dz - dz / h * .7, l = Math.hypot(X, dy + .15, Z) || 1; cx = X / l; cy = (dy + .15) / l; cz = Z / l; }
+    if (b.duvar > 0) { cy = Math.max(cy, .95); const y = Math.hypot(cx, cz) || 1; cx = cx / y * .5; cz = cz / y * .5; } // kenara takılınca üstünden aşar
+    for (let i = 0; i < 3; i++) v[i] += ((i === 0 ? cx : i === 1 ? cy : cz) * hizT - v[i]) * (1 - Math.exp(-dt * 18)); b.yaw = donus(b.yaw, Math.atan2(dx, dz), dt * 12); b.yer = false; b.ucus = 0;
+  } else if (b.toplaY) { b.toplaY = null; b.topla = 0; }
+  b.duvar = Math.max(0, (b.duvar || 0) - dt);
 
   // tutunma
   if (b.tut?.oto) { if (g.tut) b.tut.oto = 0; else if (g.zip || (g.x || g.z) && !g.sapan && !g.topla) b.tut = null; }
   else if (b.tut && !g.tut) { b.tut = null; ol.push('birakti'); }
-  if (!b.tut && g.tut && !b.sers && b.ucus < 1.45) { const t = D.tutamak(p); if (t && !(b.yer && t.g.p[1] < p[1] + .3 && t.g.kind !== 'rope')) { b.tut = t; b.ucus = 0; ol.push('tuttu'); } else if (b.yer) { b.tut = { g: null }; ol.push('tuttu'); } }
+  if (!b.tut && !cekis && g.tut && !b.sers && b.ucus < 1.45) { const t = D.tutamak(p); if (t && !(b.yer && t.g.p[1] < p[1] + .3 && t.g.kind !== 'rope')) { b.tut = t; b.ucus = 0; ol.push('tuttu'); } else if (b.yer) { b.tut = { g: null }; ol.push('tuttu'); } }
 
   // sapan
-  const olur = capaO && d < S.SINIR && !b.sers && (b.yer || b.tut); b.sapanOlur = olur;
+  const olur = !cekis && capaO && d < S.SINIR && !b.sers && (b.yer || b.tut); b.sapanOlur = olur;
   if (g.sapan && olur) { if (!b.sapan) ol.push('germe'); b.sapan = Math.min(1, b.sapan + dt / S.SAPAN_SURE); b.yaw = donus(b.yaw, Math.atan2(g.yon[0], g.yon[2]), dt * 14); }
   else if (b.sapan) {
     if (olur && !g.sapan && b.sapan > .12) { const h = sapanHiz(b, o, g.yon, b.sapan); for (let i = 0; i < 3; i++) v[i] = h[i]; p[1] += .05; b.tut = null; b.yer = false; b.zemin = null; b.ucus = 1.6; b.coy = 0; b.sapan = 0; ol.push('firladi'); }
@@ -105,13 +119,17 @@ export function adim(b, o, g, D, dt) { // b benim çorabım, o ortağım
   }
   if (b.tut?.g) { // tutunma noktasında asılı
     const T = b.tut, G = T.g, q = tutYer(G, 0, 0, 0, T.s), n = G.n || [0, 0, 0], k = 1 - Math.exp(-dt * 22); if (G.kind === 'rope' && (g.x || g.z) && !b.sapan) { const a = G.a, e = G.b, ux2 = e[0] - a[0], uz2 = e[2] - a[2], l = uzak(a, e) || 1; T.s = kis(T.s + (g.x * ux2 + g.z * uz2) / l / l * 2.2 * dt, 0, 1); }
-    const h = [q[0] + n[0] * .22, q[1] - .8 + Math.max(0, n[1]) * .3, q[2] + n[2] * .22]; for (let i = 0; i < 3; i++) { p[i] += (h[i] - p[i]) * k; v[i] = 0; } b.yer = false; b.zemin = null; b.uz = false;
+    const ayni = o.tut?.g === G, yb = ayni ? (b.no ? .36 : -.36) : 0, na = Math.hypot(n[0], n[2]) || 0; if (ayni && G.kind === 'rope') { const l = uzak(G.a, G.b) || 1, f = (T.s - o.tut.s) * l; if (Math.abs(f) < .74) T.s = kis(T.s + (f === 0 ? (b.no ? 1 : -1) : Math.sign(f)) * dt * 1.5 / l, 0, 1); }
+    else if (ayni) { q[0] += (na ? n[2] / na : 1) * yb; q[2] += (na ? -n[0] / na : 0) * yb; }
+    const h = [q[0] + n[0] * .22, q[1] - .8 + Math.max(0, n[1]) * .3, q[2] + n[2] * .22]; for (let t = 0; t < 2; t++) for (const c2 of D.yan(h[0], h[2])) { if (c2.oneWay) continue; const X = h[0] - c2.c[0], Y = h[1] + .5 - c2.c[1], Z = h[2] - c2.c[2], r = c2._r + .8; if (X * X + Y * Y + Z * Z > r * r) continue; for (const y of [.3, .65]) { const m = mesafe(c2, h[0], h[1] + y, h[2]); if (m < .27 && m > -.6) { const e = .27 - m, dk = Math.abs(N[1]) > .7; if (dk) { if (N[1] < 0) h[1] -= Math.min(e, .3); else h[1] += Math.min(e, .45); } else { h[0] += N[0] * e; h[2] += N[2] * e; } } } } // asılıyken duvarın içine girmez
+    for (let i = 0; i < 3; i++) { p[i] += (h[i] - p[i]) * k; v[i] = 0; } b.yer = false; b.zemin = null; b.uz = false;
     if (n[0] || n[2]) b.yaw = donus(b.yaw, Math.atan2(-n[0], -n[2]), dt * 10); if (g.zip) { b.tut = { g: null, bos: 1 }; b.tut = null; v[1] = kar(S.zip, b.w); ol.push('zipla'); b.ucus = 0; b.zb = 0; b.sers = 0; b.tutBek = .25; g.tut = false; }
     return;
   }
 
+  if (!cekis) {
   // yürüme
-  const uzg = -(g.x * ux + g.z * uz), hiz = kar(S.hiz, b.w) * (uzg > 0 && b.yer ? 1 - .92 * uzg * kis((d - 4.5) / 8, 0, 1) : 1), sabit = b.tut || b.sapan || b.sers, gx = sabit ? 0 : g.x, gz = sabit ? 0 : g.z, kay = b.zemin?.slip || 0;
+  const uzg = -(g.x * iu[0] + g.z * iu[2]), hiz = kar(S.hiz, b.w) * (uzg > 0 && b.yer ? 1 - .92 * uzg * kis((ld - 4.5) / 8, 0, 1) : 1), sabit = b.tut || b.sapan || b.sers, gx = sabit ? 0 : g.x, gz = sabit ? 0 : g.z, kay = b.zemin?.slip || 0;
   let iv = b.yer ? S.ivme * (1 - .85 * kay) : b.ucus > 0 ? 7 : gx || gz ? S.havaIvme : 3; if (b.sers) iv = b.yer ? 10 : 1; if (b.tut) iv = 30 + 90 * b.w;
   if (!(b.ucus > 0 && !gx && !gz)) { let ax = gx * hiz - v[0], az = gz * hiz - v[2]; const a = Math.hypot(ax, az), m = iv * dt; if (b.ucus > 0) { ax = gx * iv; az = gz * iv; v[0] += ax * dt; v[2] += az * dt; } else { if (a > m) { ax *= m / a; az *= m / a; } v[0] += ax; v[2] += az; } }
   if (gx || gz) b.yaw = donus(b.yaw, Math.atan2(gx, gz), dt * 13);
@@ -122,31 +140,40 @@ export function adim(b, o, g, D, dt) { // b benim çorabım, o ortağım
   v[1] -= S.G * dt; if (ruz) for (let i = 0; i < 3; i++) v[i] += ruz[i] * dt;
 
   // lastik
-  if (d > S.RAHAT && b.ucus <= 0 && !o.toplaY) {
-    const tek = capaO || o.yer && !b.yer ? 1 : .6, F = S.YAY * (d - S.RAHAT) * tek / (capaO && !b.yer ? 1 : kutle), goz = v[0] * ux + v[1] * uy + v[2] * uz, son = S.SONUM * goz * (goz < 0 ? 1 : .35);
+  if (ld > S.RAHAT && b.ucus <= 0 && !o.topla) {
+    const [ex, ey, ez] = iu, tek = capaO || o.yer && !b.yer ? 1 : .6, F = S.YAY * (ld - S.RAHAT) * tek / (capaO && !b.yer ? 1 : kutle), goz = v[0] * ex + v[1] * ey + v[2] * ez, son = S.SONUM * goz * (goz < 0 ? 1 : .35);
     let a = Math.min(F, b.yer ? 20 : 48) - son; if (b.tut) a = Math.max(0, a - (18 + 90 * b.w)); else if (b.yer && !gx && !gz) a = Math.max(0, a - 26);
-    if (a > 0) { v[0] += ux * a * dt; v[1] += uy * a * dt * (b.yer ? .6 : 1); v[2] += uz * a * dt; }
+    if (a > 0) { v[0] += ex * a * dt; v[1] += ey * a * dt * (b.yer ? .6 : 1); v[2] += ez * a * dt; }
   }
   if (d > S.SINIR) { const goz = v[0] * ux + v[1] * uy + v[2] * uz; if (goz < 0) { v[0] -= ux * goz; v[1] -= uy * goz; v[2] -= uz * goz; } const f = (d - S.SINIR) * (capaO ? 1 : .5) * .2; p[0] += ux * f; p[1] += uy * f; p[2] += uz * f; b.ucus = 0; }
   if (b.tut && b.yer && Math.hypot(v[0], v[2]) < .05) v[0] = v[2] = 0;
   const hm = boy3(v); if (hm > 30) { v[0] *= 30 / hm; v[1] *= 30 / hm; v[2] *= 30 / hm; }
 
+  }
   // hareket ve çarpışma
   const yerdeydi = b.yer, dusV = v[1], ns = Math.max(1, Math.ceil(boy3(v) * dt / .14)), h = dt / ns; b.yer = false; let z = null, zy = 0;
   for (let k = 0; k < ns; k++) {
     p[0] += v[0] * h; p[1] += v[1] * h; p[2] += v[2] * h;
-    for (let it = 0; it < 2; it++) for (const c of D.C) {
+    YT[0] = YT[1] = YT[2] = YT[3] = 0;
+    for (let it = 0; it < 2; it++) for (const c of D.yan(p[0], p[2])) {
       const X = p[0] - c.c[0], Y = p[1] + .5 - c.c[1], Z = p[2] - c.c[2], rr = c._r + .85; if (X * X + Y * Y + Z * Z > rr * rr) continue;
       if (c.oneWay && (v[1] > .1 || mesafe(c, p[0], p[1] + .12, p[2]) < 0)) continue;
       for (let s = 0; s < 2; s++) {
         const m = mesafe(c, p[0], p[1] + (s ? S.BOY - S.R : S.R), p[2]); if (m >= S.R) continue; const e = S.R - m, nx = N[0], ny = N[1], nz = N[2];
-        if (s === 0 && ny > S.EGIM) { p[1] += e / ny; if (c.bounce && v[1] < -3) { v[1] = -v[1] * c.bounce; ol.push('yay'); continue; } if (!z || ny > zy) { z = c; zy = ny; b.n = [nx, ny, nz]; } if (v[1] < 0) v[1] = 0; b.yer = v[1] < 2; }
-        else { p[0] += nx * e; p[1] += ny * e; p[2] += nz * e; const vn = v[0] * nx + v[1] * ny + v[2] * nz; if (vn < 0) { v[0] -= nx * vn; v[1] -= ny * vn; v[2] -= nz * vn; if (b.ucus > 0 && vn < -5) ol.push('carpma'); } }
+        if (s === 0 && ny > S.EGIM) { p[1] += e / ny; if (c.bounce && v[1] < -3) { v[1] = -v[1] * c.bounce; ol.push('yay'); continue; } if (!z || ny > zy) { z = c; zy = ny; b.n = [nx, ny, nz]; } if (v[1] < 0) v[1] = 0; b.yer = v[1] < 2 && !cekis; }
+        else { if (cekis && ny < .5) b.duvar = .12; if (s === 0 && ny > .12) { YT[0] += nx; YT[1] += ny; YT[2] += nz; YT[3]++; } p[0] += nx * e; p[1] += ny * e; p[2] += nz * e; const vn = v[0] * nx + v[1] * ny + v[2] * nz; if (vn < 0) { v[0] -= nx * vn; v[1] -= ny * vn; v[2] -= nz * vn; if (b.ucus > 0 && vn < -5) ol.push('carpma'); } }
       }
     }
   }
+  // iki dik yüzeyin arasındaki oyuğa oturan çorap da yerdedir: zıplayabilir, fırlatabilir
+  if (!b.yer && !cekis && YT[3] > 1 && Math.hypot(v[0], v[1], v[2]) < 1.2 && YT[1] / Math.hypot(YT[0], YT[1], YT[2]) > .85) { b.yer = true; b.n = [0, 1, 0]; z = null; }
+  if (!cekis && !o.topla && b.ucus < 1.25 && !(b.tut && !o.tut)) { // iki çorap yan yana durur
+    const X = p[0] - o.p[0], Z = p[2] - o.p[2], q = Math.hypot(X, Z), Y = Math.abs(p[1] - o.p[1]), E = S.CAP * 2 - q; if (E > .001 && Y < .85) {
+      const a = b.no ? 1 : -1, nx = q > .02 ? X / q : a, nz = q > .02 ? Z / q : 0, k = Math.min(E * (o.tut || o.uz ? 1 : .5), 3.2 * dt), px = p[0] + nx * k, pz = p[2] + nz * k;
+      const vn = v[0] * nx + v[2] * nz; if (vn < 0) { const y = Math.sign(-nz * v[0] + nx * v[2]) || a, k2 = b.yer ? -vn * .75 * y : 0; v[0] -= nx * vn + nz * k2; v[2] -= nz * vn - nx * k2; } if (!D.dolu(px, p[1] + S.R + .05, pz, S.R - .02) && (!b.yer || D.dolu(px, p[1] - .1, pz, .12))) { p[0] = px; p[2] = pz; } else { const f = Math.min(E, 3.2 * dt) * a; if (!D.dolu(p[0] - nz * f, p[1] + S.R + .05, p[2] + nx * f, S.R - .02)) { p[0] -= nz * f; p[2] += nx * f; } } }
+  }
   if (!b.yer && yerdeydi && v[1] <= 0 && v[1] > -3) { // inişte yere yapışık kal
-    for (const c of D.C) { const X = p[0] - c.c[0], Y = p[1] - c.c[1], Z = p[2] - c.c[2], rr = c._r + .6; if (X * X + Y * Y + Z * Z > rr * rr || c.oneWay) continue; const m = mesafe(c, p[0], p[1] + S.R - .16, p[2]); if (m < S.R && N[1] > S.EGIM) { p[1] -= .16 - (S.R - m) / N[1]; z = c; b.yer = true; v[1] = 0; b.n = [...N]; break; } }
+    for (const c of D.yan(p[0], p[2])) { const X = p[0] - c.c[0], Y = p[1] - c.c[1], Z = p[2] - c.c[2], rr = c._r + .6; if (X * X + Y * Y + Z * Z > rr * rr || c.oneWay) continue; const m = mesafe(c, p[0], p[1] + S.R - .16, p[2]); if (m < S.R && N[1] > S.EGIM) { p[1] -= .16 - (S.R - m) / N[1]; z = c; b.yer = true; v[1] = 0; b.n = [...N]; break; } }
   }
   if (b.yer) { if (!yerdeydi && dusV < -2) { b.kon = .4; b.konH = -dusV; ol.push('kondu'); } b.zemin = z; b.ucus = 0; } else b.zemin = null;
   if (!b.yer && b.tut && !b.tut.g) b.tut = null;

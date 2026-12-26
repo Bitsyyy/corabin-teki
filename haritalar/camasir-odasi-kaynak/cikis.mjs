@@ -1,0 +1,3 @@
+// tamburdan yürüyerek çıkılıyor mu: iki çorap da yalnız ileri basar
+import fs from 'fs'; const k = fs.readFileSync('rota.mjs', 'utf8').split('// düğümler')[0]; fs.writeFileSync('.c.mjs', k + `
+for (const i of [0,1]) { const b = c[i], o = c[1 - i], s = m.spawns; konum(b, s[i].p); konum(o, s[1 - i].p); D.t = 0; let en = -99; for (let n = 0; n < 360; n++) { D.adim(S.ADIM); const g = bosTus(); g.z = 1; adim(b, o, g, D, S.ADIM); adim(o, b, g, D, S.ADIM); en = Math.max(en, b.p[2]); if (n === 30 || n === 100 || n === 359) console.log(i, n, b.p.map(v => +v.toFixed(2)), b.yer); } } process.exit(0);`); await import('./.c.mjs');

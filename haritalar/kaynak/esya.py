@@ -4,7 +4,7 @@ import kit
 def fold(x,d,seed,amp=.22,f=2.2):
     """asılı kumaş kıvrımı: d iplikten aşağı mesafe"""
     k=min(1,d/2.2); return amp*k*(math.sin(x*f+seed+.35*math.sin(d*.9+seed*2))+.45*math.sin(x*f*2.3+seed*3.1+d*.3))+.12*mn.noise(V((x*.5+seed*9,d*.4,seed)))*k
-def ortu(x0,x1,y,z0,gen,m,front=3.,back=3.,sark=.22,seed=0,uvk=None,nu=26,hem=.06,hemm=None,dy=None,shape=None,collide=True,mat='cloth',amp=.22):
+def ortu(x0,x1,y,z0,gen,m,front=3.,back=3.,sark=.1,seed=0,uvk=None,nu=26,hem=.06,hemm=None,dy=None,shape=None,collide=True,mat='cloth',amp=.22):
     """iki ipin (z0±gen) üstüne serilmiş örtü. y: ip üstü. shape(s,side)->(x sol, x sağ) kaymaları"""
     L=x1-x0; W=2*gen; tot=front+W+back; nv=max(16,int(tot/.36)); dy=dy or (lambda x:0)
     def f(u,v):
@@ -24,7 +24,7 @@ def ortu(x0,x1,y,z0,gen,m,front=3.,back=3.,sark=.22,seed=0,uvk=None,nu=26,hem=.0
         n=max(1,round(L/3)); 
         for i in range(n):
             xa=x0+L*i/n; xb=x0+L*(i+1)/n; ya,yb=y+dy(xa),y+dy(xb); an=math.degrees(math.atan2(yb-ya,xb-xa))
-            cbox(((xa+xb)/2,(ya+yb)/2-.12,z0),((xb-xa)/2+.03,.12,gen+.12),mat,r=(0,0,an))
+            cbox(((xa+xb)/2,(ya+yb)/2-.16,z0),((xb-xa)/2+.03,.12,gen+.12),mat,r=(0,0,an))
     return o
 def panel(L0,R0,top,bot,m,nu=14,nv=22,seed=0,z=0,puff=.0,amp=.18,side=1,uvr=None,hem=.05,hemm=None,recalc=False):
     """L0(t),R0(t): t=0 üst..1 alt için sol/sağ x; asılı tek kat"""
@@ -33,14 +33,15 @@ def panel(L0,R0,top,bot,m,nu=14,nv=22,seed=0,z=0,puff=.0,amp=.18,side=1,uvr=None
         a,b=L0(t),R0(t); x=a+(b-a)*u; d=t*H
         return (x,top-d,z+side*puff*math.sqrt(max(0,4*u*(1-u)))*min(1,.5+t)+fold(x,d,seed,amp))
     return grid(f,nu,nv,m,uvk=(W*k,-H*k) if not info['fit'] else (side,-1),hem=hem,hemm=hemm,flip=puff>0 and side>0)
-def mandal(p,m='mandal1',r=(0,0,0),s=1,g=True):
+def mandal(p,m='mandal1',r=(0,0,0),s=1,g=True,kati=False):
     """tahta/plastik mandal: ip üstünde, tutunma noktası"""
     with at(p,r,s):
+        if kati: ccyl((0,.3,0),.15,.36,'wood',type='capsule')
         for sg in (-1,1):
             prism([(-.16,.75),(.16,.75),(.2,.35),(.13,.1),(.19,-.12),(.1,-.6),(-.1,-.6),(-.19,-.12),(-.13,.1),(-.2,.35)],.15,m,(0,0,sg*(.13)),(sg*7,0,0),b=.03,seg=1)
         tube([(.24*math.cos(a)*1.0,.2+.12*math.sin(a),-.12+.24*i/11) for i,a in enumerate([j*1.57 for j in range(12)])],.035,'celik',n=3)
         if g: return grab((0,.35,0),'peg',(0,0,1))
-def gomlek(x,y,z,w,h,m,seed=0,kol=1,hemm=None,arm=3.2,ters=1,yaka=True):
+def gomlek(x,y,z,w,h,m,seed=0,kol=1,hemm=None,arm=3.2,ters=1,yaka=True,kolm=None):
     """ayak ucundan değil omuzdan asılı gömlek/forma"""
     with at((x,y,z)):
         for sd in (1,-1):
@@ -48,7 +49,7 @@ def gomlek(x,y,z,w,h,m,seed=0,kol=1,hemm=None,arm=3.2,ters=1,yaka=True):
         for s in (-1,1):
             top=.0
             pts=[(s*(w/2-.15),-.75,0),(s*(w/2+.5),-1.2,.1),(s*(w/2+.75),-1.9,.15),(s*(w/2+.7),-1-arm,.05+.2*math.sin(seed))]
-            tube(smoothpath(pts,6),lambda t:.68-.14*t+.05*math.sin(t*14+seed),m,n=12,cap=False,flat=.45)
+            tube(smoothpath(pts,6),lambda t:.68-.14*t+.05*math.sin(t*14+seed),kolm or m,n=12,cap=False,flat=.45)
             tube([(pts[-1][0]+.5*math.cos(a),pts[-1][1],pts[-1][2]+.25*math.sin(a)) for a in np.linspace(0,2*pi,14)[:-1]],.07,hemm or m,n=5,closed=True)
         if yaka: tube([(.75*math.cos(a),.05-.32*max(0,math.sin(a)),.34*math.sin(a)) for a in np.linspace(0,2*pi,20)[:-1]],.11,hemm or m,n=6,closed=True)
 def pantolon(x,y,z,w,h,m,seed=0,hemm=None):
@@ -75,7 +76,8 @@ def teneke(p,w,h,m,etiket=None,cicek=None,seed=0,top=True,r=(0,0,0),yap=9):
         if etiket:
             for a in (0,90,180,270):
                 with at((0,h/2,0),(0,a,0)): decal((0,0,w/2+.012),w*.86,h*.72,etiket)
-        cbox((0,h/2,0),(w/2,h/2,w/2),'metal')
+        cbox((0,h/2-.02,0),(w/2,h/2-.02,w/2),'metal')
+        if cicek: ccyl((0,h+w*.3,0),w*.34,w*.2,'cloth',type='capsule')
         if cicek: sardunya((0,h-.05,0),cicek,w*.75,seed,yap)
 def yaprak(p,r,s,m='yaprak'):
     with at(p,r,s):

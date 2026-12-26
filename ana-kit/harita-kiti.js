@@ -98,7 +98,7 @@ export function makeKit(THREE) {
     if (m.determinant() < 0 && g.index) { const a = g.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i]; a[i] = a[i + 1]; a[i + 1] = t; } }
     const n = g.attributes.position.count, c = new Float32Array(n * 3); col.set(color);
     for (let i = 0; i < n; i++) { let k = 1; if (o.shade) k = o.shade(i, g); c[i * 3] = col.r * k; c[i * 3 + 1] = col.g * k; c[i * 3 + 2] = col.b * k; }
-    g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.userData.noAO = !!o.noAO;
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.userData.noAO = !!o.noAO; globalThis.__ekle?.push({ g, mv, mat, y: new Error().stack });
     if (!batch.has(mat)) batch.set(mat, []); batch.get(mat).push(g); return g;
   }
   let nid = 0;
@@ -111,6 +111,20 @@ export function makeKit(THREE) {
   function ccyl(pos, r, h, o = {}) { // pos: orta nokta, eksen yerel Y
     const m = cur().clone().multiply(trs(...pos, ...(o.rot || [0, 0, 0]))), c = { id: (o.id || 's') + '_' + (nid++), type: 'cyl', c: 0, r, hh: h / 2, q: 0, mat: o.mat || 'metal', bounce: o.bounce || 0, slip: o.slip || 0 };
     if (o.oneWay) c.oneWay = true; decomp(m, c); c._m = m; return pushC(c);
+  }
+  // kapsül: a'dan b'ye yarıçaplı çubuk; kure: tek nokta; boru: nokta dizisi; halka: yatay çember
+  function kapsul(a, b, r, o = {}) {
+    const A = new V3(...a), B = new V3(...b), d = B.clone().sub(A), l = d.length(), m = cur().clone().multiply(new M4().compose(A.add(B).multiplyScalar(.5), new Q().setFromUnitVectors(new V3(0, 1, 0), l > 1e-6 ? d.normalize() : new V3(0, 1, 0)), new V3(1, 1, 1))), c = { id: (o.id || 'c') + '_' + (nid++), type: 'capsule', c: 0, r, hh: Math.max(.01, l / 2), q: 0, mat: o.mat || 'metal', bounce: o.bounce || 0, slip: o.slip || 0 };
+    if (o.noCam !== false) c.noCam = true; decomp(m, c); c._m = m; return pushC(c);
+  }
+  const kure = (p, r, o) => kapsul(p, p, r, o), boru = (pts, r, o) => { for (let i = 1; i < pts.length; i++) kapsul(pts[i - 1], pts[i], r, o); };
+  const halka = (p, R, r, n = 10, o) => boru(Array.from({ length: n + 1 }, (_, i) => [p[0] + Math.cos(i / n * Math.PI * 2) * R, p[1], p[2] + Math.sin(i / n * Math.PI * 2) * R]), r, o);
+  // eklenmiş kumaş yığınının üst yüzeyini izleyen yumuşak çarpışma (g: add'in döndürdüğü, dünya konumunda)
+  function yumusak(g, taban, o = {}) {
+    taban = new V3(0, taban, 0).applyMatrix4(cur()).y;
+    g.computeBoundingBox(); const { min, max } = g.boundingBox, P = g.attributes.position, st = o.adim || .95, r = o.r || .55, nx = Math.max(1, Math.round((max.x - min.x) / st)), nz = Math.max(1, Math.round((max.z - min.z) / st)), T = new Map();
+    for (let i = 0; i < P.count; i++) { const a = Math.min(nx - 1, Math.floor((P.getX(i) - min.x) / (max.x - min.x) * nx)), b = Math.min(nz - 1, Math.floor((P.getZ(i) - min.z) / (max.z - min.z) * nz)), k = a * 99 + b; if (!T.has(k)) T.set(k, []); T.get(k).push(P.getY(i)); }
+    stack.push(new M4()); for (const [k, l] of T) { if (l.length < 3) continue; l.sort((a, b) => a - b); const y = l[Math.floor(l.length * .8)]; if (y - taban < .22) continue; const q = Math.min(r, y - taban), t = y - q, ic = (a, b, v) => b - a < q * 2 ? (a + b) / 2 : Math.min(b - q, Math.max(a + q, v)), x = ic(min.x, max.x, min.x + (Math.floor(k / 99) + .5) / nx * (max.x - min.x)), z = ic(min.z, max.z, min.z + (k % 99 + .5) / nz * (max.z - min.z)); kapsul([x, Math.min(t, taban + q * .5), z], [x, t, z], q, { mat: 'cloth', bounce: .15, id: 'yigin', ...o }); } stack.pop();
   }
   function grab(p, n, kind, r = .2, o = {}) {
     const m = cur(), P = new V3(...p).applyMatrix4(m), N = new V3(...n).transformDirection(m), g = { id: (o.id || kind) + '_' + (nid++), p: P.toArray(), r, n: N.toArray(), kind };
@@ -171,5 +185,5 @@ export function makeKit(THREE) {
     }
   }
   const finish = () => { if (!isik) bakeAO(); flush(mainBatch, root); step(0); if (isik && isikY * 3 !== isik.length) console.warn('ışık verisi haritayla uyuşmuyor', isikY, isik.length / 3); };
-  return { agYukle, agAl, isikYukle, sadeYukle, isikVar: () => !!isik, V3, rnd, rr, noise, canvas, tex, grid, join, rbox, boxUV, lathe, rcyl, cyl, tube, torus, sphere, extrude, rrect, heap, drape, at, add, box, ccyl, grab, zone, mover, step, finish, data, root, tris, gunes: f => { gunesTest = f; }, seed: s => { seed = s; } };
+  return { agYukle, agAl, isikYukle, sadeYukle, isikVar: () => !!isik, V3, rnd, rr, noise, canvas, tex, grid, join, rbox, boxUV, lathe, rcyl, cyl, tube, torus, sphere, extrude, rrect, heap, drape, at, add, box, ccyl, kapsul, kure, boru, halka, yumusak, grab, zone, mover, step, finish, data, root, tris, gunes: f => { gunesTest = f; }, seed: s => { seed = s; } };
 }

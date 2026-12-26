@@ -3,6 +3,7 @@
 .ct button,.ct input,.ct select{font:inherit;color:inherit;background:none;border:0;padding:0;outline:0;letter-spacing:inherit}
 .ct .scr{position:absolute;inset:0;pointer-events:auto;opacity:0;transition:opacity .28s;visibility:hidden}
 .ct .scr.on{opacity:1;visibility:visible}
+.ct[data-ekran=hud] .band,.ct[data-ekran=load] .band{display:none}
 .ct .band{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;overflow:visible;transition:opacity .15s}
 .ct .band path{fill:none;stroke-linejoin:round}.ct .band-a{stroke:#f0452b}.ct .band-b{stroke:#ff9c84;transform:translate(-.5px,-1.2px)}.ct .band-sh{stroke:rgba(5,20,26,.38);transform:translate(2px,4px)}
 .ct .dar{font-family:"CT Dar",sans-serif;font-weight:800;line-height:1}
@@ -72,7 +73,7 @@
 .ct .hud{pointer-events:none}
 .ct .ip{position:absolute;left:50%;top:1.2em;width:34em;transform:translateX(-50%)}.ct .ip svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 .15em .2em rgba(3,18,24,.55))}
 .ct .sure{position:absolute;right:1.5em;top:.7em;font:800 2.1em/1 "CT Dar",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 .06em .22em rgba(3,18,24,.85)}
-.ct .cift{position:absolute;left:50%;bottom:1.2em;width:25em;transform:translateX(-50%)}.ct .cift svg{width:100%;overflow:visible;display:block;filter:drop-shadow(0 .2em .25em rgba(3,18,24,.55))}
+.ct .cift{position:absolute;left:50%;bottom:1.2em;width:29em;transform:translateX(-50%)}.ct .cift svg{width:100%;overflow:visible;display:block;filter:drop-shadow(0 .2em .25em rgba(3,18,24,.55))}
 .ct .cift text{font:800 17px "CT Dar",sans-serif;fill:#fff1dc;text-anchor:middle;paint-order:stroke;stroke:#0b3a45;stroke-width:4px;stroke-linejoin:round}
 .ct .prompt{position:absolute;left:50%;bottom:7.4em;transform:translateX(-50%);padding:.45em .9em .5em .55em;border-radius:.8em;background:rgba(6,34,41,.86);font:800 1.6em/1 "CT Dar",sans-serif;display:flex;gap:.55em;align-items:center;opacity:0;transition:opacity .15s}.ct .prompt.on{opacity:1}
 .ct .toasts{position:absolute;left:50%;top:6.4em;transform:translateX(-50%);display:flex;flex-direction:column;gap:.5em;align-items:center;z-index:8}
@@ -92,3 +93,24 @@
 .ct .load{background:#0b3a45;display:grid;place-items:center}.ct .load svg{width:17em;height:17em}.ct .load{text-align:center}.ct .load small{font-size:1.3em;color:#bcd9d8;display:block;margin-top:.5em}.ct .load p{font:800 3em/1 "CT Dar",sans-serif;margin-top:.7em;text-align:center}
 .ct .perde{position:absolute;inset:0;background:#0b3a45;transition:opacity .5s;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.ct *{animation-duration:.01s!important;transition-duration:.01s!important}.ct .toast{animation:none}}
+/* yol gösterme */
+.ct .hedef{position:absolute;left:50%;top:3.9em;transform:translateX(-50%);max-width:46em;padding:.5em 1em .55em;border-radius:.7em;background:rgba(6,34,41,.86);font-size:1.75em;line-height:1.25;font-weight:700;text-align:center;text-wrap:balance;opacity:0;transition:font-size .5s,opacity .4s,background .5s,top .5s}
+.ct .hedef.on{opacity:1}.ct .hedef span{font:800 1.05em/1 "CT Dar",sans-serif;color:var(--mus);margin-right:.3em}
+.ct .hedef.kucuk{font-size:1.2em;top:4.2em;background:rgba(6,34,41,.62)}
+.ct .hedef.yeni{animation:ct-hd .5s both}@keyframes ct-hd{0%{opacity:0;transform:translate(-50%,-60%)}70%{transform:translate(-50%,8%)}}
+.ct .toasts{top:11em}
+.ct .yon{position:absolute;left:0;top:0;text-align:center;font:800 1.35em/1 "CT Dar",sans-serif;text-shadow:0 .06em .22em rgba(3,18,24,.9)}
+.ct .yon span svg{width:1.9em;height:3.3em;display:block;margin:0 auto .1em;filter:drop-shadow(0 .15em .2em rgba(3,18,24,.6));animation:ct-yn 1.5s ease-in-out infinite}@keyframes ct-yn{50%{transform:translateY(-.35em)}}
+.ct .yon i{display:none;position:absolute;left:50%;top:1.55em;width:0;height:0}.ct .yon i svg{position:absolute;width:1.3em;left:-.65em;top:-3.7em;fill:var(--mus);stroke:#22303a;stroke-width:1.5}
+.ct .yon.dis i{display:block}
+.ct .kart{position:absolute;left:2em;bottom:2em;width:29em;color:var(--ink);background:repeating-linear-gradient(0deg,rgba(40,60,70,.045) 0 1px,transparent 1px 3px),linear-gradient(100deg,#f4f2ec,#fff 42%,#eeebe3);border-radius:.4em;padding:1.5em 1.4em 1em;box-shadow:0 .7em 1.5em rgba(3,18,24,.45);opacity:0;transform:translateY(1.5em) rotate(-1deg);transition:opacity .25s,transform .25s;visibility:hidden}
+.ct .kart.on{opacity:1;transform:rotate(-1deg);visibility:visible}.ct .kart:before{content:"";position:absolute;left:.8em;right:.8em;top:.6em;border-top:.18em dashed var(--red)}
+.ct .kart.sag{left:auto;right:2em;transform:translateY(1.5em) rotate(1deg)}.ct .kart.sag.on{transform:rotate(1deg)}
+.ct .kart .sahne{width:100%;height:8.6em;display:block;overflow:visible}
+.ct .yz{display:flex;gap:1em;align-items:center;margin-top:.5em;min-height:4.2em}.ct .yz p{font-size:1.3em;line-height:1.3;font-weight:700;flex:1}
+.ct .ks{display:flex;gap:.25em}.ct .ks kbd{font-size:2em;background:var(--ink);color:#fff;box-shadow:0 .16em 0 #0b151b}
+.ct .ks.yr{display:grid;grid-template-columns:repeat(3,1fr)}.ct .ks.yr kbd{font-size:1.35em}.ct .ks.yr kbd:first-child{grid-column:2}.ct .ks.yr kbd:nth-child(2){grid-column:1}
+.ct .kart .bar{height:.5em;border-radius:1em;background:#c9cfd0;overflow:hidden;margin-top:.5em;transition:opacity .2s}.ct .kart .bar u{display:block;height:100%;background:var(--red)}
+.ct .dk{display:flex;gap:.45em;margin-top:.7em;align-items:center}.ct .dk i{width:1.5em;height:.4em;border-radius:1em;background:#c9cfd0}.ct .dk .d{background:var(--petrol)}.ct .dk .c{background:var(--red)}
+.ct .kart small{margin-left:auto;font-size:1em;color:#4b5b63}
+.ct .kart.tamam:after{content:"";position:absolute;right:-.7em;top:-1em;width:3.4em;height:3.4em;border-radius:50%;background:#2e8f5b url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 13l5 5 9-11" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>') center/70% no-repeat;animation:ct-tm .35s cubic-bezier(.3,1.7,.5,1) both}@keyframes ct-tm{0%{transform:scale(0)}}

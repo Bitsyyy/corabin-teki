@@ -12,7 +12,7 @@ def malzeme_seti():
     m('celik','#c9ccd0',None,rough=.28,metal=.9); m('celik_mat','#8f969b',None,rough=.55,metal=.6); m('pirinc','#d9a441',None,rough=.28,metal=.9); m('plastik_gri','#c9c6be',None,rough=.5); m('plastik_mavi','#2f86c4',None,rough=.3); m('plastik_kirmizi','#df4a3c',None,rough=.35)
     m('siyah','#1b1a1c',None,rough=.6); m('beyaz','#ffffff',None,rough=.6); m('boru_bej','#d9cdb4',None,rough=.5); m('canak','#e4e3dd',None,rough=.4,cift=1); m('pismis','#c8643f','beige_wall_001',.3,.85,nor=.8)
     m('su','#8fd0e6',None,rough=.05,alpha=.62); m('kopuk','#ffffff',None,rough=.25); m('cam','#dfeef2',None,rough=.04,alpha=.22,golge=0); m('cam_koyu','#24313a',None,rough=.1)
-    m('ic_oda','#ffffff','ic',fit=1,emis=.8,isik=.3,golge=0); m('ic_karanlik','#3a3634',None,rough=1)
+    m('ic_oda','#ffffff','ic',fit=1,emis=.8,isik=.3,golge=0); m('ic_karanlik','#3a3634',None,rough=1); m('ic_goz','#6b5a4e',None,rough=1)
     m('teneke_sari','#e6b23a',None,rough=.36,metal=.25); m('teneke_mavi','#a9c4da',None,rough=.36,metal=.25); m('teneke_kirmizi','#d8402e',None,rough=.36,metal=.25); m('teneke','#d6d2c6',None,rough=.3,metal=.8); m('toprak','#5a3c2a','curly_teddy_natural',.3,1)
     for a in ('et_yag','et_peynir','et_salca','kopuruk'): m(a,'#ffffff',a,fit=1,rough=.4,pof=1)
     m('okkagit','#ffffff','ok',fit=1,rough=.9,pof=1,cift=1); m('yazi_kasa','#ffffff','yazi_kasa',fit=1,rough=.8,pof=1); m('karton_mavi','#2f6f78',None,rough=.7)
@@ -25,10 +25,10 @@ def malzeme_seti():
     m('kot','#ffffff','denim_fabric',.22,.85,ruzgar=.5,**k); m('kot_dikis','#4a76a0',None,rough=.8)
     for a in ('basma','basma2','basma3'): m(a,'#ffffff',a,.13,.88,ntex='rough_linen',nor=.5,ruzgar=1,**k)
     m('pike','#f2c9b6','waffle_pique_cotton',.35,.9,nor=1.5,ruzgar=.8,**k); m('pike_beyaz','#f8f3e8','waffle_pique_cotton',.35,.9,nor=1.5,ruzgar=.8,**k); m('pitikare','#ffffff','pitikare',.22,.88,ntex='rough_linen',nor=.5,ruzgar=.9,**k); m('puantiye','#ffffff','puantiye',.3,.88,ntex='cotton_jersey',nor=.5,ruzgar=.8,**k); m('leopar','#ffffff','leopar',.3,.88,ntex='cotton_jersey',nor=.5,ruzgar=.8,**k)
-    m('battaniye','#ffffff','wool_ekose',.2,.95,ntex='wool_boucle',nor=1,ruzgar=.4,**k); m('forma','#ffffff','forma',fit=1,rough=.6,ruzgar=.7,**k)
+    m('battaniye','#ffffff','wool_ekose',.2,.95,ntex='wool_boucle',nor=1,ruzgar=.4,**k); m('forma','#ffffff','forma',fit=1,rough=.6,ruzgar=.7,**k); m('forma_kol','#b5121b',None,rough=.6,ruzgar=.7,**k)
     for a,c in (('petrol','#2f7f8a'),('sari','#e9b13c'),('mercan','#e8745c'),('beyaz','#f5efe4')): m('jarse_'+a,c,'cotton_jersey',.4,.9,nor=1.2,ruzgar=.8,**k)
     m('bez_beyaz','#f5efe4','rough_linen',.4,.9,**k); m('tente','#ffffff','tente',.3,.85,ntex='rough_linen',nor=.5,**k); m('tul','#fbf7ee','rough_linen',.5,.9,cift=1); m('perde1','#d98f76','rough_linen',.3,.9,cift=1); m('perde2','#7fa9a0','rough_linen',.3,.9,cift=1); m('perde_ucus','#f7ead2','rough_linen',.3,.9,ruzgar=.6,**k)
-    m('yatak_bez','#f3e6d2','waffle_pique_cotton',.3,.9); m('abajur','#ffd9a0',None,emis=1.6,isik=6)
+    m('yatak_bez','#f3e6d2','waffle_pique_cotton',.3,.9); m('abajur','#ffd9a0',None,emis=1.6,isik=6,cift=1)
     # canlılar, sebzeler
     m('kedi','#ffffff','kedi',.35,.95); m('kedi_beyaz','#fbf3e6','curly_teddy_natural',.5,.95); m('burun','#e79a90',None,rough=.6); m('serce','#9a7757',None,rough=.9); m('limon','#f2cf3a',None,rough=.45); m('biber','#c9281e',None,rough=.35); m('patlican','#4a2550',None,rough=.35)
     # küçük parçalar gölge düşürmez
@@ -60,10 +60,19 @@ def doku_yaz(kl,mats):
         im.save(p,quality=78 if tur!='n' else 82,method=6); top+=os.path.getsize(p)
     shutil.copy('/root/w/doku/kir.webp',kl+'/kir.webp')
     print('dokular',len(s),top//1024,'KB')
-def bitir(K,rota,spawns,goal,killY,bounds,sun,env,gok=None,gokguc=1,ortam=(0,5,0),ruzgarUst=None,spekular=1.2,isiklar=(),lambalar=(),ozel=None,dunya=None,intro=None,si=.84):
+def bitir(K,rota,spawns,goal,killY,bounds,sun,env,gok=None,gokguc=1,ortam=(0,5,0),ruzgarUst=None,spekular=1.2,isiklar=(),lambalar=(),ozel=None,dunya=None,intro=None,si=.1,se=.00004):
     hizli='--hizli' in sys.argv; ad=K.ad; kl='/root/w/haritalar/'+ad; os.makedirs(kl,exist_ok=True); '--veri' in sys.argv or [os.remove(kl+'/'+f) for f in os.listdir(kl) if f.startswith(('d_','n_'))]
     print('parca',len(K.objs),'carpisma',len(K.col),'tutunma',len(K.grabs)); print('eksik malzeme kullanimi yok')
     print('ters duzeltilen',getattr(K,'ters',0))
+    if '--say' in sys.argv:
+        from collections import Counter
+        C=Counter(); top=0
+        for o in K.objs:
+            t=sum(len(q.vertices)-2 for q in o.data.polygons); top+=t; C[(o.get('satir','?'),o.get('mat','?'))]+=t
+        print('UCGEN',top); [print(n,*k) for k,n in C.most_common(34)]; return
+    if '--sizinti' in sys.argv: import denetim; denetim.sizinti(K,rota,not gok); return
+    if '--denet' in sys.argv:
+        import denetim; denetim.denetle(K,rota,spawns); return
     if '--veri' in sys.argv:
         v=json.load(open(kl+'/veri.json')); K.extra.pop('_t',None); [z.pop('q') for z in K.zones if z['q']==[0,0,0,1]]
         v.update(colliders=K.col,grabs=K.grabs,zones=K.zones,movers=K.movers,spawns=spawns,checkpoints=K.cp,goal=goal,killY=killY,bounds=bounds,sesler=K.sesler,kisimlar=K.kisim,rota=rota,intro=intro,ek=K.extra,env=dict(env,gok=bool(gok)),isiklar=list(isiklar)); json.dump(v,open(kl+'/veri.json','w'),separators=(',',':'),ensure_ascii=False); return
@@ -90,7 +99,7 @@ def bitir(K,rota,spawns,goal,killY,bounds,sun,env,gok=None,gokguc=1,ortam=(0,5,0
         if n: o.hide_render=False
     er=pisir.cevre(ortam,kl+'/cevre.webp')
     raw=pisir.aktar(ad,kl)
-    subprocess.run(['node','/root/w/node_modules/.bin/gltfpack','-i',raw,'-o',kl+'/oda.glb','-cc','-kn','-km','-kv','-vp','16','-vtf','-ce','ext','-si',str(si),'-se','0.0012','-slb'],check=True)
+    subprocess.run(['node','/root/w/node_modules/.bin/gltfpack','-i',raw,'-o',kl+'/oda.glb','-cc','-kn','-km','-kv','-vp','16','-vtf','-ce','ext',*(['-si',str(si),'-se',str(se),'-slb'] if si<1 else [])],check=True)
     doku_yaz(kl,mats)
     if gok: Image.open('/root/w/doku/%s.png'%gok).save(kl+'/gok.webp',quality=78)
     rr=lambda x: [rr(y) for y in x] if isinstance(x,(list,tuple)) else ({a:rr(b) for a,b in x.items()} if isinstance(x,dict) else (round(float(x),4) if isinstance(x,(float,np.floating)) else x))

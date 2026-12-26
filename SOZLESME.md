@@ -42,7 +42,6 @@ Anim adları: `idle move jump fall land grab hang stretch launch win lose`. `mov
 
 ## Görünüm
 Tadı Kaçtı'nın ailesi: yumuşak kenarlı, dokunma hissi veren oyuncak gerçekçiliği, sıcak ışık, gerçek kumaş, metal ve ahşap kaplama. Düz renkli kutu, çıplak yüzey ve keskin kenar yok, her eşya gerçekte neyse o diye tanınsın. Gidilecek yol ışık ve renkle belli olsun. Yazılar Türkçe, uydurma markalar komik. sRGB çıkış, ACES ton eşleme.
-Hüseyin'in sözü: "haritalarını çok iyi yapman modellemen lazım", "animasyonları karakterler ile uyumlu yapman gerekiyor".
 
 ## Kalite için denenmiş yol (zorunlu değil)
 `pip install bpy` (Blender 5.3.1, bu makinede kuruluyor) ile betikten modelleme ve Cycles ile ışık işleme. CC0 kaplamalar `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/<ad>/<ad>_diff_1k.jpg` (nor_gl, rough de var) buradan iniyor; api.polyhaven.com kapalı. İndiği denenenler: oak_veneer_01 wood_table_001 wood_floor laminate_floor_02 white_plaster_02 painted_plaster_wall beige_wall_001 terrazzo_tiles long_white_tiles floor_tiles_06 square_tiles_03 marble_01 metal_plate_02 plywood terry_cloth cotton_jersey rough_linen waffle_pique_cotton wool_boucle knitted_fleece denim_fabric velour_velvet gingham_check curly_teddy_natural dirty_carpet.
@@ -56,7 +55,6 @@ Hüseyin'in sözü: "haritalarını çok iyi yapman modellemen lazım", "animasy
 ## Bölümler ve sıra
 `camasir-odasi` -> `camasir-ipi` -> `yatak-alti` -> `cekmece`. Sırayla açılır: bir bölümü bitirmek sonrakini açar, bitmiş bölüm yeniden oynanır. Çevrimiçinde bölümü odayı kuran seçer, onda açık olan geçerli. Hikâye: çorap yiyen elektrikli süpürge peşimizde, finalde çekmeceye çift olarak girmek gerekir, tek kalan toz bezi olur.
 Tek dünya gibi dursun: bir bölümün çıkışı sonrakinin girişinde görünür (odanın penceresi -> ipin başı -> açık pencereden yatak odası -> şifonyerin çekmecesi). Aynı ev, aynı ışık ailesi, saat ilerler: sabah, öğle, akşamüstü loşluğu, gece lambası.
-Hüseyin'in sözü: "Map konusunda özgün olsun süper bir dünya yaratmanı bekliyorum, bölüm bölüm geçilecek. ana menü tasarım sesler oyun müzikleri vs tasarım işi sende herşey kusursuz olacak".
 Harita modülü ayrıca `chaser` verebilir: `{ path:[[x,y,z],...], start: 'checkpoint-id' }` (süpürgenin yolu, isteğe bağlı) ve `loops: [{ name, p }]` (kurutma, makine, su sesinin çıktığı yer).
 
 ## Tuşlar
@@ -64,7 +62,7 @@ Harita modülü ayrıca `chaser` verebilir: `{ path:[[x,y,z],...], start: 'check
 |---|---|---|---|
 | yürü / bak | WASD / fare | oklar / kamera kendi döner | sol çubuk / sağ çubuk |
 | zıpla | Space | sağ Shift | A |
-| tutun (basılı) | E ya da sol tık | Enter | RT |
+| tutun (basılı) | E | Enter | RT |
 | sapan (basılı ger, bakınca nişan, bırakınca fırla) | F ya da sağ tık | sağ Ctrl | LT |
 | lastiği topla (basılı) | Q | Backspace | X |
 | öteki çoraba geç (tek kişilik) | Tab | | Y |

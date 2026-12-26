@@ -1,6 +1,6 @@
 // Çevrimiçi: PeerJS ile iki bilgisayar doğrudan bağlanır. Herkes kendi çorabının sahibidir, konumunu yollar: kendi tuşunda gecikme olmaz.
 import Peer from 'peerjs';
-const HARF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ON = 'corabinteki-1-';
+const HARF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', ON = 'corabinteki-2-' /* iletiler değişince artar: farklı sürümler birbirinin odasına giremez */;
 const kodYap = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), n => HARF[n % HARF.length]).join('');
 export class Ag {
   constructor(olay) { this.olay = olay; this.peer = null; this.c = null; this.ev = false; this.rtt = 0; this.fark = null; this.yap = o => new Peer(...o); }
@@ -20,7 +20,7 @@ export class Ag {
     return new Promise((ok, ret) => {
       let bitti = false; const dus = reason => { if (bitti) return; bitti = true; this.kapat(); ret({ reason }); }, z = setTimeout(() => dus('offline'), 18000);
       p.on('error', e => { if (!this.bagli) { clearTimeout(z); dus(e.type === 'peer-unavailable' ? 'notfound' : 'offline'); } });
-      p.on('open', () => { const c = p.connect(ON + kod, { reliable: true }); c.on('open', () => { const ilk = m => { if (bitti) return; clearTimeout(z); if (m.t === 'dolu') return dus('full'); bitti = true; this.kod = kod; c.off('data', ilk); this.bagla(c); this.olay.mesaj(m); ok(); }; c.on('data', ilk); }); });
+      p.on('open', () => { const c = p.connect(ON + kod, { reliable: true }); c.on('open', () => { const ilk = m => { if (bitti) return; clearTimeout(z); if (m.t === 'dolu') return dus('full'); if (m.v !== SURUM) { c.send({ t: 'surum', v: SURUM }); this.olay.surumFarkli(m.v); return setTimeout(() => dus('version'), 300); } bitti = true; this.kod = kod; c.off('data', ilk); this.bagla(c); this.olay.mesaj(m); ok(); }; c.on('data', ilk); }); });
     });
   }
   bagla(c) { this.c = c; this.sonT = performance.now(); clearInterval(this.saatT); c.on('data', m => { if (m && typeof m === 'object') this.gelen(m); }); c.on('close', () => { if (this.c === c) { this.c = null; this.olay.gitti(); } }); c.on('iceStateChanged', s => { if ((s === 'failed' || s === 'closed') && this.c === c) c.close(); }); this.saatT = setInterval(() => { if (this.c !== c) return; if (performance.now() - this.sonT > 8000) { this.c = null; c.close(); clearInterval(this.saatT); return this.olay.gitti(); } this.yolla({ t: 'p', a: performance.now() }); }, 1000); }

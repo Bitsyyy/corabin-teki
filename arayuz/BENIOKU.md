@@ -17,3 +17,18 @@ Sözleşmedeki "Arayüz" bölümünün tamamı var. Üstüne:
 - Menü ses adları: ui_move ui_select ui_back ui_open checkpoint unlock chapter_win final_win get_wet sock_happy, müzik `menu`.
 - Diller: tr, en, de. Yazılar `kaynak/i18n.js` içinde.
 - Kaynak `kaynak/`, derleme: `npx esbuild kaynak/main.js --bundle --format=esm --charset=utf8 --loader:.css=text --loader:.woff2=dataurl` (@fontsource/sofia-sans ve sofia-sans-extra-condensed gerekir, OFL).
+
+## Oyun içi yol gösterme (`kaynak/rehber.js`)
+Oyun her karede, `ui.hud(...)` çağrısından hemen sonra bunu çağırır (yalnız okunur):
+```js
+ui.guide?.({ mode: B.mod, chapter: B.ad, active: i, socks: c, cp: B.cp, checkpoints: m.checkpoints, goal: m.goal, cameras: B.kam.map(x => x.k), over: !!B.bitti, intro: B.kam[i].giris > 0 });
+```
+- 1. bölümde adım adım öğretici (tek kişi, aynı klavye, çevrimiçi ayrı sırayla), her bölümde hedef yazısı ve sıradaki mandalın işareti. Geçme: H, kolda B.
+- Hedef yazıları `i18n.js` içinde `h_<bölüm>_<checkpoint id>`, son hedef `h_<bölüm>_son`. Checkpoint id'si değişirse yazı da değişmeli.
+- Ayarlar > İpuçları kapatır; yeniden açınca öğretici baştan gelir. Kayıt: localStorage `ct-rehber`, `ct-ipucu`.
+
+## Alttaki çorapların yüzü (`kaynak/surat.js`)
+`ui.hud({ tension })` 0..1: .12'ye kadar rahat, .5'te ıkınma, .95'te panik. Tutunan (`players[i].grip`) panikte dişini sıkar, öbürü bağırır. Ek veri gerekmez.
+
+## Seçim lastiği
+Yalnız menü ekranlarında durur: `hud` ve `load` ekranında hem mantık hem CSS (`data-ekran`) kapatır.

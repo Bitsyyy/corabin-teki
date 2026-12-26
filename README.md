@@ -21,3 +21,7 @@ cd exe && npm install && npx electron-builder --win dir   # cikti/win-unpacked/C
 
 ## Lisans notu
 Müzikteki çalgıların bir kısmı: FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT.
+Tam liste: `LISANSLAR.md`.
+
+## Yayın
+`ana/exe/package.json` içindeki `surum` artırılır, oyun derlenir, `node yayin.js <surum>` ile `yayin/` hazırlanır. `surum.json`, `oyun-N.html.gz` ve klasörlü oyunun zip'i yeni bir GitHub Release'e konur. Oyun açılışta en son Release'e bakıp kendini günceller.

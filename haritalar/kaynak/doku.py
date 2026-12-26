@@ -16,6 +16,9 @@ def cicek(d,x,y,r,c,o,n=5,a0=0):
 def dongu(d,W,H,x,y,fn):
     for dx in (-W,0,W):
         for dy in (-H,0,H): fn(x+dx,y+dy)
+def forma():
+    im,d=yeni(1050,1350,'#fdb515'); [d.rectangle((x,0,x+131,1350),fill='#b5121b') for x in range(0,1050,262)]
+    orta(d,525,340,'ICARDI',fi(178),'#ffffff',stroke_width=14,stroke_fill='#6d0a10'); orta(d,525,790,'9',fi(620),'#ffffff',stroke_width=26,stroke_fill='#6d0a10'); im.save(D+'forma.png')
 def hepsi():
     r=random.Random(3)
     # basma: çiçekli yorgan/örtü
@@ -64,8 +67,7 @@ def hepsi():
     im2=Image.new('RGBA',(640,240)); dd=ImageDraw.Draw(im2); orta(dd,320,120,'KÖPÜRÜK',fi(122),'#ffffff',stroke_width=10,stroke_fill='#c23b2e'); im2=im2.rotate(9,resample=3); im.paste(im2,(0,150),im2)
     d=ImageDraw.Draw(im); orta(d,320,470,'TOZ DETERJAN',fi(48),'#ffffff'); orta(d,320,640,'Teki kaybolan',fi(44),'#fbe7a8'); orta(d,320,700,'çoraptan sorumlu değiliz',fi(38),'#fbe7a8'); orta(d,320,840,'%99 köpük, %1 umut',fi(36),'#ffffff'); im.save(D+'kopuruk.png')
     # forma
-    im,d=yeni(700,900,'#f2c230'); [d.rectangle((x,0,x+87,900),fill='#1d3f7a') for x in range(0,700,175)]
-    orta(d,350,250,'TEKSPOR',fi(92),'#ffffff',stroke_width=8,stroke_fill='#1d3f7a'); orta(d,350,520,'10',fi(360),'#ffffff',stroke_width=16,stroke_fill='#1d3f7a'); im.save(D+'forma.png')
+    forma()
     # sarı not + ok
     im,d=yeni(256,256,'#f8dc5a'); d.rectangle((0,0,256,34),fill='#edcb45'); d.line((52,140,190,140),fill='#c23b2e',width=22); d.polygon([(168,84),(232,140),(168,196)],fill='#c23b2e'); im.filter(ImageFilter.GaussianBlur(1)).save(D+'ok.png')
     # pencere içi: karanlık oda, tül ışığı

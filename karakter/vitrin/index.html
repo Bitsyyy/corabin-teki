@@ -84,7 +84,17 @@ function kare(dt) {
     const p = t % 1.5 - 0.3, H = 1.6 - 0.7 * wet, v0 = Math.sqrt(2 * G * H), T = 2 * v0 / G;
     if (p > 0 && p < T) { const vy = v0 - G * p; y = v0 * p - G * p * p / 2; s.anim = vy > 0 ? 'jump' : 'fall'; s.grounded = false; s.velocity.y = vy; } else if (p >= T && p < T + 0.4) s.anim = 'land';
   } else if (ne === 'grab') { if (t % 2.4 > 0.6) { s.anim = 'grab'; s.grip = V(Math.sin(r) * 0.55, 0.62, Math.cos(r) * 0.55); } }
-  else if (ne === 'hang') { y = 0.95; s.anim = 'hang'; s.grounded = false; s.grip = V(0, 1.98, 0); s.velocity.x = Math.sin(t * 2.2) * 2; }
+  else if (ne === 'hang') {                                // uzan, zıpla, yakala, sallan, zorlan, bırak
+    const p = t % 5.4, tut = V(0, 1.98, 0), yol = (q) => {
+      if (q < 0.7) return [0, 0]; if (q < 1.05) { const u = (q - 0.7) / 0.35; return [-0.72 * u, 1.28 * (1.7 * u - 0.7 * u * u)]; }
+      if (q < 4.3) { const u = q - 1.05, a = 0.8 * Math.exp(-u * (q > 3.2 ? 0.45 + (q - 3.2) : 0.45)) * Math.cos(u * (4 - wet)); return [-Math.sin(a), 1.98 - Math.cos(a)]; }
+      const u = q - 4.3, e = yol(4.299); return [e[0] * Math.max(0, 1 - u * 3), Math.max(0, e[1] - 8 * u * u)];
+    };
+    [x, y] = yol(p); const [x0, y0] = yol(Math.max(0, p - 0.016)); s.velocity.set((x - x0) / 0.016, (y - y0) / 0.016, 0); s.grounded = y <= 0.001; r = yaw + 0.5;
+    if (p > 0.15 && p < 1.05) { s.anim = p > 0.7 && p < 0.8 ? 'jump' : 'reach'; s.reach = tut; }
+    else if (p >= 1.05 && p < 4.3) { s.anim = 'hang'; s.grip = tut; if (p > 3.2) s.pull = V(0, -Math.min(0.95, (p - 3.2) * 3), 0); }
+    else if (p >= 4.3) s.anim = !s.grounded ? 'fall' : p < 5.05 ? 'land' : 'idle';
+  }
   else if (sapan) {                                        // eş yerde çapa, öteki gerilip fırlar
     const p = t % 3.6; r = 0.9;
     if (p < 1.4) { ger = Math.min(1, p); x = -0.5 - ger * 1.1; s.anim = 'stretch'; s.pull = V(1, 0.1, 0).setLength(Math.max(0.01, ger)); }

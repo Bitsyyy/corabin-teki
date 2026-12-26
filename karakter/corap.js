@@ -5,7 +5,7 @@
 //   s.group.position.copy(body); s.group.rotation.y = yaw;
 //   s.update(dt, { anim:'move', velocity, grounded:true, wet:0 });
 
-export const ANIMS = ['idle', 'move', 'jump', 'fall', 'land', 'grab', 'hang', 'stretch', 'launch', 'win', 'lose'];
+export const ANIMS = ['idle', 'move', 'jump', 'fall', 'land', 'reach', 'grab', 'hang', 'stretch', 'launch', 'win', 'lose'];
 export const EXPRESSIONS = ['neutral', 'happy', 'effort', 'scared', 'dizzy', 'sad', 'sleepy', 'surprised', 'angry', 'scream'];
 export const PATTERNS = ['stripes', 'dots', 'hearts', 'zigzag', 'plain', 'freckles', 'ribs', 'belly', 'crack', 'wrap'];
 
@@ -35,7 +35,7 @@ const N = 7;                                   // omurga: burun, taban, topuk, b
 const REST_R = [0.15, 0.168, 0.186, 0.172, 0.184, 0.2, 0.198];
 const LEG = [0.17, 0.19, 0.19, 0.21];          // topuktan lastiğe
 const FOOT = [0.17, 0.18];                     // topuktan burna
-const HEEL = [0, 0.18, -0.03];
+const HEEL = [0, 0.18, -0.16];                 // burun ve topuk çarpışma kapsülünün iki yanına eşit taşsın
 const SEG = 48;                                // çevre
 const OUT = 65, CAP = 8, RIM = 6, INNER = 4;   // halka sayıları
 const RINGS = CAP + OUT + RIM + INNER;
@@ -147,7 +147,7 @@ const FACES = {
 };
 const AUTO_FACE = {
   idle: 'neutral', move: 'neutral', jump: 'happy', fall: 'scared', land: 'effort', grab: 'effort',
-  hang: 'effort', stretch: 'effort', launch: 'scream', win: 'happy', lose: 'sad',
+  reach: 'effort', hang: 'neutral', stretch: 'effort', launch: 'scream', win: 'happy', lose: 'sad',
 };
 
 // { karakter, renk, tek } seçimini çizim ayarına çevirir. renk: 0..3 ya da '#rrggbb'
@@ -420,26 +420,51 @@ export function createSock(THREE, options = {}) {
       leg(d0.set(0, 1, -0.16 * k), d1.set(0, 1, 0.34 * k + 0.05), 1 - 0.62 * k * (1 + 0.15 * wet));
     },
     grab() {
+      if (brace) {                                        // yerde çapa: çömelir, parmaklarını yere geçirir, çekilen yana direnir
+        const s = Math.sin(time * 43) * 0.01 * tension, tx = lpull.x, tz = lpull.z;
+        foot(tx * 0.06 + s, HEEL[1] - 0.012, HEEL[2] + tz * 0.06, 0.12 * tension, 0, 0.97);
+        leg(d0.set(-tx * 0.5, 1, -0.1 - tz * 0.5), d1.set(-tx * 1.05 + s * 2, 1, 0.12 - tz * 1.05), 0.86 + 0.04 * Math.sin(time * 3) * (1 - tension) + 0.2 * tension, 0.6);
+        want.puff = 1.05; return;
+      }
       if (!hasGrip) {                                     // boşa atılma: ağzı açık uzanır
         const k = smooth(0, 0.1, at);
         foot(0, HEEL[1], HEEL[2], 0); leg(d0.set(0, 1, 0.12 * k), d1.set(0, 1, 1.1 * k), 1 + 0.2 * k); want.cuff = 1.2; return;
       }
       if (lgrip.y > 0.95 || !groundedNow) return POSES.hang();
+      lgrip.y = Math.max(lgrip.y, 0.6);
       foot(0, HEEL[1], HEEL[2], 0); reach(lgrip.x, lgrip.y, lgrip.z, 1); want.cuff = 0.5;
+    },
+    reach() {                                             // tutacağı yere uzanır: ağzı açılıp kapanır, parmak ucuna kalkar
+      const k = smooth(0, 0.16, at), nib = Math.sin(time * 13) * 0.5 + 0.5; want.cuff = 1.28 - 0.3 * nib * k;
+      d0.copy(lreach); d0.y -= groundedNow ? HEEL[1] : 0.45; if (d0.lengthSq() < 0.01) d0.set(0, 1, 0.2); const L = d0.length(); d0.normalize();
+      if (groundedNow) {
+        d0.y = Math.max(d0.y, 0.55); d0.normalize(); const up1 = smooth(0.75, 1.1, L) * k, w = Math.sin(time * 9) * 0.03 * k;
+        foot(d0.x * 0.05, HEEL[1] + 0.1 * up1, HEEL[2] + d0.z * 0.05, -0.62 * up1);
+        leg(tmpC.set(d0.x * 0.35 * k + w, 1, (d0.z * 0.4 - 0.08) * k), d1.set(d0.x * 1.2 * k + w, Math.max(0.5, d0.y), lerp(0.1, d0.z * 1.2, k)), 1 + clamp(L - 0.76, 0, 0.3) * k + 0.03 * nib, 0.6);
+      } else {                                            // havada: ağız hedefe, ayak geride kalır
+        const len = 1.04 + clamp(L - 0.5, 0, 0.35) * k; tmpC.set(-lv.x * 0.05, -1, -lv.z * 0.05).addScaledVector(d0, -0.9 * k).normalize();
+        lgrip.set(0, 0.5, 0).addScaledVector(d0, 0.42 * len); hangFrom(tmpC, len); want.cuff = 1.28 - 0.3 * nib * k;
+      }
     },
     hang() {
       if (!hasGrip) lgrip.set(0, 1, 0);
+      const lift = lpull.y > 0 ? 0.35 : 1.6;               // yukarıdaki eş gövdeyi ters çevirmesin
       // gövde tutunma noktasından aşağı sarkar, hızın tersine savrulur, eşi asılıysa uzar
-      d0.set(-lv.x * 0.09 + Math.sin(time * 1.7) * 0.05, -1, -lv.z * 0.09 + Math.cos(time * 1.3) * 0.04).addScaledVector(lpull, 1.6);
+      const calm = 1 - Math.min(1, Math.hypot(lv.x, lv.y, lv.z) * 0.5), hard = smooth(0.35, 0.95, tension);
+      d1.set(-lgrip.x, 0.3 - lgrip.y, -lgrip.z); if (!hasGrip || d1.lengthSq() < 0.09) d1.set(0, -1, 0); d1.normalize();   // sarkaç: gövde ipin doğrultusunda
+      d0.set(Math.sin(time * 1.7) * 0.05 * calm, 0, Math.cos(time * 1.3) * 0.04 * calm).add(d1).addScaledVector(lpull, lift);
+      d0.x += Math.sin(time * 41) * 0.028 * hard; d0.z += Math.sin(time * 37 + 1) * 0.028 * hard;                          // zorlanınca titrer
       if (d0.lengthSq() < 0.01) d0.set(0, -1, 0); d0.normalize();
-      hangFrom(d0, 1.03 + 0.45 * tension + 0.1 * wet);
+      const snap = catchA * Math.exp(-at * lerp(8, 6, wet)) * Math.cos(at * lerp(21, 15, wet) - 1.2);                      // yakalayınca uzar, yaylanır
+      hangFrom(d0, 1.03 + snap + (lpull.y > 0 ? 0.1 : 0.45) * tension + 0.1 * wet);
+      want.cuff = hasGrip ? 0.42 + 0.05 * Math.sin(time * 5) * hard : 1.05;
     },
     stretch() {
       if (hasGrip && lgrip.y > 0.5) return POSES.hang();
       const s = Math.sin(time * 47) * 0.012 * tension; d0.copy(lpull); if (d0.lengthSq() < 1e-4) d0.set(0, 0, -0.01);
       if (groundedNow) {                                  // topuklarını yere gömüp ters yana asılır
         foot(d0.x * 0.16 + s, HEEL[1], HEEL[2] + d0.z * 0.16, 0.34 * tension);
-        if (hasGrip) { reach(lgrip.x, lgrip.y, lgrip.z, 1); want.cuff = 0.5; return; }
+        if (hasGrip) { reach(lgrip.x, Math.max(lgrip.y, 0.6), lgrip.z, 1); want.cuff = 0.5; return; }
         d1.set(-d0.x * 1.35 + s * 3, 1, -d0.z * 1.35);
         leg(tmpC.set(-d0.x * 0.7, 1, -d0.z * 0.7), d1, 1 + 0.32 * tension, 0.4);
       } else {
@@ -478,7 +503,9 @@ export function createSock(THREE, options = {}) {
     for (let i = 3; i >= 0; i--) { const l = LEG[i] * len; x += dir.x * l; y += dir.y * l; z += dir.z * l; put(2 + i, x, y, z); }
     const kick = Math.sin(time * 7) * 0.16 * (1 - tension) * (1 - 0.6 * wet);
     for (let i = 0; i < 2; i++) {
-      tmpA.copy(dir).multiplyScalar(0.8); tmpA.z += 0.55 - 0.3 * tension - 0.3 * wet + kick * (i + 1); tmpA.normalize();
+      tmpA.copy(dir).multiplyScalar(0.8); tmpA.z += 0.55 - 0.3 * tension - 0.3 * wet + kick * (i + 1);
+      if (anim === 'hang' || anim === 'reach') { const g = 0.11 * (1 + i * 0.5) * (1 - 0.35 * wet); tmpA.x -= clamp(lv.x * g, -0.8, 0.8); tmpA.y -= clamp(lv.y * g, -0.5, 0.5); tmpA.z -= clamp(lv.z * g, -0.7, 0.7); tmpA.addScaledVector(holdN, 0.35); }   // ayak salınımın gerisinde kalır, duvardan uzak durur
+      tmpA.normalize();
       const l = FOOT[i] * (1 + (len - 1) * 0.5); x += tmpA.x * l; y += tmpA.y * l; z += tmpA.z * l; put(1 - i, x, y, z);
     }
     want.cuff = 0.45;
@@ -504,6 +531,15 @@ export function createSock(THREE, options = {}) {
   }
 
   // ---- gövdeyi örmek
+  // Ayak bir yandan öbürüne geçerken topuğun içinden geçip ezilmesin: boyu kısalırsa bacağın uzantısına doğru dolanır.
+  function openFoot() {
+    let lx = cur[6] - cur[9], ly = cur[7] - cur[10], lz = cur[8] - cur[11]; const ll = Math.hypot(lx, ly, lz) || 1; lx /= ll; ly /= ll; lz /= ll;
+    for (let i = 1; i >= 0; i--) {
+      const a = i * 3, b = a + 3, dx = cur[a] - cur[b], dy = cur[a + 1] - cur[b + 1], dz = cur[a + 2] - cur[b + 2], q = Math.max(0, dx * lx + dy * ly + dz * lz);
+      const R = 0.86 * FOOT[1 - i], l2 = dx * dx + dy * dy + dz * dz; if (l2 >= R * R) continue;
+      const k = Math.sqrt(q * q + R * R - l2) - q; for (let j = i; j >= 0; j--) { cur[j * 3] += lx * k; cur[j * 3 + 1] += ly * k; cur[j * 3 + 2] += lz * k; }
+    }
+  }
   // Boğaz ayağın üstüne kapanmasın: bilek açısı daralınca bileği yumuşakça geri iter, tutunan uç yerinde kalır.
   function openAnkle() {
     let fx = cur[3] - cur[6], fy = cur[4] - cur[7], fz = cur[5] - cur[8], dx = cur[9] - cur[6], dy = cur[10] - cur[7], dz = cur[11] - cur[8];
@@ -542,6 +578,11 @@ export function createSock(THREE, options = {}) {
     }
     for (let k = K0; k <= K1; k++) { const a = k * W1 * 3, b = a + SEG * 3; pos[b] = pos[a]; pos[b + 1] = pos[a + 1]; pos[b + 2] = pos[a + 2]; }
   }
+  const at4 = (A, k, i0, tab, st = 1, e = 0) => {         // uçlarda eğri son noktadan geçer
+    const o4 = k * 4, p1 = A[i0 * st + e], p2 = A[(i0 + 1) * st + e];
+    const p0 = i0 ? A[(i0 - 1) * st + e] : 2 * p1 - p2, p3 = i0 < N - 2 ? A[(i0 + 2) * st + e] : 2 * p2 - p1;
+    return p0 * tab[o4] + p1 * tab[o4 + 1] + p2 * tab[o4 + 2] + p3 * tab[o4 + 3];
+  };
   function skin() {
     for (let i = 0; i < N - 1; i++) segLen[i] = Math.hypot(cur[i * 3 + 3] - cur[i * 3], cur[i * 3 + 4] - cur[i * 3 + 1], cur[i * 3 + 5] - cur[i * 3 + 2]);
     for (let i = 0; i < N; i++) {
@@ -550,11 +591,6 @@ export function createSock(THREE, options = {}) {
       const water = wet * (i < 3 ? 0.1 : i < 4 ? 0.03 : -0.07);    // su ayakta birikir, boğaz yapışır
       radii[i] = REST_R[i] * clamp(Math.pow(Math.max(s, 0.05), -0.55), 0.62, 1.4) * shape.puff * (1 + water);
     }
-    const at4 = (A, k, i0, tab, st = 1, e = 0) => {         // uçlarda eğri son noktadan geçer
-      const o4 = k * 4, p1 = A[i0 * st + e], p2 = A[(i0 + 1) * st + e];
-      const p0 = i0 ? A[(i0 - 1) * st + e] : 2 * p1 - p2, p3 = i0 < N - 2 ? A[(i0 + 2) * st + e] : 2 * p2 - p1;
-      return p0 * tab[o4] + p1 * tab[o4 + 1] + p2 * tab[o4 + 2] + p3 * tab[o4 + 3];
-    };
     for (let k = 0; k < RINGS; k++) for (let e = 0; e < 3; e++) { C[k * 3 + e] = at4(cur, k, ring.i0[k], ring.w, 3, e); T[k * 3 + e] = at4(cur, k, ring.i0[k], ring.d, 3, e); D[k * 3 + e] = C[k * 3 + e]; }
     // Dönüşü tek noktadan alıp bileğe ve tabana yay. D: dış yüzün eski yerinde kalması için geri eklenecek kayma.
     for (let it = 0; it < 46; it++) for (let e = 0; e < 3; e++) {
@@ -594,13 +630,13 @@ export function createSock(THREE, options = {}) {
       else if (kind === 3) r = (r - 0.04) * (a < 0.99 ? 1 - 0.25 * a : 0);
       const cr = Math.max(0, at4(crush, k, i0, ring.w)), bare = kind === 0 ? 1 : 0;
       const faceK = 1 - 0.8 * smooth(3.7, 4.1, t) * (1 - smooth(5.2, 5.4, t));      // yüz bölgesi az kırışır
-      const fold = bare * faceK * (cr * 0.05 + wet * 0.0085 * smooth(2.4, 3, t)), band = bare * Math.exp(-Math.pow((t - BAND_T) / 0.3, 2)) * 0.012;
+      const fold = bare * faceK * (cr * 0.045 + wet * 0.0075 * smooth(2.6, 3.4, t)), band = bare * Math.exp(-Math.pow((t - BAND_T) / 0.3, 2)) * 0.012;
       const heel = bare * Math.exp(-Math.pow((t - 1.95) / 0.55, 2)) * 0.03;
       const cx = C[q] + tx * along, cy = C[q + 1] + ty * along, cz = C[q + 2] + tz * along;
       for (let j = 0; j < W1; j++) {
         const c = cosT[j], s = sinT[j];
         let rr = r - band;
-        if (fold > 1e-4) rr += fold * Math.sin(t * 9.5 + s * 1.3 + 0.8 * Math.sin(c * 2 + t * 2));
+        if (fold > 1e-4) rr += fold * Math.sin(t * 8 + s * 1.3 + 0.8 * Math.sin(c * 2 + t * 2));
         if (c < 0) rr += heel * c * c;
         const i = (k * W1 + j) * 3, a1 = rr * c, a2 = rr * s * 1.04;
         let ox = nx * a1 + sx * a2, oy = ny * a1 + sy * a2, oz = nz * a1 + sz * a2;
@@ -611,7 +647,7 @@ export function createSock(THREE, options = {}) {
         if (b > 0.5) { const f = (0.5 + 0.4 * (1 - Math.exp((0.5 - b) / 0.4)) - b) / (KV[q] ** 2 + KV[q + 1] ** 2 + KV[q + 2] ** 2); ox += KV[q] * f; oy += KV[q + 1] * f; oz += KV[q + 2] * f; }
         let x = cx + ox, y = cy + oy, z = cz + oz;
         if (shape.flat > 0.001) { y = lerp(y, y * 0.42, shape.flat); x += sx * a2 * 0.18 * shape.flat; }
-        if (groundedNow && y < floorY) { const sink = floorY - y; y = floorY; x += (x - cx) * sink * 1.2; z += (z - cz) * sink * 0.6; }
+        const fy = groundedNow ? floorY + slope(x, z) : 0; if (groundedNow && y < fy) { const sink = fy - y; y = fy; x += (x - cx) * sink * 1.2; z += (z - cz) * sink * 0.6; }
         pos[i] = x; pos[i + 1] = y; pos[i + 2] = z;
       }
     }
@@ -692,7 +728,7 @@ export function createSock(THREE, options = {}) {
     }
     const k = CAP + Math.round(BAND_T / (N - 1) * (OUT - 1));
     // düğüm halka üstünde eşin olduğu yana kayar
-    tmpA.set(0, 0, -1); if (lpull.lengthSq() > 1e-5) tmpA.copy(lpull).normalize();
+    tmpA.set(0, 0, -0.3); if (lpull.lengthSq() > 1e-5) { tmpB.copy(lpull).normalize(); tmpC.set(T[k * 3], T[k * 3 + 1], T[k * 3 + 2]); tmpA.add(tmpB).addScaledVector(tmpC, -tmpB.dot(tmpC)); } tmpA.normalize();   // eş tam yukarıdaysa arkadan çıkar
     knotDir.lerp(tmpA, 1 - Math.exp(-10 * dt));
     let best = 0, bd = -9; for (let j = 0; j < SEG; j++) { const p = (k * W1 + j) * 3, d = nor[p] * knotDir.x + nor[p + 1] * knotDir.y + nor[p + 2] * knotDir.z; if (d > bd) { bd = d; best = j; } }
     const p = (k * W1 + best) * 3; tmpB.set(pos[p] + nor[p] * 0.03, pos[p + 1] + nor[p + 1] * 0.03, pos[p + 2] + nor[p + 2] * 0.03);
@@ -709,7 +745,33 @@ export function createSock(THREE, options = {}) {
     dynG.attributes.position.needsUpdate = dynG.attributes.color.needsUpdate = true; dynG.computeVertexNormals();
   }
 
-  const listeners = {};
+  let brace = false, hasReach = false, vPrev = 0, catchA = 0, relT = 9, held = false; const lreach = new V3(), holdN = new V3(), relDir = new V3();
+  // Eğimli zemin: gövdenin altındaki düzlemin (x, z) noktasındaki yüksekliği. 0.3: oyunun çarpışma küresi.
+  const gn = new V3(0, 1, 0), gnT = new V3();
+  function slope(x, z) { return clamp(0.3 - (0.3 + gn.x * x + gn.z * z) / gn.y, -0.5, 0.5); }
+
+  // Lastiğin izleyeceği yol: düğümden başlar, gövdenin dışından dolanır. hedef ve dönen noktalar dünya ekseninde, sayıları hep 5.
+  const rA = new V3(), rB = new V3(), rD = new V3();
+  function route(target, out = []) {
+    inv.copy(group.matrixWorld).invert(); rB.copy(target).applyMatrix4(inv); const K = link.position, kb = CAP + Math.round(BAND_T / (N - 1) * (OUT - 1)), q0 = kb * 3;
+    const upw = (rB.x - K.x) * T[q0] + (rB.y - K.y) * T[q0 + 1] + (rB.z - K.z) * T[q0 + 2] > 0, L = upw ? [3.5, 4.3, 5.1, 5.95] : [2.3, 1.6, 0.9, 0.1]; let s0 = 0;
+    (out[0] ||= new V3()).copy(K).applyMatrix4(group.matrixWorld);
+    for (let n = 0; n < 4; n++) {
+      const k = CAP + Math.round(L[n] / (N - 1) * (OUT - 1)), q = k * 3, tx = T[q], ty = T[q + 1], tz = T[q + 2];
+      const den = (rB.x - K.x) * tx + (rB.y - K.y) * ty + (rB.z - K.z) * tz, num = (C[q] - K.x) * tx + (C[q + 1] - K.y) * ty + (C[q + 2] - K.z) * tz;
+      const raw = num * den > 0 ? num / den : 0; s0 = Math.max(s0, Math.min(raw, 0.9)); rA.lerpVectors(K, rB, s0);
+      if (raw > 0 && raw <= 1) {
+        rD.set(rA.x - C[q], rA.y - C[q + 1], rA.z - C[q + 2]); rD.addScaledVector(tmpC.set(tx, ty, tz), -rD.dot(tmpC));
+        const R = at4(radii, k, ring.i0[k], ring.w) * lerp(1, shape.cuff, smooth(5.2, 5.9, L[n])) + 0.085, l = rD.length();
+        if (l < R) { // eksene yakınsa düğümün durduğu yandan çık
+          tmpB.set(K.x - C[q0], K.y - C[q0 + 1], K.z - C[q0 + 2]); tmpB.addScaledVector(tmpC, -tmpB.dot(tmpC)).normalize();
+          rD.addScaledVector(tmpB, 0.06).normalize(); rA.set(C[q], C[q + 1], C[q + 2]).addScaledVector(rD, R).addScaledVector(tmpC, 0);
+        }
+      }
+      (out[n + 1] ||= new V3()).copy(rA).applyMatrix4(group.matrixWorld);
+    }
+    out.length = 5; return out;
+  }
   function update(dt, state = {}) {
     dt = clamp(dt, 0, 0.1); time += dt;
     const next = POSES[state.anim] ? state.anim : 'idle';
@@ -723,16 +785,27 @@ export function createSock(THREE, options = {}) {
     nmat.setFromMatrix4(inv);
     if (state.velocity) lv.copy(state.velocity).applyMatrix3(nmat); else lv.set(0, 0, 0);
     if (state.pull) { lpull.copy(state.pull); tension = clamp(lpull.length(), 0, 1); lpull.applyMatrix3(nmat); if (tension > 0) lpull.setLength(tension); } else { lpull.set(0, 0, 0); tension = 0; }
-    hasGrip = !!state.grip; if (hasGrip) lgrip.copy(state.grip).applyMatrix4(inv);
+    hasGrip = !!state.grip; brace = false; if (hasGrip) { lgrip.copy(state.grip).applyMatrix4(inv); if (groundedNow && lgrip.y < 0.35) { hasGrip = false; brace = true; } }
+    gnT.set(0, 1, 0); if (state.normal && groundedNow) { const g = state.normal; if (Array.isArray(g)) gnT.fromArray(g); else gnT.copy(g); gnT.applyMatrix3(nmat).normalize(); if (!(gnT.y > 0.6)) gnT.set(0, 1, 0); }
+    if (first) gn.copy(gnT); else gn.lerp(gnT, 1 - Math.exp(-14 * dt)).normalize();
     const sp = Math.hypot(lv.x, lv.z);
     if (anim === 'move') phase = (phase + dt * sp / lerp(0.42, 1.25, smooth(1, 5, sp))) % 1; else phase = 0;
     launchSpin += dt * lerp(9, 4, wet) * Math.exp(-at * 0.8);
 
+    hasReach = !!state.reach; if (hasReach) { if (Array.isArray(state.reach)) lreach.fromArray(state.reach); else lreach.copy(state.reach); lreach.applyMatrix4(inv); } else lreach.set(0, 1.1, 0.35);
+    { const hn = state.hold && state.hold.n; if (hn && (anim === 'hang') && state.hold.kind !== 'rope') { if (Array.isArray(hn)) holdN.fromArray(hn); else holdN.copy(hn); holdN.applyMatrix3(nmat); holdN.y = 0; if (holdN.lengthSq() > 1e-4) holdN.normalize(); } else holdN.set(0, 0, 0); }
+    { const now = hasGrip && (anim === 'hang' || anim === 'grab' || anim === 'stretch'), v = lv.length();                   // yakalama ve bırakma anını kendisi anlar
+      if (now && !held) catchA = first ? 0 : clamp(0.1 + vPrev * 0.022, 0.1, 0.32) * (1 + 0.25 * wet);
+      if (!now && held && !first) { relT = 0; relDir.copy(lv); if (relDir.lengthSq() < 0.04) relDir.set(0, 0.6, 0.4); relDir.normalize(); } else relT += dt;
+      held = now; vPrev = now ? v : Math.max(v, vPrev * Math.exp(-dt * 12)); }
+
     want.cuff = 1; want.flat = 0; want.puff = 1 + 0.035 * (1 - wet); sideT.set(1, 0, 0);
     POSES[anim]();
+    if (relT < 0.4 && !held && !brace) { const k = Math.sin(Math.min(1, relT / 0.12) * Math.PI / 2) * Math.exp(-relT * 8); want.cuff = Math.max(want.cuff, 1 + 0.4 * k); for (let i = 4; i < N; i++) { const w = (i - 3) / 3 * 0.12 * k; P[i * 3] -= relDir.x * w; P[i * 3 + 1] -= relDir.y * w * 0.5; P[i * 3 + 2] -= relDir.z * w; } }   // bırakınca ağız pat diye açılır
     if (anim !== 'launch') { tmpA.set(P[18] - P[9], P[19] - P[10], P[20] - P[11]); if (tmpA.lengthSq() > 1e-6) sideT.set(1, 0, 0).applyQuaternion(tmpQ.setFromUnitVectors(up, tmpA.normalize())); }
+    if (groundedNow) { const hh = slope(P[6], P[8]); for (let i = 0; i < N; i++) P[i * 3 + 1] += i < 2 ? slope(P[i * 3], P[i * 3 + 2]) : hh; }
     if (acc0 === 1 && !blendT) { let far = 0; for (let i = 0; i < N; i++) far = Math.max(far, Math.hypot(P[i * 3] - from[i * 3], P[i * 3 + 1] - from[i * 3 + 1], P[i * 3 + 2] - from[i * 3 + 2])); blendT = clamp(far * 0.28, 0.1, 0.24); }
-    acc0 = Math.max(0, acc0 - dt / (blendT || 0.1)); if (acc0 > 0) { const k = acc0 * acc0 * (3 - 2 * acc0); for (let i = 0; i < N * 3; i++) P[i] = lerp(P[i], from[i], k); }
+    acc0 = Math.max(0, acc0 - dt / (blendT || 0.1)); if (acc0 > 0) { const k = acc0 * acc0 * (3 - 2 * acc0); const kg = anim === 'hang' && hasGrip ? Math.min(k, smooth(0.08, 0, at)) : k; for (let i = 0; i < N * 3; i++) P[i] = lerp(P[i], from[i], lerp(k, kg, clamp((i / 3 | 0) - 3, 0, 3) / 3)); }   // yakalayan ağız hemen yerine oturur
     PT.set(P);
     for (const k in want) shape[k] = first ? want[k] : damp(shape[k], want[k], k === 'flat' ? 10 : 16, dt);
     if (first) side.copy(sideT); else side.lerp(sideT, 1 - Math.exp(-(anim === 'launch' ? 60 : 14) * dt)); if (side.lengthSq() < 0.01) side.copy(sideT); side.normalize();
@@ -744,7 +817,7 @@ export function createSock(THREE, options = {}) {
       for (let e = 0; e < 3; e++) { const w = m[e] * x + m[4 + e] * y + m[8 + e] * z + m[12 + e]; jumpD = Math.max(jumpD, Math.abs(w - WT[i * 3 + e])); TW_[i * 3 + e] = w; }
     }
     const reset = first || jumpD > 2.5 * sc || dt === 0;
-    const gripHold = shape.cuff < 0.8;
+    const gripHold = shape.cuff < 0.8 || anim === 'hang' && hasGrip;
     const steps = Math.max(1, Math.ceil(dt / 0.006)), h = dt / steps, z = lerp(0.42, 0.62, wet);
     for (let i = 0; i < N; i++) {
       let w = i < 3 ? 60 : [30, 24, 20, 17][i - 3]; w *= 1 - 0.28 * wet * (i > 2 ? 1 : 0); let zeta = i < 3 ? 0.95 : z;
@@ -761,10 +834,16 @@ export function createSock(THREE, options = {}) {
         X[q] = x; VX[q] = v; WT[q] = tgt;
       }
     }
+    // eşyaya ve öteki çoraba girme: oyunun verdiği uzaklık sorgusuyla düğümleri dışarı it
+    if (state.collide && !reset) for (let i = gripHold ? 4 : N - 1; i >= 0; i--) for (let it = 0; it < 2; it++) {
+      const q = i * 3, d = state.collide(X[q], X[q + 1], X[q + 2], REST_R[i] * (i < 3 ? 0.88 : 0.95) * sc); if (!d) break;
+      const l = Math.hypot(d[0], d[1], d[2]); if (!(l > 1e-6)) break; const g = Math.min(1, 0.25 * sc / l), vn = (VX[q] * d[0] + VX[q + 1] * d[1] + VX[q + 2] * d[2]) / (l * l);
+      for (let e = 0; e < 3; e++) { X[q + e] += d[e] * g; if (vn < 0) VX[q + e] -= d[e] * vn; }
+    }
     const n = inv.elements;
     for (let i = 0; i < N; i++) { const x = X[i * 3], y = X[i * 3 + 1], zz = X[i * 3 + 2]; for (let e = 0; e < 3; e++) cur[i * 3 + e] = n[e] * x + n[4 + e] * y + n[8 + e] * zz + n[12 + e]; }
 
-    openAnkle(); skin();
+    openFoot(); openAnkle(); skin();
 
     // bakış
     if (state.look) {
@@ -772,10 +851,10 @@ export function createSock(THREE, options = {}) {
       tmpA.set(lookT.x - C[k], lookT.y - C[k + 1], lookT.z - C[k + 2]).normalize();
       lookT.set(clamp(tmpA.x * 1.2, -1, 1), clamp(tmpA.y * 1.2, -1, 1), 0); if (tmpA.z < 0 && Math.abs(tmpA.x) < 0.5) lookT.x = tmpA.x < 0 ? -1 : 1;
     } else if (anim === 'idle') lookT.set(Math.sin(time * 0.6) > 0.4 ? 0.7 : Math.sin(time * 0.43) > 0.6 ? -0.7 : 0, Math.sin(time * 0.31) * 0.2, 0);
-    else if (anim === 'fall') lookT.set(0, -0.8, 0); else if (anim === 'jump' || anim === 'hang') lookT.set(0, 0.7, 0); else lookT.set(0, 0, 0);
+    else if (anim === 'reach') lookT.set(clamp(lreach.x, -1, 1), clamp(lreach.y - 0.5, -0.6, 1), 0); else if (anim === 'fall') lookT.set(0, -0.8, 0); else if (anim === 'jump' || anim === 'hang') lookT.set(0, 0.7, 0); else lookT.set(0, 0, 0);
     look.lerp(lookT, 1 - Math.exp(-11 * dt));
 
-    expr = state.expression || (anim === 'idle' && wet < 0.6 && o.yuz ? o.yuz : anim === 'idle' && wet > 0.6 ? 'sad' : anim === 'launch' && at > 0.9 ? 'dizzy' : anim === 'lose' && at > 1 ? 'dizzy' : AUTO_FACE[anim]);
+    expr = state.expression && state.expression !== 'normal' ? state.expression : (anim === 'idle' && wet < 0.6 && o.yuz ? o.yuz : anim === 'idle' && wet > 0.6 ? 'sad' : (anim === 'hang' || anim === 'grab') && tension > 0.45 ? 'effort' : anim === 'hang' && at < 0.45 && catchA > 0.2 ? 'scared' : anim === 'launch' && at > 0.9 ? 'dizzy' : anim === 'lose' && at > 1 ? 'dizzy' : AUTO_FACE[anim]);
     drawFace(first ? 1 : dt); drawBand(dt);
     surf(5.98, 0, 0, 0, hand.position); { const k = (CAP + OUT - 1) * 3; hand.position.set(C[k], C[k + 1], C[k + 2]); }
 
@@ -796,7 +875,7 @@ export function createSock(THREE, options = {}) {
   const TW_ = new Float32Array(N * 3);
 
   update(0, {}); first = true;
-  return { group, update, anchors: { link, hand }, options: o, get anim() { return anim; }, dispose() { group.removeFromParent(); for (const t of trash) t.dispose(); } };
+  return { group, update, anchors: { link, hand, route }, options: o, get anim() { return anim; }, dispose() { group.removeFromParent(); for (const t of trash) t.dispose(); } };
 }
 
 // ================================================================= takılar

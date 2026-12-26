@@ -53,11 +53,13 @@ def malzemeler(GRI):
             s=nt.nodes.new('ShaderNodeBsdfDiffuse'); s.inputs[0].default_value=(*c,1)
         nt.links.new(s.outputs[0],out.inputs[0])
 def uv2(ob,N,pay=3):
-    me=ob.data; me.uv_layers.new(name='UV2'); me.uv_layers.active=me.uv_layers['UV2']
+    for o in bpy.context.scene.objects:   # hareketlilerde ışık haritası yok
+        if o.type=='MESH' and o!=ob and 'UV2' in o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers['UV2'])
+    me=ob.data; me.uv_layers.active=me.uv_layers['UV2']; fl=np.empty(len(me.polygons),'f'); me.attributes['acik'].data.foreach_get('value',fl); print('hazir acilim',float(fl.mean()))
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active=ob
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT'); me=ob.data; me.polygons.foreach_set('select',fl<.5); me.update(); bpy.ops.object.mode_set(mode='EDIT')
     t=time.time(); bpy.ops.uv.smart_project(angle_limit=math.radians(72),island_margin=0,area_weight=0,scale_to_bounds=False)
-    bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale()
+    bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode='OBJECT'); me=ob.data; np_=len(me.polygons); f=np.empty(np_,'f'); me.attributes['lmk'].data.foreach_get('value',f); lt=np.empty(np_,'i'); me.polygons.foreach_get('loop_total',lt)
     u=np.empty(len(me.loops)*2,'f'); me.uv_layers['UV2'].data.foreach_get('uv',u); u=(u.reshape(-1,2)*np.repeat(f,lt)[:,None]).astype('f'); me.uv_layers['UV2'].data.foreach_set('uv',u.ravel())
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
