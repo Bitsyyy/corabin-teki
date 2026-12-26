@@ -1,0 +1,1 @@
+cd /root/w; for a in ${@:-camasir-ipi yatak-alti cekmece}; do (bash regen.sh $a; node test-rota.mjs $a > /tmp/t_$a 2>&1; echo "== $a $(grep -c . /tmp/t_$a)"; grep -iv "^ok\|gecti\|geçti" /tmp/t_$a | tail -14 | cut -c1-260)& done; wait

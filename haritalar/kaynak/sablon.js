@@ -15,7 +15,18 @@ export async function build(THREE, opts) {
     if (tekrar) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = aniso; t.needsUpdate = true; cop.push(t); return t;
   }
-  const isimler = new Set(); for (const m of Object.values(veri.mats)) { if (m.d) isimler.add('s' + m.d); if (m.n) isimler.add('n' + m.n); }
+  // yüzey ayrıntısı: gri yükseklik -> RG eğim, B değer; UV'siz, konumdan üç yönlü kaplanır
+  async function ayrinti(f) {
+    const im = await createImageBitmap(new Blob([await yukle(f)], { type: 'image/webp' }), { colorSpaceConversion: 'none' }), n = im.width;
+    if (typeof OffscreenCanvas === 'undefined' && typeof document === 'undefined') { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); cop.push(t); return t; } // Node'daki rota denemesi
+    const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(n, n) : Object.assign(document.createElement('canvas'), { width: n, height: n });
+    const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0); im.close?.(); const s = c.getImageData(0, 0, n, n).data, o = new Uint8Array(n * n * 4), e = n - 1;
+    for (let y = 0; y < n; y++) { const u = ((y - 1) & e) * n, a = ((y + 1) & e) * n, b = y * n;
+      for (let x = 0; x < n; x++) { const i = (b + x) * 4; o[i] = Math.max(0, Math.min(255, 128 - (s[(b + ((x + 1) & e)) * 4] - s[(b + ((x - 1) & e)) * 4]) * 1.1)); o[i + 1] = Math.max(0, Math.min(255, 128 - (s[(a + x) * 4] - s[(u + x) * 4]) * 1.1)); o[i + 2] = s[i]; o[i + 3] = 255; } }
+    const t = new THREE.DataTexture(o, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; cop.push(t); return t;
+  }
+  const isimler = new Set(); for (const m of Object.values(veri.mats)) { if (m.d) isimler.add('s' + m.d); if (m.n) isimler.add('n' + m.n); if (m.r) isimler.add('n' + m.r); }
+  const ayr = {}; await Promise.all([...new Set(Object.values(veri.mats).filter(m => m.a).map(m => m.a[0]))].map(async f => { ayr[f] = await ayrinti(f); }));
   const dokular = {}; await Promise.all([...isimler].map(async k => { dokular[k] = await doku(k.slice(1), k[0] === 's'); }));
   const lm = await doku('isik.webp', true, false); lm.channel = 1; lm.generateMipmaps = false; lm.minFilter = THREE.LinearFilter;
   const cevre = await doku('cevre.webp', true, false, true); cevre.mapping = THREE.EquirectangularReflectionMapping;
@@ -42,18 +53,26 @@ export async function build(THREE, opts) {
     else {
       o = new THREE.MeshStandardMaterial({ color: m.renk, roughness: m.rough, metalness: m.metal, map: m.d ? dokular['s' + m.d] : null, normalMap: m.n ? dokular['n' + m.n] : null });
       if (m.n) o.normalScale.set(m.nor, m.nor);
+      if (m.r) { o.roughnessMap = dokular['n' + m.r]; o.roughness = m.rough / .7; }
       if (isikli && !(m.alpha < 1)) { o.lightMap = lm; o.lightMapIntensity = Math.PI * veri.lm * (veri.env.dolayli || 1); }
       o.onBeforeCompile = (s) => {
         if (o.lightMap) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', begin0 + (m.kumas ? kumasEk : '')).replace('#include <lights_fragment_maps>', maps0);
         else if (m.kumas) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', SC.lights_fragment_begin + kumasEk);
-        if (!m.kumas && m.kir !== 0 && !(m.alpha < 1)) {   // yaşanmışlık: dünya ölçekli leke, çizik ve parlaklık değişimi
-          s.uniforms.uKir = { value: kir };
-          s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDun, vDn;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvDun = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vDn = mat3( modelMatrix ) * normal;');
-          s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDun, vDn; uniform sampler2D uKir; vec3 kirG;')
-            .replace('#include <color_fragment>', `#include <color_fragment>
-            { vec3 an = abs( vDn ); vec2 ku = an.y > max( an.x, an.z ) ? vDun.xz : an.x > an.z ? vDun.zy : vDun.xy; vec3 k1 = texture2D( uKir, ku * 0.045 ).rgb, k2 = texture2D( uKir, ku * 0.21 + 0.37 ).rgb; kirG = vec3( k1.r * 0.6 + k2.r * 0.4, k2.g, k1.b ) - 0.5;
-              diffuseColor.rgb *= 1.0 + ( kirG.x * 0.55 + kirG.z * 0.35 ) * ${(m.kir ?? .6).toFixed(2)}; }`)
-            .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor + ( kirG.y * 0.7 + kirG.x * 0.3 ) * ${(m.kir ?? .6).toFixed(2)}, 0.04, 1.0 );`);
+        const kirli = !m.kumas && m.kir !== 0 && !(m.alpha < 1);
+        if (kirli || m.a) {   // yaşanmışlık (dünya ölçekli leke) + yüzey ayrıntısı; hareketlilerde nesneyle birlikte taşınır
+          s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDun, vDn;').replace('#include <fog_vertex>', `#include <fog_vertex>\nvDun = position * length( modelMatrix[ 0 ].xyz )${isikli ? ' + modelMatrix[ 3 ].xyz' : ''}; vDn = normal;`);
+          let bas = 'varying vec3 vDun, vDn;', renk = '', puruz = '';
+          if (kirli) { s.uniforms.uKir = { value: kir }; bas += ' uniform sampler2D uKir; vec3 kirG;'; const g = (m.kir ?? .6).toFixed(2);
+            renk += `{ vec3 an = abs( vDn ); vec2 ku = an.y > max( an.x, an.z ) ? vDun.xz : an.x > an.z ? vDun.zy : vDun.xy; vec3 k1 = texture2D( uKir, ku * 0.045 ).rgb, k2 = texture2D( uKir, ku * 0.21 + 0.37 ).rgb; kirG = vec3( k1.r * 0.6 + k2.r * 0.4, k2.g, k1.b ) - 0.5;
+              diffuseColor.rgb *= 1.0 + ( kirG.x * 0.55 + kirG.z * 0.35 ) * ${g}; }`;
+            puruz += `roughnessFactor += ( kirG.y * 0.7 + kirG.x * 0.3 ) * ${g};`; }
+          if (m.a) { s.uniforms.uAyr = { value: ayr[m.a[0]] }; s.uniforms.uAyrP = { value: new THREE.Vector4(m.a[1], m.a[2], m.a[3], m.a[4]) };
+            bas += ' uniform sampler2D uAyr; uniform vec4 uAyrP; uniform mat4 modelViewMatrix; vec3 ayrD; float ayrV;';
+            renk += `{ vec3 aw = abs( vDn ); aw = aw * aw; aw = aw * aw; aw /= aw.x + aw.y + aw.z + 1e-5; vec3 ap = vDun * uAyrP.x; vec3 ax = texture2D( uAyr, ap.zy ).rgb - 0.5, ay = texture2D( uAyr, ap.xz ).rgb - 0.5, az = texture2D( uAyr, ap.xy ).rgb - 0.5;
+              ayrV = dot( aw, vec3( ax.b, ay.b, az.b ) ); ayrD = aw.x * vec3( 0.0, ax.g, ax.r ) + aw.y * vec3( ay.r, 0.0, ay.g ) + aw.z * vec3( az.r, az.g, 0.0 ); diffuseColor.rgb *= max( 0.0, 1.0 + ayrV * uAyrP.z * 2.0 ); }`;
+            puruz += 'roughnessFactor -= ayrV * uAyrP.w * 2.0;';
+            s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal + mat3( modelViewMatrix ) * ayrD * ( 2.0 * uAyrP.y / length( modelViewMatrix[ 0 ].xyz ) ) );'); }
+          s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + bas).replace('#include <color_fragment>', '#include <color_fragment>\n' + renk).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + puruz + ' roughnessFactor = clamp( roughnessFactor, 0.04, 1.0 );');
         }
         if (m.ruzgar) {
           s.uniforms.uZaman = uZaman; s.uniforms.uGuc = uGuc;
@@ -63,7 +82,7 @@ export async function build(THREE, opts) {
               float f = sin( uZaman * 1.7 + dp.x * 0.55 + dp.z * 0.3 ) + 0.5 * sin( uZaman * 3.3 + dp.x * 1.3 - dp.y * 0.8 ); transformed.z += w * uGuc * ( 0.16 * f + 0.12 ) / length( modelMatrix[ 2 ].xyz ); }`);
         }
       };
-      o.customProgramCacheKey = () => [!!o.lightMap, m.kumas, m.ruzgar, m.kir, m.alpha < 1, AD].join();
+      o.customProgramCacheKey = () => [!!o.lightMap, m.kumas, m.ruzgar, m.kir, m.alpha < 1, !!m.a, isikli, AD].join();
     }
     if (m.cift) o.side = THREE.DoubleSide;
     if (m.alpha < 1) { o.transparent = true; o.opacity = m.alpha; o.depthWrite = false; }
@@ -104,12 +123,22 @@ export async function build(THREE, opts) {
     if (d) { d.position.copy(p); d.quaternion.copy(q); }
     for (const e of m.kay) { _v.copy(e.p).applyMatrix4(_m); const a = e.o[e.k]; a[0] = _v.x; a[1] = _v.y; a[2] = _v.z; if (e.q) { _q2.copy(q).multiply(e.q); const b = e.o.q || (e.o.q = [0, 0, 0, 1]); b[0] = _q2.x; b[1] = _q2.y; b[2] = _q2.z; b[3] = _q2.w; } }
   }
+  // kayıp düğmeler: oyun, toplananı adından bulup gizler
+  const pickups = (veri.ek?.pickups || []).map(([ad, p], i) => ({ id: 'dugme_' + i, p: [...p], ad })), donen = [];
+  if (pickups.length) {
+    const sed = [[0, -.07], [.4, -.07], [.45, -.02], [.45, .05], [.4, .1], [.34, .09], [.29, .03], [0, .02]].map(([x, y]) => new THREE.Vector2(x, y)), gv = new THREE.LatheGeometry(sed, 40), dl = new THREE.CylinderGeometry(.06, .06, .15, 12), ip = new THREE.TorusGeometry(.1, .022, 6, 16, Math.PI), koyu = new THREE.MeshStandardMaterial({ color: '#2c1d18', roughness: .8 }), sac = new THREE.MeshStandardMaterial({ color: '#f3e6cf', roughness: .9 }); cop.push(gv, dl, ip, koyu, sac);
+    pickups.forEach((k, i) => {
+      const renk = ['#ff6a4d', '#f2b01e', '#1f9aa0', '#e85a8a', '#7ab648'][i % 5], m = new THREE.MeshPhysicalMaterial({ color: renk, roughness: .28, clearcoat: .7, clearcoatRoughness: .15, emissive: renk, emissiveIntensity: .22, side: THREE.DoubleSide }), o = new THREE.Group(), g = new THREE.Group(); cop.push(m);
+      g.add(new THREE.Mesh(gv, m)); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const d = new THREE.Mesh(dl, koyu); d.position.set(a * .1, -.018, b * .1); g.add(d); } for (const a of [-1, 1]) { const d = new THREE.Mesh(ip, sac); d.position.set(a * .1, .05, 0); d.rotation.y = Math.PI / 2; g.add(d); }
+      g.rotation.x = 1.25; g.traverse(q => { if (q.isMesh) q.castShadow = true; }); o.name = k.id; o.position.set(...k.p); o.add(g); group.add(o); donen.push(o);
+    });
+  }
   const api = { THREE, group, dugum, mv, koy, zi, gi, ci, uZaman, uGuc, veri, mats, cop, sun, _v, _q };
   const ozel = await kur(api);
-  function update(dt, t) { uZaman.value = t; ozel(dt, t); }
+  function update(dt, t) { uZaman.value = t; ozel(dt, t); donen.forEach((o, i) => { o.rotation.y = t * 1.1 + i; o.position.y = pickups[i].p[1] + Math.sin(t * 1.7 + i * 1.3) * .07; }); }
   update(0, 0);
   const env = { background: veri.env.background ? new THREE.Color(veri.env.background) : gok || cevre, fog: veri.env.fog ? new THREE.Fog(veri.env.fog[0], veri.env.fog[1], veri.env.fog[2]) : null, exposure: veri.env.exposure, environment: cevre, environmentIntensity: veri.env.yogunluk * veri.cevreGuc * (veri.env.dolayli || 1) };
-  return { group, colliders, grabs, zones, movers: veri.movers.map(({ id, colliderIds, grabIds, zoneIds }) => ({ id, colliderIds, grabIds, zoneIds })),
+  return { group, colliders, grabs, zones, pickups, movers: veri.movers.map(({ id, colliderIds, grabIds, zoneIds }) => ({ id, colliderIds, grabIds, zoneIds })),
     spawns: veri.spawns, checkpoints: veri.checkpoints, goal: veri.goal, killY: veri.killY, bounds: veri.bounds, env, sun, sesler: veri.sesler, kisimlar: veri.kisimlar, rota: veri.rota, intro: veri.intro, update,
     dispose() { for (const c of cop) { c.dispose?.(); if (c.isTexture && c.image?.close) c.image.close(); } sun.shadow.map?.dispose(); group.removeFromParent(); } };
 }

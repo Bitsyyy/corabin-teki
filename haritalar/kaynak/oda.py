@@ -9,10 +9,10 @@ def malz2():
     m('parke2','#ffffff','wood_floor',.045,.36,nor=.8,kay=0); m('ceviz','#f0d2b0','oak_veneer_01',.13,.42,nor=.7); m('ceviz_koyu','#c79a72','oak_veneer_01',.13,.45,nor=.7); m('ic_ahsap','#e9cfa2','plywood',.12,.8)
     m('kilim','#ffffff','kilim',.06,.95,ntex='rough_linen',nor=1.2,kay=0); m('hali_puskul','#f1dfb8','rough_linen',.5,.95,cift=1)
     m('yatak_kilif','#efe3cf','gingham_check',.5,.9,ntex='waffle_pique_cotton'); K_['yatak_kilif'].update(tex='waffle_pique_cotton')
-    m('toz','#c9c0b4','curly_teddy_natural',.35,1,nor=1.8,kir=.3); m('toz_tel','#d6cdbf',None,rough=1,cift=1,kir=0); m('toz_pembe','#d3b3a8','curly_teddy_natural',.35,1,nor=1.8,kir=.3)
-    for a in ('kt_ceza','ks_ceza','kt_ans','ks_ans','kt_kara','ks_kara','ks_su','kup_c','kup_o','kup_r','kup_a','kup_p','kurabiye','adimsan','supurx','kart','tablo','saat'): m(a,'#ffffff',a,fit=1,rough=.5,pof=1)
+    m('toz','#c9c0b4','curly_teddy_natural',.35,1,nor=1.8,kir=.3); m('toz_tel','#d6cdbf',None,rough=1,cift=1,kir=0); m('hav','#fff4e2',None,rough=1,cift=1,kir=0); m('toz_pembe','#d3b3a8','curly_teddy_natural',.35,1,nor=1.8,kir=.3)
+    for a in ('kt_ceza','ks_ceza','kt_ans','ks_ans','kt_kara','ks_kara','ks_su','kup_c','kup_o','kup_r','kup_a','kup_p','kurabiye','adimsan','supurx','kart','tablo','saat','dantel'): m(a,'#ffffff',a,fit=1,rough=.5,pof=1)
     m('kurabiye_yan','#ffffff','kurabiye_yan',.05,.35,metal=.3,fit=1,tu=3); m('kitap1','#7a2f3a','rough_linen',.4,.7); m('kitap2','#2f6f78','rough_linen',.4,.7); m('kitap3','#e2a93b','rough_linen',.4,.7); m('kitap4','#4d7c57','rough_linen',.4,.7); m('sayfa','#f0e4c8','oak_veneer_01',.35,.95); K_['sayfa']['don']=1
-    m('karton','#b98a5a','plywood',.25,.9,nor=.4); m('karton_kir','#c8443a',None,rough=.6); m('lastik','#e2725b',None,rough=.45); m('lastik_koyu','#2a2a2d',None,rough=.7); m('deri','#8a4f2c','beige_wall_001',.5,.45,nor=1.2); m('deri_acik','#d9a868','beige_wall_001',.5,.5,nor=1.2)
+    m('karton','#b98a5a','plywood',.25,.9,nor=.4); m('karton_kir','#c8443a',None,rough=.6); m('lastik','#e2725b',None,rough=.45); m('lastik_koyu','#2a2a2d',None,rough=.7); m('deri','#8a4f2c',None,rough=.45); m('deri_acik','#d9a868',None,rough=.5)
     m('kup_ahsap','#ecd3a3','oak_veneer_01',.2,.6); m('kalem_sari','#efb22e',None,rough=.35); m('kalem_pembe','#e88a8f',None,rough=.7); m('kursun','#3a3a40',None,rough=.4); m('supur_beyaz','#f1efe8',None,rough=.25,kir=.35); m('supur_koyu','#2c2f36',None,rough=.35)
     m('altin','#e0b252',None,rough=.25,metal=.9); m('misket1','#5fc0b2',None,rough=.05,alpha=.75); m('misket2','#e88a4a',None,rough=.05,alpha=.75); m('terlik','#e8867a','curly_teddy_natural',.4,1,nor=1.6,cift=1); m('terlik2','#fbf0e0','curly_teddy_natural',.45,1,nor=1.8)
     m('isik_sicak','#ffd08a',None,emis=2.2,isik=14); m('isik_led','#7dffb0',None,emis=2.4,isik=8); m('isik_kirmizi','#ff5a3c',None,emis=2.4,isik=6); m('radyator','#f3eee2',None,rough=.35); m('gunbatimi','#ffc07a','gunbatimi',fit=1,emis=1.15,isik=.0,golge=0,fog=0)
@@ -72,6 +72,7 @@ def yatak(ortulu=True):
         else: d=abs(s)-e; z=math.copysign(e+.75+.45*min(1,d/3)*math.sin(x*1.05+math.copysign(1,s))+.3*min(1,d/4)*math.sin(x*2.3),s); y=18.3-d
         return (x,y,z)
     grid(yor,90,76,'basma2',uvk=(33*.11,47*.11),hem=.16,hemm='orgu3',flip=True) if ortulu else None
+    if ortulu: [cbox((-4.5,13.2,sz*14.15),(16.4,5.1,.4),'cloth') for sz in (-1,1)]
     for sz in (-1,1):   # püskül
         for i in range(66):
             x=-20.7+i*.5; z=sz*(13.95+.45*math.sin(x*1.05+sz)+.3*math.sin(x*2.3)); toplu('hali_puskul',[(x-.09,8.0,z),(x+.09,8.0,z),(x+.13,6.7,z),(x-.13,6.7,z),(x,7.4,z+.1)],[(0,1,2,3),(3,2,1,0)])
@@ -83,19 +84,19 @@ def komodin(x=31,z=-12.5,lamba=True):
         for sx in (-1,1):
             for sz in (-1,1): lathe([(.4,0),(.55,.3),(.8,2.2)],'ceviz_koyu',c=(sx*5.6,0,sz*4.8),n=12)
         for y in (6,12): rbox((0,y,5.85),(11,5,.35),'ceviz_koyu',b=.15); ball((0,y,6.5),.55,'altin'); 
-        cbox((0,8.4,0),(6.6,8.4,5.9),'wood'); 
+        cbox((0,8.4,0),(6.6,8.4,6.0),'wood'); cbox((0,16.42,0),(7.1,.44,6.3),'wood'); 
         if lamba:
             lathe([(0,16.85),(2.3,16.85),(2.4,17.2),(1.0,17.9),(.6,19),(1.5,21),(1.7,22.4),(.8,24),(.35,25),(.35,27)],'boya_mavi',c=(3.2,0,-2.6),n=28); lathe([(4.1,24.6),(2.5,31)],'abajur',c=(3.2,0,-2.6),n=36,sharp=180); lathe([(2.5,31),(4.1,24.6)],'abajur',c=(3.2,0,-2.6),n=36,sharp=180); yigin([(2.4,16.85),(2.4,17.25),(1.0,17.9),(.6,19),(1.5,21),(1.7,22.4),(.8,24),(.35,25)],'tile',(3.2,0,-2.6),adim=.45); ccyl((3.2,27.8,-2.6),3.4,3.2,'cloth')
 SX,SW,SH,SD=50.2,36,42,14   # dolap merkezi x, eni (z), boyu, derinliği
 SZ=8
 ROW=[(4.0,7.6),(12.0,7.2),(19.6,6.8),(26.8,6.4),(33.6,6.0)]   # (alt y, boy) çekmece katları
-def cek_yuz(w,h,kulp=2,m='ceviz_koyu'):
+def cek_yuz(w,h,kulp=2,m='ceviz_koyu',col=0):
     """çekmece ön yüzü: merkez, +Z dışarı"""
     rbox((0,0,0),(w,h,.8),'ceviz',b=.16); rbox((0,0,.35),(w-1.8,h-1.8,.3),m,b=.14)
     for i in range(kulp):
-        x=(i-(kulp-1)/2)*w*.5
+        x=(i-(kulp-1)/2)*w*.5; col and cbox((x,-.35,1.1),(1.5,.78,.62),'metal')
         for s in (-1,1): lathe([(.55,0),(.5,.2),(.22,.3),(.2,.8)],'altin',c=(x+s*1.25,.2,.45),r=(90,0,0),n=14)
-        tube(smoothpath([(x-1.25,.2,1.2),(x-1.15,-.55,1.45),(x,-.95,1.55),(x+1.15,-.55,1.45),(x+1.25,.2,1.2)],5),.2,'altin',n=8)
+        tube(smoothpath([(x-1.25,.2,1.2),(x-1.15,-.55,1.45),(x,-.95,1.55),(x+1.15,-.55,1.45),(x+1.25,.2,1.2)],9),.2,'altin',n=10)
 def dolap(kapali=True,govde=True):
     """ön yüz -x'e bakar"""
     K=kit.K

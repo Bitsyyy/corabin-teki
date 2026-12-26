@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { S, Dunya, yeniCorap, bosTus, adim, konum, sapanHiz, animAdi, tutYer, capali, mesafe, NRM } from './fizik.js';
 import { Tuslar, kolSayisi } from './tus.js';
 import { Ag } from './ag.js';
-import { lastikYap } from './lastik.js'; import { Ip } from './ip.js';
+import { eklerKur } from './ekler.js'; import { lastikYap } from './lastik.js'; import { Ip } from './ip.js';
 import { harita, createSock, KARAKTERLER, createUI, createAudio, yukle, SES_TABAN } from './parcalar.js';
 
 const kis = (v, a, b) => v < a ? a : v > b ? b : v, V = a => new THREE.Vector3(a[0], a[1], a[2]);
@@ -26,7 +26,7 @@ let duruyor = false, yukleniyor = 0;
 
 // ---------- bölüm kurma
 async function basla({ chapter, mode, tur }, uzaktan = false) {
-  const sira = ++yukleniyor; bitir(); ui.loading?.(0.02); if (mode === 'online' && !uzaktan) { if (!ag.ev) return; tur = ++ag.tur; ag.yolla({ t: 'basla', b: chapter, r: tur }); } if (uzaktan) ag.fark = null;
+  const sira = ++yukleniyor; bitir(); ui.loading?.(0.02); if (mode === 'online' && !uzaktan) { if (!ag.ev) return; tur = ++ag.tur; ag.yolla({ t: 'basla', b: chapter, r: tur }); } if (uzaktan) ag.fark = null; if (mode === 'online') ag.bekle = performance.now() + 30000; // yüklenirken sayfa donar, ortak bu sürede koptu sayılmaz
   const yapici = harita(chapter), m = await yapici(THREE, { yukle, eklenti, renderer, quality: ayar.quality, ilerleme: v => sira === yukleniyor && ui.loading?.(.05 + .8 * v) });
   if (sira !== yukleniyor) return m.dispose?.();
   const sahne = new THREE.Scene(); sahne.add(m.group); const e = m.env || {}; if (!e.environment && e.makeEnvironment) { const r = e.makeEnvironment(renderer); e.environment = r?.texture || r; } sahne.background = e.background || null; sahne.fog = e.fog || null; if (e.environment) { sahne.environment = e.environment; sahne.environmentIntensity = e.environmentIntensity ?? 1; } renderer.toneMappingExposure = e.exposure ?? 1;
@@ -37,11 +37,12 @@ async function basla({ chapter, mode, tur }, uzaktan = false) {
   B = { ad: chapter, mod: mode, tur, m, D, sahne, c, k, lastik, yol, aktif: mode === 'online' ? (ag.ev ? 0 : 1) : 0, sure: 0, dusus: 0, top: new Set(), cp: 0, bitti: 0, birik: 0, kam: [kamera(), kamera()], nis: nisan(sahne), ip: ipucu(sahne), don: [], ses: [], uzakT: 0, uz: null, adimS: [0, 0] };
   surumY.style.display = 'none'; c.forEach((b, i) => { const s = m.spawns[i] || m.spawns[0]; konum(b, s.p, s.yaw); }); B.kam.forEach((q, i) => { q.yaw = m.spawns[i]?.yaw ?? m.spawns[0].yaw ?? 0; q.p.copy(V(c[i].p)); });
   for (const l of m.loops || m.sesler || []) { const n = l.name || l.id; if (['tente', 'yay', 'cekmece'].includes(n)) continue; try { B.ses.push(ses.loop(n, { pos: l.p })); } catch { /* bilinmeyen ses */ } } try { B.ses.push(ses.loop('room', {})); } catch { /* */ } B.gerS = ses.loop('elastic_stretch', {}); B.gerS?.set?.({ tension: 0, volume: 0 }); ses.music(MUZIK[chapter] || 'laundry');
-  while (m.checkpoints?.[B.cp] && kutuda(m.checkpoints[B.cp], m.spawns[0].p)) B.cp++; B.kam.forEach(q => { q.k.far = m.env?.far || 400; q.k.updateProjectionMatrix(); }); if (m.intro) B.kam.forEach(q => { q.giris = 3; }); renderer.compile?.(sahne, B.kam[0].k); duruyor = false; ui.loading?.(1); tus.ac(true); if (uzaktan) ag.yolla({ t: 'hazir', r: tur });
+  B.ek = eklerKur({ THREE, eklenti, renderer, sahne, m, D, c, k, lastik, yol, ses, ui, ad: chapter, mod: () => B?.mod, aktif: () => B?.aktif, kuran: () => B?.mod !== 'online' || !!ag.ev, yolla: x => { if (B?.mod === 'online') oyunYolla({ t: 'ek', ...x }); }, olay: (i, a) => olay(c[i], i, a), don: () => noktayaDon(), cp: () => B?.cp, ayar: () => ayar, kam: () => B?.kam, dene: SINAMA }, SINAMA && window.__ekler || undefined);
+  while (m.checkpoints?.[B.cp] && kutuda(m.checkpoints[B.cp], m.spawns[0].p)) B.cp++; B.kam.forEach(q => { q.k.far = m.env?.far || 400; q.k.updateProjectionMatrix(); }); if (m.intro) B.kam.forEach(q => { q.giris = 3; }); ui.runStart?.({ chapter, mode, map: m, scene: sahne, elastic: lastik, found: B.top }); renderer.compile?.(sahne, B.kam[0].k); duruyor = false; ui.loading?.(1); tus.ac(true); if (uzaktan) ag.yolla({ t: 'hazir', r: tur });
 }
-function bitir() { if (!B) return; surumY.style.display = ''; for (const s of B.ses) s?.stop?.(); B.gerS?.stop?.(); B.k.forEach(k => k.dispose()); B.lastik.dispose(); B.m.dispose?.(); B = null; tus.ac(false); }
+function bitir() { if (!B) return; B.ek?.at(); surumY.style.display = ''; for (const s of B.ses) s?.stop?.(); B.gerS?.stop?.(); B.k.forEach(k => k.dispose()); B.lastik.dispose(); B.m.dispose?.(); B = null; tus.ac(false); }
 const secim = () => { const s = ui.selection || [], v = i => { const K = KARAKTERLER[i % KARAKTERLER.length]; return { karakter: K.k, renk: K.renk?.[i % (K.renk?.length || 1)] }; }; if (B0.online && ag.sec) { const b = s[0] || v(0), o = ag.sec; return ag.ev ? [b, o] : [o, b]; } return [s[0] || v(0), s[1] || v(1)]; };
-const B0 = { online: false };
+const B0 = { online: false }, SINAMA = new URLSearchParams(location.search).has('dene');
 
 // menüde sürüm numarası: iki kişi karşılaştırabilsin
 const surumY = document.createElement('div'); surumY.textContent = 'Sürüm ' + SURUM; surumY.style.cssText = 'position:fixed;right:14px;top:10px;z-index:50;font:600 13px system-ui;color:#fff3d6;opacity:.75;text-shadow:0 1px 3px #000a;pointer-events:none'; document.body.append(surumY);
@@ -58,24 +59,27 @@ const ag = new Ag({
     else if (m.t === 'basla' && !ag.ev && BOLUM.includes(m.b)) basla({ chapter: m.b, mode: 'online', tur: m.r }, true);
     else if (m.t === 'cik' && !ag.ev) { yukleniyor++; bitir(); ui.show?.('lobby'); }
     else if (!B || B.mod !== 'online' || m.r !== B.tur) return; // önceki bölümden kalan ileti
-    else if (m.t === 'hazir') { if (B.cp) oyunYolla({ t: 'cp', n: B.cp }); if (B.bitti) oyunYolla({ t: 'bitti' }); }
-    else if (m.t === 'd') uzakAl(m.d);
+    else if (m.t === 'hazir') { if (B.cp) oyunYolla({ t: 'cp', n: B.cp }); if (B.bitti) oyunYolla({ t: 'bitti' }); B.ek.hepsi(); }
+    else if (m.t === 'd') uzakAl(m.d); else if (m.t === 'ek') B.ek?.al(m);
     else if (m.t === 'o') for (const x of m.o) olay(B.c[1 - B.aktif], 1 - B.aktif, x, true);
     else if (m.t === 'cp') cpKur(m.n, true); else if (m.t === 'bitti') kazan(true); else if (m.t === 'don') noktayaDon(true);
   },
 });
 ag.tur = 0; const oyunYolla = m => ag.yolla({ ...m, r: B.tur });
 ag.zaman = () => ag.ev || ag.fark == null ? 0 : ag.fark;
-function yollaDurum() { const b = B.c[B.aktif], y = v => Math.round(v * 1000) / 1000; oyunYolla({ t: 'd', d: [b.p.map(y), b.v.map(y), y(b.yaw), y(b.w), (b.yer ? 1 : 0) | (b.tut ? 2 : 0) | (b.tut?.g ? 4 : 0) | (b.topla ? 8 : 0) | (b.sers ? 16 : 0) | (b.ucus > 0 ? 32 : 0), y(b.sapan), b.tut?.g ? b.tut.g.id : 0, y(b.tut?.s || 0), B.sira = (B.sira || 0) + 1] }); }
-function uzakAl(d) { const b = B.c[1 - B.aktif]; if (!Array.isArray(d) || d[8] <= (B.uzS || 0)) return; B.uzS = d[8]; b.uz = true; B.uz = { p: d[0], v: d[1], t: performance.now() }; b.v = d[1]; b.yawH = d[2]; b.w = d[3]; const f = d[4]; b.yer = !!(f & 1); const g = f & 4 ? B.D.G.find(x => x.id === d[6]) : null; b.tut = f & 2 ? { g, s: d[7] } : null; b.topla = f & 8 ? .5 : 0; b.sers = f & 16 ? .2 : 0; b.ucus = f & 32 ? .5 : 0; b.sapan = d[5]; }
+function yollaDurum() { const b = B.c[B.aktif], y = v => Math.round(v * 1000) / 1000; oyunYolla({ t: 'd', d: [b.p.map(y), b.v.map(y), y(b.yaw), y(b.w), (b.yer ? 1 : 0) | (b.tut ? 2 : 0) | (b.tut?.g ? 4 : 0) | (b.topla ? 8 : 0) | (b.sers ? 16 : 0) | (b.ucus > 0 ? 32 : 0), y(b.sapan), b.tut?.g ? b.tut.g.id : 0, y(b.tut?.s || 0), B.sira = (B.sira || 0) + 1, b.uzan ? b.uzan.g.id : 0, y(b.uzan?.s || 0)] }); }
+function uzakAl(d) { const b = B.c[1 - B.aktif]; if (!Array.isArray(d) || d[8] <= (B.uzS || 0)) return; B.uzS = d[8]; if (B.uzDon) { const q = B.uzDon.p; if (performance.now() < B.uzDon.t && Math.hypot(d[0][0] - q[0], d[0][1] - q[1], d[0][2] - q[2]) > 4) return; B.uzDon = null; } /* dönüşten önce yola çıkmış eski konum lastiği geremez */ b.uz = true; B.uz = { p: d[0], v: d[1], t: performance.now() }; b.v = d[1]; b.yawH = d[2]; b.w = d[3]; const f = d[4]; b.yer = !!(f & 1); const g = f & 4 ? B.D.G.find(x => x.id === d[6]) : null; b.tut = f & 2 ? { g, s: d[7] } : null; b.topla = f & 8 ? .5 : 0; b.sers = f & 16 ? .2 : 0; b.ucus = f & 32 ? .5 : 0; b.sapan = d[5]; const uz = d[9] ? B.D.G.find(x => x.id === d[9]) : null; b.uzan = uz ? { g: uz, s: d[10] } : null; }
 function uzakAdim(b, dt) { const u = B.uz; if (!u) return; const e = Math.min(.18, (performance.now() - u.t) / 1000 + ag.rtt / 2000), h = [0, 1, 2].map(i => u.p[i] + u.v[i] * e - (i === 1 && !b.yer && !b.tut && !b.topla ? S.G * e * e / 2 : 0)), m = Math.hypot(h[0] - b.p[0], h[1] - b.p[1], h[2] - b.p[2]), k = m > 6 ? 1 : 1 - Math.exp(-dt * 18); for (let i = 0; i < 3; i++) b.p[i] += (h[i] - b.p[i]) * k; const f = Math.atan2(Math.sin(b.yawH - b.yaw), Math.cos(b.yawH - b.yaw)); b.yaw += f * Math.min(1, dt * 14); const o = B.c[B.aktif]; b.mes = Math.hypot(o.p[0] - b.p[0], o.p[1] - b.p[1], o.p[2] - b.p[2]); b.kon = Math.max(0, b.kon - dt); }
 
 // ---------- bölüm akışı
-function cpKur(n, sessiz) { if (!B || n <= B.cp) return; B.cp = n; ses.play('checkpoint', {}); ui.checkpoint?.(); if (!sessiz) oyunYolla({ t: 'cp', n }); }
+function cpKur(n, sessiz) { if (!B || n <= B.cp) return; B.cp = n; B.yerde = false; B.ek?.cp(n); ses.play('checkpoint', {}); ui.checkpoint?.(); if (!sessiz) oyunYolla({ t: 'cp', n }); }
 const dogus = i => { const s = B.cp ? B.m.checkpoints[B.cp - 1].spawns : B.m.spawns; return s[i] || s[0]; };
 function dogur(i) { const b = B.c[i], s = dogus(i); konum(b, s.p, s.yaw); b.dus = 0; b.w *= .5; B.kam[i].yaw = s.yaw ?? B.kam[i].yaw; ses.play('respawn', { pos: s.p }); }
-function noktayaDon(uzaktan) { if (!B || B.bitti) return; B.c.forEach((_, i) => { if (!B.c[i].uz) dogur(i); }); if (!uzaktan) oyunYolla({ t: 'don' }); }
-function kazan(uzaktan) { if (!B || B.bitti) return; B.bitti = .001; B.c.forEach(b => { b.kazandi = true; }); if (!uzaktan) oyunYolla({ t: 'bitti' }); }
+const CEZA = 5; // düşmenin bedeli: saate eklenen saniye
+function dusus() { if (B.bitti) return; B.dusus++; B.sure += CEZA; ui.toast?.(`Düştün! +${CEZA} saniye`); }
+// geri dönmek de düşüştür; yere düştükten sonra dönülürse ikinci kez sayılmaz
+function noktayaDon(uzaktan) { if (!B || B.bitti) return; if (!B.yerde) dusus(); B.yerde = false; B.ek.don(); B.c.forEach((b, i) => { if (!b.uz) return dogur(i); const d = dogus(i); konum(b, d.p, d.yaw); B.uz = null; B.uzDon = { p: d.p, t: performance.now() + 900 }; }); if (!uzaktan) oyunYolla({ t: 'don' }); }
+function kazan(uzaktan) { if (!B || B.bitti) return; B.bitti = .001; B.ek.bitti(); B.c.forEach(b => { b.kazandi = true; }); if (!uzaktan) oyunYolla({ t: 'bitti' }); }
 const kutuda = (z, p) => Math.abs(p[0] - z.c[0]) <= z.h[0] + .2 && Math.abs(p[1] + .5 - z.c[1]) <= z.h[1] + .5 && Math.abs(p[2] - z.c[2]) <= z.h[2] + .2;
 
 const SESLER = { zipla: ['jump', .6], tuttu: ['grab', .8], birakti: ['release', .5], topla: ['release', .7], vardi: ['grab', .7], islandi: ['get_wet', 1], kurudu: ['get_dry', 1], carpti: ['sock_scared', .9], carpma: ['land_hard', .7], yay: ['twang', .9], dustu: ['fall_out', .9], germe: ['sock_effort', .6] };
@@ -83,7 +87,7 @@ function olay(b, i, a, uzaktan) {
   const pos = b.p; if (a === 'firladi') { ses.play(b.w > .5 ? 'launch_wet' : 'launch_dry', { pos }); ses.play('twang', { pos, rate: 1 - b.w * .3 }); B.lastik.cal(1.3); if (Math.random() < .5) ses.play('sock_happy', { pos, volume: .7 }); B.kam[i].sar = ayar.shake ? .25 : 0; toz(b.p, 8); }
   else if (a === 'kondu') { ses.play(b.w > .5 ? 'land_wet' : b.konH > 11 ? 'land_hard' : 'land_soft', { pos, volume: kis((b.konH || 6) / 14, .25, 1) }); if (b.konH > 7) toz(b.p, 5); }
   else if (SESLER[a]) ses.play(SESLER[a][0], { pos, volume: SESLER[a][1] });
-  if (a === 'dustu' && !uzaktan) { B.dusus++; dogur(i); }
+  B.ek.olay(i, a, uzaktan); if (a === 'dustu' || a === 'yuvarlandi') dusus(); if (a === 'yuvarlandi') B.yerde = true; if (a === 'dustu' && !uzaktan) dogur(i);
 }
 // ---------- toz ve su damlası
 const parca = []; let pOrtak = null;
@@ -130,17 +134,23 @@ function girdi(ham, q, dt) { // ham tuş -> kameraya göre dünya yönü ve niş
 
 // ---------- ana döngü
 const bag = b => [b.p[0], b.p[1] + (b.tut?.g ? .3 : .36), b.p[2]]; // lastiğin çoraba bağlandığı yer
+// Yere yuvarlanma da düşüştür: son tutunduğu ya da bastığı yerden 3,5 birimden fazla inip sıradaki noktanın çok altında kalırsa sayılır
+function dususBak(b) {
+  if (B.bitti || b.dus) { b.destek = undefined; return; } if (!b.yer && !b.tut) return;
+  const k = B.m.checkpoints?.[B.cp], sira = k ? k.spawns[0].p[1] : B.m.goal.c[1]; const s = B.m.checkpoints?.[B.cp - 1]; // yeni varılan kayıt yerine inmek düşüş değil
+  if (b.destek - b.p[1] > 3.5 && b.p[1] < sira - 3 && !(s && kutuda(s, b.p))) { b.olay.push('yuvarlandi'); if (SINAMA) console.log('DÜŞÜŞ', b.no, b.destek.toFixed(1), b.p.map(v => v.toFixed(1)).join(), 'cp', B.cp, B.sure.toFixed(1)); } b.destek = b.p[1];
+}
 function oyunAdim(dt) {
   const mod = B.mod, kol = kolSayisi(), G = B.g = [bosTus(), bosTus()], [fx, fy] = tus.fare(), kk = .0022 * ayar.sensitivity;
   const bak = i => { const q = B.kam[i]; q.yaw -= fx * kk; q.pit = kis(q.pit - fy * kk * (ayar.invertY ? -1 : 1), -1.25, 1.1); };
-  if (B.bitti) { /* girdi yok */ }
+  if (B.bitti || B.ek.kilit()) { /* girdi yok */ }
   else if (mod === 'local') { bak(0); const h0 = tus.oku(0, kol.length > 1 ? kol[0] : -1, true), h1 = tus.oku(1, kol.length ? kol.at(-1) : -1, false); G[0] = girdi(h0, B.kam[0], dt); G[1] = girdi(h1, B.kam[1], dt); const q = B.kam[1]; if (kol.length === 0) { if (h1.x && !h1.sapan) q.yaw -= h1.x * dt * 1.5; if (h1.sapan) { q.yaw -= h1.x * dt * 1.6; q.pit = kis(q.pit + h1.y * dt * .9, -.7, .8); } else q.pit += (-.33 - q.pit) * Math.min(1, dt * 1.5); } if (h0.don || h1.don) noktayaDon(); if (h1.dur || h0.dur) dur(); }
   else { const i = B.aktif; bak(i); const h = tus.oku(0, kol.length ? kol[0] : -1, true); if (h.dur) return dur(); if (h.don) noktayaDon(); if (h.gec && mod === 'solo') { const y = 1 - i; B.kam[y].yaw = B.kam[i].yaw; B.kam[y].pit = B.kam[i].pit; B.kam[y].p.copy(B.kam[i].p); B.kam[y].u = B.kam[i].u; B.kam[y].giris = 0; B.aktif = y; ses.play('ui_move', {}); } G[B.aktif] = girdi(h, B.kam[B.aktif], dt); if (mod === 'solo') G[1 - B.aktif].tut = true; }
   tus.son(); B.birik = Math.min(.1, B.birik + dt); let ilk = true;
-  while (B && B.birik >= S.ADIM) { B.birik -= S.ADIM; B.D.adim(S.ADIM); for (let i = 0; i < 2; i++) { const b = B.c[i]; if (b.uz) { uzakAdim(b, S.ADIM); continue; } if (!ilk) G[i].zip = false; adim(b, B.c[1 - i], G[i], B.D, S.ADIM); if (b.olay.length) { const l = b.olay.splice(0); if (mod === 'online') oyunYolla({ t: 'o', o: l }); for (const a of l) olay(b, i, a); } } if (B) B.yol.adim(bag(B.c[0]), bag(B.c[1]), B.D, S.ADIM); ilk = false; }
+  while (B && B.birik >= S.ADIM) { B.birik -= S.ADIM; B.D.adim(S.ADIM); for (let i = 0; i < 2; i++) { const b = B.c[i]; if (b.uz) { uzakAdim(b, S.ADIM); continue; } if (!ilk) G[i].zip = false; if (!B.ek.once(i, G[i], S.ADIM)) adim(b, B.c[1 - i], G[i], B.D, S.ADIM); dususBak(b); if (b.olay.length) { const l = b.olay.splice(0); if (mod === 'online') oyunYolla({ t: 'o', o: l }); for (const a of l) olay(b, i, a); } } if (B) B.ek.adim(S.ADIM); if (B) B.yol.adim(bag(B.c[0]), bag(B.c[1]), B.D, S.ADIM); ilk = false; }
   if (mod === 'online' && (B.uzakT += dt) > 1 / 30) { B.uzakT = 0; yollaDurum(); }
-  for (const q of B.m.pickups || []) if (!B.top.has(q.id) && B.c.some(b => Math.hypot(b.p[0] - q.p[0], b.p[1] + .5 - q.p[1], b.p[2] - q.p[2]) < 1)) { B.top.add(q.id); const o = B.m.group.getObjectByName(q.id); if (o) o.visible = false; ses.play('unlock', { pos: q.p }); ui.toast?.(`Kayıp düğme: ${B.top.size} / ${B.m.pickups.length}`); }
-  if (!B.bitti) { B.sure += dt; (B.m.checkpoints || []).forEach((k, n) => { if (n >= B.cp && B.c.some(b => !b.uz && b.yer && kutuda(k, b.p))) cpKur(n + 1); }); if (B.c.every(b => kutuda(B.m.goal, b.p) && (b.yer || b.tut))) { if (mod !== 'online' || ag.ev) kazan(); } }
+  for (const q of B.m.pickups || []) if (!B.top.has(q.id) && B.c.some(b => Math.hypot(b.p[0] - q.p[0], b.p[1] + .5 - q.p[1], b.p[2] - q.p[2]) < 1)) { B.top.add(q.id); const o = B.m.group.getObjectByName(q.id); if (o) o.visible = false; ses.play('unlock', { pos: q.p }); ui.pickup ? ui.pickup(q.id) : ui.toast?.(`Kayıp düğme: ${B.top.size} / ${B.m.pickups.length}`); }
+  if (!B.bitti) { if (!B.ek.kilit()) B.sure += dt; (B.m.checkpoints || []).forEach((k, n) => { if (n >= B.cp && (!k.onceki || B.m.checkpoints.findIndex(q => q.id === k.onceki) < B.cp) && (!k.acik || B.D.durum[k.acik] >= .5) && B.c.some(b => !b.uz && b.yer && kutuda(k, b.p))) cpKur(n + 1); }); if (B.c.every(b => kutuda(B.m.goal, b.p) && (b.yer || b.tut))) { if (mod !== 'online' || ag.ev) kazan(); } }
   else if ((B.bitti += dt) > 3.2 && !B.gosterildi) { B.gosterildi = true; tus.ac(false); ui.finish?.({ chapter: B.ad, time: B.sure, falls: B.dusus }); }
 }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
@@ -165,17 +175,17 @@ function ciz(dt) {
   const c = B.c, m = B.m; c.forEach((b, i) => {
     const o = c[1 - i], k = B.k[i], d = Math.max(.001, b.mes || 1), t = kis((d - S.RAHAT) / (S.GERME - S.RAHAT), b.sapan ? .4 + .6 * b.sapan : 0, 1); k.group.position.set(b.p[0], b.p[1], b.p[2]); k.group.rotation.y = b.yaw; let gr = null; if (b.tut?.g) gr = V(tutYer(b.tut.g, 0, 0, 0, b.tut.s)); else if (b.tut) gr = new THREE.Vector3(b.p[0], b.p[1], b.p[2]);
     const pull = new THREE.Vector3(o.p[0] - b.p[0], o.p[1] - b.p[1], o.p[2] - b.p[2]).multiplyScalar(t / d);
-    k.update(dt, { anim: animAdi(b, o), velocity: V(b.v), grounded: b.yer, normal: b.n, collide: (x, y, z, r) => dayan(B.D, b, o, x, y, z, r), wet: b.w, pull, grip: gr, look: b.sapan && B.g?.[i] ? V(b.p).addScaledVector(V(B.g[i].yon), 6) : d < 9 ? new THREE.Vector3(o.p[0], o.p[1] + .7, o.p[2]) : null, expression: b.kazandi ? 'happy' : b.sers || b.v[1] < -13 ? 'scared' : b.sapan || b.tut && t > .5 ? 'effort' : b.ucus > 0 ? 'happy' : 'normal' });
+    k.update(dt, B.ek.poz(i, { anim: animAdi(b, o), velocity: V(b.v), grounded: b.yer, normal: b.n, collide: (x, y, z, r) => dayan(B.D, b, o, x, y, z, r), wet: b.w, pull, grip: gr, hold: b.tut?.g ? { kind: b.tut.g.kind, n: b.tut.g.n } : null, reach: b.uzan && !b.tut ? V(tutYer(b.uzan.g, 0, 0, 0, b.uzan.s)) : null, look: b.sapan && B.g?.[i] ? V(b.p).addScaledVector(V(B.g[i].yon), 6) : d < 9 ? new THREE.Vector3(o.p[0], o.p[1] + .7, o.p[2]) : null, expression: b.kazandi ? 'happy' : b.sers || b.v[1] < -13 ? 'scared' : b.sapan ? 'effort' : b.ucus > 0 ? 'happy' : 'normal' }));
     const h = Math.hypot(b.v[0], b.v[2]); if (b.yer && h > 1) { B.adimS[i] += h * dt; if (B.adimS[i] > 1.25) { B.adimS[i] = 0; ses.play(b.w > .5 ? 'step_wet' : 'step_dry', { pos: b.p, volume: .35 }); } } if (b.w > .5 && Math.random() < dt * 9) toz(b.p, 1, true);
   });
-  B.sahne.updateMatrixWorld(); B.k[0].anchors.link.getWorldPosition(_a); B.k[1].anchors.link.getWorldPosition(_b); const ger = Math.max(c[0].gerim || 0, c[1].gerim || 0, c[0].sapan * .9, c[1].sapan * .9); if (!B.yol.var) B.yol.kur(bag(c[0]), bag(c[1])); B.lastik.update(dt, _a, _b, ger, sarYol(B.k[0], B.k[1], B.yol.n)); B.gerS?.set?.({ tension: ger, volume: ger > .12 ? ger * .5 : 0, pos: [_a.x, _a.y, _a.z] });
+  B.ek.ciz(dt); B.sahne.updateMatrixWorld(); B.k[0].anchors.link.getWorldPosition(_a); B.k[1].anchors.link.getWorldPosition(_b); const ger = Math.max(c[0].gerim || 0, c[1].gerim || 0, c[0].sapan * .9, c[1].sapan * .9); if (!B.yol.var) B.yol.kur(bag(c[0]), bag(c[1])); B.lastik.update(dt, _a, _b, ger, sarYol(B.k[0], B.k[1], B.yol.n)); B.gerS?.set?.({ tension: ger, volume: ger > .12 ? ger * .5 : 0, pos: [_a.x, _a.y, _a.z] });
   const i = B.aktif, b = c[i]; nisanCiz(B.mod === 'local' ? (c[1].sapan ? 1 : 0) : i); const en = !b.tut && !b.uz ? B.D.tutamak(b.p) : null; B.ip.visible = !!en; if (en) { B.ip.position.copy(V(tutYer(en.g, 0, 0, 0, en.s))); B.ip.scale.setScalar(1 + .1 * Math.sin(performance.now() / 130)); } parcaCiz(dt);
   const yari = B.mod === 'local'; for (const j of yari ? [0, 1] : [i]) {
-    const q = B.kam[j]; kameraAdim(q, j, dt, yari ? W / 2 / H : W / H); if (B.ip.visible) B.ip.lookAt(q.k.position); if (m.sun && m.sun.shadow.camera.right - m.sun.shadow.camera.left < 36) { const f = m.sun.userData; f.y ||= m.sun.position.clone().sub(m.sun.target.getWorldPosition(new THREE.Vector3())); m.sun.target.position.set(Math.round(c[j].p[0] * 2) / 2, Math.round(c[j].p[1] * 2) / 2, Math.round(c[j].p[2] * 2) / 2); m.sun.position.copy(m.sun.target.position).add(f.y); }
+    const q = B.kam[j]; kameraAdim(q, j, dt, yari ? W / 2 / H : W / H); B.ek.kamera(q, j, dt); if (B.ip.visible) B.ip.lookAt(q.k.position); if (m.sun && m.sun.shadow.camera.right - m.sun.shadow.camera.left < 36) { const f = m.sun.userData; f.y ||= m.sun.position.clone().sub(m.sun.target.getWorldPosition(new THREE.Vector3())); m.sun.target.position.set(Math.round(c[j].p[0] * 2) / 2, Math.round(c[j].p[1] * 2) / 2, Math.round(c[j].p[2] * 2) / 2); m.sun.position.copy(m.sun.target.position).add(f.y); }
     if (yari) { renderer.setScissorTest(true); renderer.setViewport(j * W / 2, 0, W / 2, H); renderer.setScissor(j * W / 2, 0, W / 2, H); } const gz = B.k[j].group; gz.visible = q.giris > 0 || q.k.position.distanceTo(q.p) > .9; renderer.render(B.sahne, q.k); gz.visible = true;
   } if (yari) { renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); }
-  const q = B.kam[i].k, f = q.getWorldDirection(_a); ses.setListener?.(q.position.toArray(), f.toArray()); ses.setState?.({ wet: b.w, chase: m.chase?.(b.p) || 0 });
-  const o = c[1 - i], pr = b.sapan ? null : !b.tut && en ? 'tutun' : capali(o) && o.p[1] > b.p[1] + 1.4 ? 'topla' : b.sapanOlur && b.yer ? 'sapan' : null; ui.hud?.({ time: B.sure, players: c.map((x, n) => ({ wet: x.w, grip: !!x.tut, name: B.k[n].ad || '' })), active: i, tension: ger, progress: B.bitti ? 1 : B.cp / ((m.checkpoints?.length || 0) + 1), prompt: pr }); ui.guide?.({ mode: B.mod, chapter: B.ad, active: i, socks: c, cp: B.cp, checkpoints: m.checkpoints, goal: m.goal, cameras: B.kam.map(x => x.k), over: !!B.bitti, intro: B.kam[i].giris > 0 });
+  const q = B.kam[i].k, f = q.getWorldDirection(_a); ses.setListener?.(q.position.toArray(), f.toArray()); ses.setState?.({ wet: b.w, chase: Math.max(m.chase?.(b.p) || 0, B.ek.kovala()) }); B.ek.sonra(dt);
+  const o = c[1 - i], pr = b.sapan ? null : !b.tut && en ? 'tutun' : capali(o) && o.p[1] > b.p[1] + 1.4 ? 'topla' : b.sapanOlur && b.yer ? 'sapan' : null; ui.hud?.({ time: B.sure, players: c.map((x, n) => ({ wet: x.w, grip: !!x.tut, name: B.k[n].ad || '' })), active: i, tension: ger, progress: B.bitti ? 1 : B.cp / ((m.checkpoints?.length || 0) + 1), prompt: B.ek.ipucu(i) || pr }); ui.guide?.({ mode: B.mod, chapter: B.ad, active: i, socks: c, cp: B.cp, checkpoints: m.checkpoints, goal: m.goal, cameras: B.kam.map(x => x.k), over: !!B.bitti, intro: B.kam[i].giris > 0 });
 }
 function dur() { if (B && !duruyor && !B.bitti) ui.pause?.(); } // duraklatma ekranını arayüz yönetir, game.pause() geri gelir
 
@@ -188,4 +198,4 @@ const ui = createUI(THREE, { root: kab, renderer, game, createSock, KARAKTERLER 
 let son = performance.now(); const kare = t => { const dt = Math.min(.05, Math.max(0, (t - son) / 1000)); son = t; cizKare(dt); };
 function cizKare(dt) { if (B) { if (!duruyor) oyunAdim(dt); if (B) ciz(duruyor ? 0 : dt); } else if (ui.menuActive) ui.render?.(dt); }
 Promise.resolve(ui.ready).then(() => renderer.setAnimationLoop(kare));
-if (new URLSearchParams(location.search).has('dene')) window.__ct = { ciz, fz: { adim, yeniCorap, bosTus, konum, Dunya, Ip, capali, sapanHiz, mesafe, tutYer }, THREE, game, ui, ag, S, get B() { return B; }, kare: cizKare, durdur() { renderer.setAnimationLoop(null); }, renderer, tus };
+if (SINAMA) window.__ct = { ciz, fz: { adim, yeniCorap, bosTus, konum, Dunya, Ip, capali, sapanHiz, mesafe, tutYer }, THREE, game, ui, ag, S, get B() { return B; }, kare: cizKare, durdur() { renderer.setAnimationLoop(null); }, renderer, tus };

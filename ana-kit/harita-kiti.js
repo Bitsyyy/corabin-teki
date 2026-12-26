@@ -20,6 +20,39 @@ export function makeKit(THREE) {
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 8; return t;
   };
+  // ---------- yüzey ayrıntısı: konumdan döşenen ince çizik, pürüz ve parmak izi (UV gerekmez) ----------
+  // tur: boya | plastik | metal | seramik | lastik | kagit. Dönen kanallar: R renk, G ve A eğim, B pürüz; orta değer 128.
+  const ayrintilar = {};
+  function ayrintiDoku(tur, N = 512) {
+    if (ayrintilar[tur]) return ayrintilar[tur];
+    let s = 1 + [...tur].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) % 1e6; s = Math.abs(s) + 3; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }, ar = (a, b) => a + (b - a) * r();
+    const G = (px, py, k, o) => { const g = new Float32Array(px * py); for (let i = 0; i < g.length; i++) g[i] = r() - .5; for (let y = 0; y < N; y++) { const fy = y / N * py, j = fy | 0, v = fy - j, b = v * v * (3 - 2 * v), j1 = (j + 1) % py; for (let x = 0; x < N; x++) { const fx = x / N * px, i = fx | 0, u = fx - i, a = u * u * (3 - 2 * u), i1 = (i + 1) % px, t = g[j * px + i] * (1 - a) + g[j * px + i1] * a, q = g[j1 * px + i] * (1 - a) + g[j1 * px + i1] * a; o[y * N + x] += (t * (1 - b) + q * b) * k; } } return o; };
+    const bos = () => new Float32Array(N * N), H = bos(), A = bos(), P = bos();
+    // sarmalı çizgi: çizik ve lif
+    const ciz = (n, boy, kal, acik, yon = null) => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.lineCap = 'round'; for (let i = 0; i < n; i++) { const x = r() * N, y = r() * N, a = yon ?? r() * 6.3, l = ar(boy * .3, boy), e = ar(-.25, .25) * l, X = Math.cos(a), Y = Math.sin(a); g.strokeStyle = `rgba(255,255,255,${ar(acik * .3, acik)})`; g.lineWidth = ar(kal * .5, kal); for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + X * l / 2 - Y * e, y + oy + Y * l / 2 + X * e, x + ox + X * l, y + oy + Y * l); g.stroke(); } } const d = g.getImageData(0, 0, N, N).data, o = bos(); for (let i = 0; i < o.length; i++) o[i] = d[i * 4] / 255; return o; };
+    const kat = (o, d, k) => { for (let i = 0; i < o.length; i++) o[i] += d[i] * k; };
+    G(5, 5, .5, A); G(13, 13, .35, A); G(7, 7, .7, P); G(29, 29, .5, P);
+    if (tur === 'boya') { G(56, 56, 1.1, H); G(110, 110, .5, H); G(170, 170, .25, A); const c = ciz(46, 90, 1.3, .8), t = ciz(130, 9, 2, .7); kat(H, c, -1.2); kat(A, c, .55); kat(P, c, .9); kat(A, t, -.35); kat(H, t, -.8); }
+    if (tur === 'plastik') { G(200, 200, 1, H); G(128, 128, .6, H); G(256, 256, .4, A); const c = ciz(90, 120, 1.2, .8), t = ciz(60, 26, 2.4, .5); kat(H, c, -1.3); kat(A, c, .5); kat(P, c, 1); kat(A, t, .35); kat(P, t, .6); }
+    if (tur === 'metal') { G(4, 256, 1.1, H); G(9, 200, .8, H); G(3, 256, .7, A); G(6, 256, 1, P); const c = ciz(60, 110, 1.1, .7); kat(H, c, -1); kat(A, c, .4); kat(P, c, .7); }
+    if (tur === 'seramik') { G(18, 18, 2.2, H); G(44, 44, .7, H); G(190, 190, .35, A); const t = ciz(90, 3, 2.2, .8), c = ciz(26, 70, 1, .5); kat(H, t, -2); kat(A, t, -.7); kat(P, t, .8); kat(P, c, .6); kat(A, c, .15); }
+    if (tur === 'lastik') { G(256, 256, 1.6, H); G(90, 90, .8, H); G(256, 256, .6, A); const c = ciz(70, 60, 2, .5); kat(A, c, .5); kat(P, c, .5); }
+    if (tur === 'kagit') { G(150, 150, .8, H); G(256, 256, .6, H); G(256, 256, .7, A); const a = ciz(900, 30, 1.2, .55), b = ciz(700, 26, 1.2, .5); kat(A, a, .7); kat(A, b, -.6); kat(H, a, .9); kat(H, b, -.6); }
+    const den = o => { let m = 0, k = 0; for (const v of o) m += v; m /= o.length; for (const v of o) k += (v - m) ** 2; k = Math.sqrt(k / o.length) || 1; for (let i = 0; i < o.length; i++) o[i] = (o[i] - m) / k; return o; };
+    den(A); den(P); den(H); const X = bos(), Y = bos(); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; X[i] = H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N]; Y[i] = H[(y + 1) % N * N + x] - H[(y + N - 1) % N * N + x]; }
+    den(X); den(Y); const D = new Uint8Array(N * N * 4);
+    for (let i = 0; i < N * N; i++) { const f = (v, k) => { D[i * 4 + k] = Math.max(0, Math.min(255, 128 + v * 32)); }; f(A[i], 0); f(X[i], 1); f(P[i], 2); f(Y[i], 3); }
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return ayrintilar[tur] = t;
+  }
+  // onBeforeCompile içinden çağrılır. a: { tur, olcek: birimde tekrar, renk, puruz, kabart, genis }
+  function ayrintiEkle(s, a) {
+    s.uniforms.ayT = { value: ayrintiDoku(a.tur) }; s.uniforms.ayK = { value: new THREE.Vector4(a.renk ?? .05, a.puruz ?? .15, a.kabart ?? .15, a.genis ?? .04) }; s.uniforms.ayO = { value: a.olcek ?? .4 };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAp, vAn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAp = position; vAn = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAp, vAn; uniform sampler2D ayT; uniform vec4 ayK; uniform float ayO; uniform mat3 normalMatrix;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 ayN = normalize( vAn ), ayW = pow( abs( ayN ), vec3( 6. ) ); ayW /= ayW.x + ayW.y + ayW.z; vec3 ayP = vAp * ayO;\nvec4 ayX = texture2D( ayT, ayP.zy ) - .502, ayY = texture2D( ayT, ayP.xz + .37 ) - .502, ayZ = texture2D( ayT, ayP.xy + .71 ) - .502, ayD = ayX * ayW.x + ayY * ayW.y + ayZ * ayW.z; vec3 ayQ = ayP * .173; vec4 ayB = ( texture2D( ayT, ayQ.yz + .2 ) * ayW.x + texture2D( ayT, ayQ.zx + .5 ) * ayW.y + texture2D( ayT, ayQ.yx + .8 ) * ayW.z ) - .502;\ndiffuseColor.rgb *= max( 0., 1. + 4. * ( ayD.r * ayK.x + ayB.r * ayK.w ) );')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( roughnessFactor * ( 1. + 4. * ayK.y * ( ayD.b * .6 + ayB.b * .8 ) ), .03, 1. );')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nvec3 ayG = vec3( 0., ayX.a, ayX.g ) * ayW.x + vec3( ayY.g, 0., ayY.a ) * ayW.y + vec3( ayZ.g, ayZ.a, 0. ) * ayW.z; ayG -= ayN * dot( ayG, ayN ); normal = normalize( normal - normalMatrix * ayG * ayK.z * 4. );');
+  }
   // ---------- gövdeler ----------
   function grid(nu, nv, f) { // f(i,j) -> [x,y,z,nx,ny,nz,u,v]
     const p = [], n = [], uv = [], ix = [];
@@ -185,5 +218,5 @@ export function makeKit(THREE) {
     }
   }
   const finish = () => { if (!isik) bakeAO(); flush(mainBatch, root); step(0); if (isik && isikY * 3 !== isik.length) console.warn('ışık verisi haritayla uyuşmuyor', isikY, isik.length / 3); };
-  return { agYukle, agAl, isikYukle, sadeYukle, isikVar: () => !!isik, V3, rnd, rr, noise, canvas, tex, grid, join, rbox, boxUV, lathe, rcyl, cyl, tube, torus, sphere, extrude, rrect, heap, drape, at, add, box, ccyl, kapsul, kure, boru, halka, yumusak, grab, zone, mover, step, finish, data, root, tris, gunes: f => { gunesTest = f; }, seed: s => { seed = s; } };
+  return { ayrintiDoku, ayrintiEkle, agYukle, agAl, isikYukle, sadeYukle, isikVar: () => !!isik, V3, rnd, rr, noise, canvas, tex, grid, join, rbox, boxUV, lathe, rcyl, cyl, tube, torus, sphere, extrude, rrect, heap, drape, at, add, box, ccyl, kapsul, kure, boru, halka, yumusak, grab, zone, mover, step, finish, data, root, tris, gunes: f => { gunesTest = f; }, seed: s => { seed = s; } };
 }

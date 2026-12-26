@@ -618,6 +618,11 @@ export function createSock(THREE, options = {}) {
     for (let k = mid + 1; k < RINGS; k++) carry(k, S[k * 3 - 3], S[k * 3 - 2], S[k * 3 - 1]);
     for (let k = mid - 1; k >= 0; k--) carry(k, S[k * 3 + 3], S[k * 3 + 4], S[k * 3 + 5]);
 
+    if (Math.abs(twist) > 0.004) for (let k = 0; k < RINGS; k++) {          // omzunun üstünden bakış: boğaz bileğin üstünde burulur
+      const q = k * 3, w = twist * smooth(2.3, 4.75, ring.t[k]); if (Math.abs(w) < 1e-4) continue; const c = Math.cos(w), s = Math.sin(w), x = S[q], y = S[q + 1], z = S[q + 2];
+      S[q] = x * c + (T[q + 1] * z - T[q + 2] * y) * s; S[q + 1] = y * c + (T[q + 2] * x - T[q] * z) * s; S[q + 2] = z * c + (T[q] * y - T[q + 1] * x) * s;
+    }
+
     for (let k = 0; k < RINGS; k++) {
       const q = k * 3, t = ring.t[k], kind = ring.kind[k], a = ring.a[k], i0 = ring.i0[k];
       const sx = S[q], sy = S[q + 1], sz = S[q + 2], tx = T[q], ty = T[q + 1], tz = T[q + 2];
@@ -745,6 +750,7 @@ export function createSock(THREE, options = {}) {
     dynG.attributes.position.needsUpdate = dynG.attributes.color.needsUpdate = true; dynG.computeVertexNormals();
   }
 
+  let twist = 0, twistV = 0;
   let brace = false, hasReach = false, vPrev = 0, catchA = 0, relT = 9, held = false; const lreach = new V3(), holdN = new V3(), relDir = new V3();
   // Eğimli zemin: gövdenin altındaki düzlemin (x, z) noktasındaki yüksekliği. 0.3: oyunun çarpışma küresi.
   const gn = new V3(0, 1, 0), gnT = new V3();
@@ -843,6 +849,15 @@ export function createSock(THREE, options = {}) {
     const n = inv.elements;
     for (let i = 0; i < N; i++) { const x = X[i * 3], y = X[i * 3 + 1], zz = X[i * 3 + 2]; for (let e = 0; e < 3; e++) cur[i * 3 + e] = n[e] * x + n[4 + e] * y + n[8 + e] * zz + n[12 + e]; }
 
+    { // yüzü state.faceTo noktasına çevir (en çok 166 derece)
+      let h = 0; if (state.faceTo && anim !== 'launch' && anim !== 'win' && anim !== 'lose') {
+        if (Array.isArray(state.faceTo)) tmpA.fromArray(state.faceTo); else tmpA.copy(state.faceTo); tmpA.applyMatrix4(inv);
+        const x = tmpA.x - cur[15], z = tmpA.z - cur[17], l = Math.hypot(x, z); h = Math.atan2(x, z);
+        if (Math.abs(h) > 2.7 && h * twist < 0) h += h < 0 ? TAU : -TAU;                                              // tam arkadayken yön değiştirip durmasın
+        h = clamp(h, -2.9, 2.9) * smooth(0.15, 0.6, l) * clamp((cur[19] - cur[10]) * 4, 0, 1);
+      }
+      if (first) twist = h; else { twistV += ((h - twist) * 90 - twistV * 17) * dt / (1 + 17 * dt); twist += twistV * dt; }
+    }
     openFoot(); openAnkle(); skin();
 
     // bakış

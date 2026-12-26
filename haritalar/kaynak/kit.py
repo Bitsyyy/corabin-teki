@@ -69,6 +69,7 @@ def _harita(me,sc,uv):
     me.uv_layers.active=me.uv_layers['UVMap']
     if 'acik' not in me.attributes: me.attributes.new('acik','FLOAT','FACE')
     me.attributes['acik'].data.foreach_set('value',fl)
+AHSAP={'oak_veneer_01','plywood'}
 def emit(me, m, uv='box', keep=False, sharp=40, wn=False, smooth=True):
     """mesh (yerel) -> sahne nesnesi. uv='box' ise dünya ölçülü kutu izdüşüm"""
     mm=K.xf[-1]; info=K.mats[m]
@@ -83,6 +84,8 @@ def emit(me, m, uv='box', keep=False, sharp=40, wn=False, smooth=True):
         ax=np.repeat(fn.argmax(1),lt); p=co[li]; k=info['uv']
         u=np.where(ax==0,p[:,2],p[:,0]); v=np.where(ax==1,p[:,2],p[:,1])
         if info.get('don'): u,v=v,u
+        elif info['tex'] in AHSAP and len(co):   # damar (doku v yönü) yüzeyin uzun kenarı boyunca aksın
+            e=co.max(0)-co.min(0); eu=np.where(ax==0,e[2],e[0]); ev=np.where(ax==1,e[2],e[1]); d=eu>ev*1.05; u,v=np.where(d,v,u),np.where(d,u,v)
         o=(R.random(),R.random()) if info.get('kay',1) else (0,0)
         me.uv_layers.active.data.foreach_set('uv',np.stack([u*k+o[0],v*k+o[1]],1).astype('f').ravel())
     me.uv_layers.active.name='UVMap'; _harita(me,sc,uv)
@@ -108,9 +111,9 @@ def ccyl(c,r_,hh,mat='metal',r=(0,0,0),type='cyl',**k):
 def elips(c,rad,mat='cloth',r=(0,0,0)):
     """yastık, kedi gibi yumuşak yumrular: yan yana kapsüller"""
     with at(c,r):
-        rx,ry,rz=rad if hasattr(rad,'__len__') else (rad,)*3; uzx=rx>rz; L,S=(rx,rz) if uzx else (rz,rx); n=1 if S<ry*1.25 else (2 if S<ry*1.7 else 3)
+        rx,ry,rz=rad if hasattr(rad,'__len__') else (rad,)*3; uzx=rx>rz; L,S=(rx,rz) if uzx else (rz,rx); n=1 if S<ry*1.25 else (2 if S<ry*1.6 else (3 if S<ry*1.9 else 5))
         for i in range(n):
-            o=(i-(n-1)/2)*2*(S-ry*.92)/max(1,n-1); q=math.sqrt(max(.1,1-(o/S)**2)); R_=ry*(q if n>1 else 1); h=max(.02,L*q-R_)
+            o=(i-(n-1)/2)*2*(S-ry*(.92 if n<5 else .6))/max(1,n-1); q=math.sqrt(max(.1,1-(o/S)**2)); R_=ry*(q if n>1 else 1); h=max(.02,L*q-R_)
             ccyl((0,0,o) if uzx else (o,0,0),R_,h*.82 if h>.1 else h,mat,(0,0,90) if uzx else (90,0,0),type='capsule')
 def yigin(prof,mat='wood',c=(0,0,0),r=(0,0,0),adim=.3):
     """torna profilinin dış yüzünü ince silindir dilimleriyle izler. prof: [(yarıçap,y)...] y artan"""

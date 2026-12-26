@@ -46,7 +46,7 @@ def toz(p,r,seed=0,m='toz',tel=0,col=False):
         toplu('toz_tel',[a-w,a+w,md-w,md+w,e],[(0,1,3,2),(2,3,4)])
 def yaysar(p,rad,h,m='celik_mat',tur=5,kal=.14,uc=True):
     n=tur*16; pts=[(p[0]+rad*(1-.25*math.sin(pi*i/n))*math.cos(i*2*pi/16),p[1]-h*i/n,p[2]+rad*(1-.25*math.sin(pi*i/n))*math.sin(i*2*pi/16)) for i in range(n+1)]
-    tube(pts,kal,m,n=8)
+    tube(pts,kal,m,n=8); ccyl((p[0],p[1]-h/2,p[2]),rad*.9+kal,h/2,'metal')
 def misket(p,r,m): ball(p,r,m,n=22); tube([(p[0]+r*.55*math.cos(a*2.2)*math.sin(a),p[1]+r*.8*math.cos(a),p[2]+r*.55*math.sin(a*2.2)*math.sin(a)) for a in np.linspace(.3,2.8,16)],r*.16,'cicek1' if m=='misket1' else 'boya_mavi',n=5,flat=2)
 def dugme(p,r,m,rot_=(0,0,0)):
     with at(p,rot_): 
@@ -60,8 +60,8 @@ def makarak(p,r,h,m,rot_=(0,0,0)):
 # --------------------------------------------------------------- giriş: halı, terlik, kitap
 with at((-34,.05,6)):
     rbox((0,.18,0),(20,.36,17),'terlik2',b=.16); cbox((0,.2,0),(10,.25,8.5),'cloth')
-    for i in range(3000):
-        x,z=rr.uniform(-10,10),rr.uniform(-8.5,8.5); e=V((x+rr.uniform(-.4,.4),.36+rr.uniform(.15,.34),z+rr.uniform(-.4,.4))); toplu('terlik2',[(x-.1,.3,z),(x+.1,.3,z),(x,.3,z+.14),tuple(e)],[(3,1,0),(3,2,1),(3,0,2)])
+    for i in range(3000):   # yalnız rastgele sırayı korur
+        x,z=rr.uniform(-10,10),rr.uniform(-8.5,8.5); a_=rr.uniform(0,6.28); d_=V((math.cos(a_),0,math.sin(a_))); w_=V((-d_.z,0,d_.x))*.035; b_=V((x,.33,z)); o_=b_+d_*.1+V((0,rr.uniform(.12,.2),0)); e=o_+d_*rr.uniform(.12,.28)+V((0,rr.uniform(-.02,.08),0))
 def terlik(p,ry,s=1,col=True):
     with at(p,(0,ry,0),s):
         S=[(2.0*(1 if x>0 else .92)*math.cos(a)*(1-.14*math.exp(-((math.sin(a)*5+.8)/1.7)**2)),5.2*math.sin(a)) for a in np.linspace(0,2*pi,40)[:-1] for x in (math.cos(a),)]
@@ -72,7 +72,7 @@ def terlik(p,ry,s=1,col=True):
         grid(ust,22,16,'terlik',uvk=(2.4,2),hem=.2,hemm='terlik2'); ball((0,3.4,-1.2),1.0,'terlik2',n=20,nz=.35,freq=3)
         if col:
             for i in range(8):
-                z=-4.55+1.3*i; zz=z+(.12 if z>0 else -.12); hw=max(min(S,key=lambda q:abs(q[1]-zz)+(9 if q[0]<0 else 0))[0],.3)*.97; cbox((0,.6,z),(hw,.6,.65),'cloth')
+                z=-4.55+1.3*i; zz=z; hw=max(min(S,key=lambda q:abs(q[1]-zz)+(9 if q[0]<0 else 0))[0],.3); cbox((0,.6,z),(hw,.6,.65),'cloth')
             kabuk(lambda u,v:ust(u,v*.96),6,5,.16); elips((0,3.4,-1.2),.95)
 kitap((-29.2,.4,3),14,6.6,1.15,8.6,'kitap3','kt_kara','ks_kara')
 terlik((-23.8,0,6.6),-62,1.15); terlik((-31,0.3,14.2),28,1.15)
@@ -96,7 +96,7 @@ with at((-6.6,0,-3.4),(0,8,0)):
     with at((-4.71,2.1,0),(0,-90,0)): decal((0,0,0),4.4,2.6,'adimsan')
     cbox((0,2.55,0),(4.95,2.55,3.35),'cardboard')
     with at((0,5.11,.6),(-90,0,0)): ok_kagit((1.6,0,0),(0,0,0),0,1.4)
-corap((-10.6,5.9,-3.2),'jarse_mercan','jarse_beyaz',1,(0,120,0)); 
+corap((-10.6,5.9,-3.2),'jarse_mercan','jarse_beyaz',1,(0,120,0)); ccyl((-10.62,5.55,-3.18),.33,.3,'cloth',type='capsule')
 # --------------------------------------------------------------- Kayıp Eşyalar Şehri
 with at((2.4,0,-1.8),(0,-6,0)):   # kitap kulesi
     kitap((0,0,0),4,7.4,1.5,9.6,'kitap2','kt_ans','ks_ans'); kitap((.2,1.5,-.2),-9,6.8,1.3,9,'kitap4',None,'ks_su'); kitap((-.1,2.8,.1),7,7.0,1.6,9,'kitap1','kt_ceza','ks_ceza'); kitap((.1,4.4,0),-3,6.4,1.2,8.4,'kitap3','kt_kara','ks_kara')
@@ -105,8 +105,8 @@ with at((2.2,5.62,-3.2),(0,24,0)):   # termofor (sızdırır)
         def f(u,v): 
             a=2*pi*u; r=v; x=2.3*r*math.copysign(abs(math.cos(a))**.7,math.cos(a)); z=3.0*r*math.copysign(abs(math.sin(a))**.7,math.sin(a)); return (x,.75+sg*.72*math.sqrt(max(0,1-r**3.2))+.05*math.sin(x*5)*(1-r)*(sg>0),z)
         return f
-    grid(tf(1),36,12,'lastik',uvk=(4,2)); grid(tf(-1),36,8,'lastik',uvk=(4,2),flip=True); 
-    tube([(0,.75,2.8),(0,.75,3.9)],.62,'lastik',n=14); lathe([(.62,0),(.78,.1),(.78,.5),(.45,.62),(.4,.95),(0,1.0)],'siyah',c=(0,.75,3.7),r=(90,0,0),n=18)
+    grid(tf(1),64,16,'lastik',uvk=(4,2)); grid(tf(-1),64,10,'lastik',uvk=(4,2),flip=True); 
+    tube([(0,.75,2.8),(0,.75,3.9)],.62,'lastik',n=14); lathe([(.62,0),(.78,.1),(.78,.5),(.45,.62),(.4,.95),(0,1.0)],'siyah',c=(0,.75,3.7),r=(90,0,0),n=40)
     for i in range(5): tube([(-1.5+i*.75,1.46-.1*abs(i-2)**1.5*.6,-1.9),(-1.5+i*.75,1.46-.1*abs(i-2)**1.5*.6,1.6)],.07,'lastik',n=5)
     [cbox((0,.75,0),(a,b,c),'plastic') for a,b,c in ((2.1,.42,2.8),(1.75,.62,2.35),(1.2,.7,1.7))]; ccyl((0,.75,3.5),.62,.85,'plastic',r=(90,0,0)); ccyl((0,.75,4.05),.8,.3,'plastic',r=(90,0,0)); zone('wet',(0,2.0,0),(1.9,.7,2.6),id='termofor',rate=.9); ses('termofor',(0,1,0))
 su=[(4.6,5.63,.2),(4.9,5.63,1.4)]; 
@@ -176,7 +176,7 @@ with at((13.5,0,-18.4)):
     for i in range(12):
         x=-6.6+i*1.2; rbox((x,7.2,0),(1.02,11.4,1.7),'radyator',b=.42,seg=4)
     for y in (2.2,12.2): tube([(-7.2,y,0),(7.2,y,0)],.42,'radyator',n=12)
-    tube(smoothpath([(7.2,2.2,0),(8.6,2.2,0),(8.8,1.6,0),(8.8,0,0)],5),.36,'radyator'); lathe([(.5,0),(.7,.2),(.75,1.4),(.6,1.6)],'plastik_gri',c=(8.0,2.2,0),r=(0,0,90),n=16); cbox((0,7.2,0),(7.2,5.75,.9),'metal'); ses('kalorifer',(0,8,0))
+    tube(smoothpath([(7.2,2.2,0),(8.6,2.2,0),(8.8,1.6,0),(8.8,0,0)],5),.36,'radyator'); lathe([(.5,0),(.7,.2),(.75,1.4),(.6,1.6)],'plastik_gri',c=(8.0,2.2,0),r=(0,0,90),n=16); cbox((0,7.2,0),(7.2,5.75,.9),'metal'); ccyl((8.5,1.2,0),.65,1.3,'metal'); ses('kalorifer',(0,8,0))
     rbox((0,13.4,.0),(15.6,.4,2.4),'mermer',b=.1,col='tile')
 zone('wind',(14.2,14.5,-15.6),(6.9,8.5,1.8),id='sicak',force=[0,29.5,0]); zone('dry',(13.5,10,-15.8),(6.2,5,1.6),id='sicakkuru',rate=1.0)
 grab((9.4,14.9,-17.6),'hook',(0,0,1)); tube(smoothpath([(9.4,13.6,-17.6),(9.4,14.6,-17.6),(9.4,14.95,-17.3),(9.4,14.6,-17.0)],5),.1,'altin')
@@ -192,6 +192,7 @@ cpoint((-6.6,6.4,-3.4),(4.8,1.6,3.2),(-6.2,5.15,-3.8),(-6.2,5.15,-2.6),pi/2)
 cpoint((2.4,7,-.2),(3,1.6,4),(2.2,5.65,.8),(3.2,5.65,1.6),pi/2)
 cpoint((12.2,7.6,-3.6),(3.8,1.6,3.8),(11.8,6.4,-3.4),(12.8,6.4,-3.0),pi/2)
 cpoint((12.6,9.6,-11.2),(3.4,1.6,2.2),(12,8.3,-11.2),(13.2,8.3,-11.2),pi)
+K.extra['pickups']=[('terliğin içi',(-31.7,2.1,12.9)),('küplerin arkası',(-14.3,.7,-12.6)),('süpürgenin yolu',(9,.7,11.5)),('kalorifer dibi',(17,.7,-16.4)),('bavulun arkası',(8,.7,-14.9))]
 rota=[('dogus',(-37,.45,8),''),('kitap',(-29.2,1.55,3),'zipla',(-34,.45,4.2)),('kup1',(-18.6,2.6,2.2),'sapan',(-24.6,1.3,4.6) if 0 else (-22.2,0,1.6)),('kup2',(-15.3,3.9,-1),'zipla',(-18.2,2.6,1.6)),('kutu',(-7.6,5.12,-3.0),'sapan',(-14.4,3.9,-1.2)),('kitaplar',(2.4,5.62,1.4),'zipla',(-2.0,5.12,-2.2)),('kalem',(7.6,6.95,-3.9),'zipla',(4.0,5.62,-.2)) if 0 else ('kurabiye',(11.4,6.37,-2.6),'sapan',(4.6,5.62,1.0)),('battaniye',(12.6,8.3,-10.6),'sapan',(12.2,6.37,-6.6)),('komodin',(27,16.85,-12),'hava',(12.6,8.3,-12.6))]
 bitir(K,rota=rota,intro=dict(p=[-44,16,30],look=[-4,6,0]),spawns=[dict(p=[-37,.4,7.2],yaw=pi/2),dict(p=[-37,.4,8.8],yaw=pi/2)],goal=dict(c=[29.5,18.4,-12.5],h=[6.4,1.6,5.8]),killY=-8,bounds=dict(min=[KX0,-2,KZ0],max=[KX1,KY,KZ1]),
  sun=dict(yon=[.10,.30,.95],renk='#ffb884',guc=7.0,hedef=[0,6,4],uzak=80,yari=46),ortam=(0,6,2),dunya=('#ffe2c8',.9),

@@ -121,3 +121,29 @@ def sizinti(K,rota,sis=False):
                         break
     print('== SIZINTI kamera',kam,'bosluk',bos)
     for k,v in sorted(D.items(),key=lambda x:-x[1][0])[:40]: print('%-42s %-16s n=%-6d yer=%s kam=%s'%(k[0],k[1],v[0],v[1],v[2]))
+
+def vur(K,rota):
+    """gomul.mjs'nin bulduğu gömülmeleri kaynak nesnelerine bağlar"""
+    import json; from mathutils.bvhtree import BVHTree
+    dg=bpy.context.evaluated_depsgraph_get(); H=json.load(open('/root/w/out/vur_%s.json'%K.ad)); by={}
+    for o in K.objs:
+        if not o['node']: by.setdefault(o['mat'],[]).append(o)
+    T={}; S_={}
+    for h in H:
+        if '@' in h['ne'] or h['n']<2: continue
+        p=V(h['p']); en=None
+        for o in by.get(h['ne'],[]):
+            if o.name not in T:
+                bb=[o.matrix_world@V(q) for q in o.bound_box]; T[o.name]=(V([min(b[i] for b in bb) for i in range(3)]),V([max(b[i] for b in bb) for i in range(3)]))
+            a,b=T[o.name]
+            if any(p[i]<a[i]-.8 or p[i]>b[i]+.8 for i in range(3)): continue
+            if o.name not in S_: S_[o.name]=BVHTree.FromObject(o,dg)
+            r=S_[o.name].find_nearest(o.matrix_world.inverted()@p)
+            if r[0] is None: continue
+            u=((o.matrix_world@r[0])-p).length
+            if en is None or u<en[0]: en=(u,o)
+        if en and en[0]<.7: o=en[1]; e=o.setdefault('_h',0) if 0 else GR.setdefault(o.name,dict(o=o,n=0,yok=0,d=0,c={},p=h['p'])); e['n']+=h['n']; e['yok']+=h['n']*(h['c'] is None); e['d']=max(e['d'],h['d'] if h['c'] else 0); (e['c'].setdefault(h['c'],0)); e['c'][h['c']]+=h['n']
+    L=sorted(GR.values(),key=lambda e:(e['o']['satir'],-e['n'])); son=None
+    for e in L:
+        o=e['o']; bb=np.array(o.bound_box); s=(bb.max(0)-bb.min(0))*np.array(o.matrix_world.to_scale()); print(o['satir'],o['mat'],'n%d yok%d d%.2f'%(e['n'],e['yok'],e['d']),'boy',s.round(1).tolist(),'yer',[round(q,1) for q in e['p']],dict(sorted(e['c'].items(),key=lambda q:-q[1])[:3]))
+GR={}

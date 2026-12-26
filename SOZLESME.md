@@ -89,3 +89,33 @@ Ana oyun her modülü `/mnt/project-files/corabin-teki/` altından alıp tek HTM
 
 ## Ek: açılış çekimi
 Harita isterse `intro: { p:[x,y,z], look:[x,y,z] }` döndürür: bölüm bu kadrajla açılır, yaklaşık 3 saniyede oyuncunun kamerasına süzülür. Başlangıcın arkasında kameraya en az 3 birim boşluk bırakın; görünen duvarla engel aynı yerde olsun.
+
+---
+# Ek (sürüm 6): ek parçalar
+`oyun.js`, `fizik.js`, `ip.js` ana başlıkta kalır. Yeni oynanış parçaları `ana/kaynak/<ad>.js` olarak gelir ve `ana/kaynak/ekler.js` üzerinden bağlanır; yama gerekmez. **Temel kod: `ana/kaynak/`, 26 Aralık 18:10 UTC ve sonrası (sürüm 5).** Kancalar hazır ve denendi (`test/dusus.test.js` sonundaki örnek).
+
+`export function <ad>Yap(K)` bir nesne döner; bölümde işi yoksa `null` döner. Hepsi isteğe bağlı:
+
+| kanca | ne zaman |
+|---|---|
+| `once(i, g, dt)` | her 1/120 sn adımda, kendi bilgisayarında hesaplanan her çorap için `adim()`den önce. `b.v`, `g` değiştirebilir. `true` dönerse o adımda çorabın fiziği işlemez |
+| `adim(dt)` | iki çoraptan sonra, her adımda bir kez |
+| `poz(i, s)` | çizimden önce; karaktere giden durumu (`anim look expression faceTo ...`) değiştirir |
+| `ciz(dt)` / `sonra(dt)` | kare başına, çizimden önce / sonra |
+| `olay(i, ad, uzaktan)` | zıpla, tuttu, dustu, yuvarlandi, firladi... her olayda |
+| `don()` `cp(n)` `bitti()` | kayıt yerine dönüş (her şeyi başa al), yeni kayıt yeri, bölüm sonu |
+| `kamera(q, i, dt)` | kamera hesaplandıktan sonra; `q.k` değiştirip `true` dön |
+| `kilit()` | `true` iken oyuncu girdisi yok |
+| `ipucu(i)` | ekrandaki kısa ipucu, yoksa boş |
+| `kovala()` | 0..1, kovalamaca müziği |
+| `al(o)` / `hepsi()` | ortağın iletisi / ortak bölümü yeni açtı, kalıcı durumunu yeniden yolla |
+| `at()` | temizlik |
+
+`K`: `THREE eklenti renderer sahne m D c k lastik yol ses ui ad`, `mod() aktif() kuran() cp() ayar() kam()`, `yolla(o)` (yalnız çevrimiçi; öteki tarafta aynı parçanın `al(o)`suna gider), `olay(i, ad)` (yalnız bu ekranda), `don()` (ikisini kayıt yerine alır, bir düşüş sayar), `ek(ad)` (listede önce gelen parça). Ortağa da gitmesi gereken olayı `b.olay.push(ad)` ile ver. Uzaktaki çorapta `b.uz` doğrudur, onu hareket ettirme.
+
+Sıra: `duzenek, islak, hareket, kovalama, kisilik, acilis`. Fizik kuralı değişecekse (yalnız ıslak kuru başlığı) küçük yama gönder.
+
+**Ortak durum:** `K.D.durum[id]` 0..1, tek yazarı `duzenek.js` ("Bekleyen ortağa iş ver"). Bölge `{type:'agirlik', id, esik}`, tutunma alanı `kol: id`, bölgede `acik: id` (durum 0,5'in altındayken bölge kapalı, fizik.js bunu zaten yapıyor). Harita: `update(dt, t, durum)`.
+
+**Kurallar:** Herkes yalnız kendi çorabına karar verir. İki ekranda aynı olması gereken konum `D.t` ve `durum`dan hesaplanır. Rastgelelik yalnız görüntüde. İletiler saniyede en çok 10. Tek kişilikte bekleyen çorap kendi tutunur, hiçbir yer iki canlı oyuncu şart koşmaz. İki çorap da ıslanınca, düşünce ya da kapı kapanınca kimse sıkışmaz.
+Teslim: `ana/kaynak/<ad>.js`, `ana/test/<ad>.test.js` ve bana bir satır. 1. bölümü tek kişi ve çevrimiçi iki kişi bitirmeden sürüme girmez.

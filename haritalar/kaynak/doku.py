@@ -3,16 +3,45 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np, math, random, sys
 D='/root/w/doku/'; F='/usr/share/fonts/truetype/'
 import os
-def fnt(s,b='dejavu/DejaVuSans-Bold.ttf'): return ImageFont.truetype(F+b,s)
+S=4; SS=2   # her baskı S kat büyük çizilir, SS kat küçültülüp kaydedilir (sonuç eski ölçünün 2 katı, kenarlar yumuşak)
+class Kalem:
+    def __init__(s,d): s.d=d
+    def _p(s,p):
+        if isinstance(p,(int,float,np.floating,np.integer)): return p*S
+        return [s._p(q) for q in p] if isinstance(p,list) else tuple(s._p(q) for q in p)
+    def __getattr__(s,ad):
+        f=getattr(s.d,ad)
+        def g(p,*a,**k):
+            for w in ('width','stroke_width'):
+                if w in k: k[w]=max(1,round(k[w]*S))
+            if ad=='line' and 'width' not in k: k['width']=S
+            if ad=='rounded_rectangle': a=(a[0]*S,)+a[1:]
+            return f(s._p(p),*a,**k)
+        return g
+class Resim:
+    def __init__(s,im): s.im=im
+    def filter(s,f): return s
+    def kucuk(s): return s.im.convert('RGB').resize((s.im.size[0]//SS,s.im.size[1]//SS),Image.LANCZOS if s.im.size[0]<6000 else Image.BOX)
+    def save(s,p): s.kucuk().save(p)
+def fnt(s,b='dejavu/DejaVuSans-Bold.ttf'): return ImageFont.truetype(F+b,s*S)
 def fi(s,b='InterDisplay-Black.otf'): 
     p='/usr/share/fonts/opentype/inter/'+b
-    return ImageFont.truetype(p if os.path.exists(p) else '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',s)
-def yeni(w,h,c): im=Image.new('RGB',(w,h),c); return im,ImageDraw.Draw(im)
+    return ImageFont.truetype(p if os.path.exists(p) else '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',s*S)
+def yeni(w,h,c): im=Image.new('RGB',(w*S,h*S),c); return Resim(im),Kalem(ImageDraw.Draw(im))
 def orta(d,x,y,t,f,c,**k): d.text((x,y),t,font=f,fill=c,anchor='mm',**k)
+def _rgb(c): c=c.lstrip('#'); c=''.join(q*2 for q in c) if len(c)==3 else c; return np.array([int(c[i:i+2],16) for i in (0,2,4)],float)
+def ton(c,k): a=_rgb(c); a=a+(255-a)*k if k>0 else a*(1+k); return tuple(int(q) for q in a.clip(0,255))
 def cicek(d,x,y,r,c,o,n=5,a0=0):
+    """baskı çiçeği: koyu kenarlı, damarlı yapraklar ve tohumlu göbek"""
     for i in range(n):
-        a=a0+i*2*math.pi/n; X,Y=x+math.cos(a)*r*.62,y+math.sin(a)*r*.62; d.ellipse((X-r*.48,Y-r*.48,X+r*.48,Y+r*.48),fill=c)
-    d.ellipse((x-r*.32,y-r*.32,x+r*.32,y+r*.32),fill=o)
+        a=a0+i*2*math.pi/n; ca,sa=math.cos(a),math.sin(a); X,Y=x+ca*r*.62,y+sa*r*.62; q=r*.48
+        d.ellipse((X-q,Y-q,X+q,Y+q),fill=ton(c,-.2)); q*=.9; d.ellipse((X-q,Y-q,X+q,Y+q),fill=c)
+        d.ellipse((X-ca*r*.06-q*.62,Y-sa*r*.06-q*.62,X-ca*r*.06+q*.62,Y-sa*r*.06+q*.62),fill=ton(c,.22))
+        if r>15:
+            for e in (-.34,0,.34): d.line((x+math.cos(a+e*.8)*r*.34,y+math.sin(a+e*.8)*r*.34,x+math.cos(a+e)*r*(.86 if e else .98),y+math.sin(a+e)*r*(.86 if e else .98)),fill=ton(c,-.24),width=max(.5,r*.025))
+    d.ellipse((x-r*.34,y-r*.34,x+r*.34,y+r*.34),fill=ton(o,-.3)); d.ellipse((x-r*.3,y-r*.3,x+r*.3,y+r*.3),fill=o)
+    if r>15:
+        for k in range(9): a=k*2.4; q=r*.075*math.sqrt(k)*1.05; d.ellipse((x+math.cos(a)*q-r*.03,y+math.sin(a)*q-r*.03,x+math.cos(a)*q+r*.03,y+math.sin(a)*q+r*.03),fill=ton(o,-.42))
 def dongu(d,W,H,x,y,fn):
     for dx in (-W,0,W):
         for dy in (-H,0,H): fn(x+dx,y+dy)
@@ -31,7 +60,7 @@ def hepsi():
             c=r.choice(cs); a=r.random()*6
             def f(X,Y):
                 for s in (0,2.2,4.1):
-                    p=[(X+math.cos(a+s)*R*k+math.cos(a+s+1.57)*R*w,Y+math.sin(a+s)*R*k+math.sin(a+s+1.57)*R*w) for k,w in ((.6,.0),(1,.22),(1.45,0),(1,-.22))]; d.polygon(p,fill=yp)
+                    p=[(X+math.cos(a+s)*R*k+math.cos(a+s+1.57)*R*w,Y+math.sin(a+s)*R*k+math.sin(a+s+1.57)*R*w) for k,w in ((.6,.0),(1,.22),(1.45,0),(1,-.22))]; d.polygon(p,fill=yp); d.line((X+math.cos(a+s)*R*.6,Y+math.sin(a+s)*R*.6,X+math.cos(a+s)*R*1.38,Y+math.sin(a+s)*R*1.38),fill=ton(yp,-.3),width=1.4)
                 cicek(d,X,Y,R*.85,c,'#f7d774' if c!='#f3b84b' else '#8a3b2a',a0=a)
             dongu(d,1024,1024,x,y,f)
         im.filter(ImageFilter.GaussianBlur(.8)).save(D+ad+'.png')
@@ -63,9 +92,12 @@ def hepsi():
         for i in range(5): cicek(d,150+i*53,230-abs(i-2)*-9,18,'#fff6e0' if ad!='et_salca' else '#d8402e','#e2a93b')
         im.save(D+ad+'.png')
     im,d=yeni(640,900,'#2f6f78'); d.polygon([(0,0),(640,0),(640,250),(0,420)],fill='#e2a93b'); 
-    for _ in range(46): x,y,q=r.randrange(640),r.randrange(420,900),r.randrange(8,44); d.ellipse((x-q,y-q,x+q,y+q),outline='#cfeaea',width=5)
-    im2=Image.new('RGBA',(640,240)); dd=ImageDraw.Draw(im2); orta(dd,320,120,'KÖPÜRÜK',fi(122),'#ffffff',stroke_width=10,stroke_fill='#c23b2e'); im2=im2.rotate(9,resample=3); im.paste(im2,(0,150),im2)
-    d=ImageDraw.Draw(im); orta(d,320,470,'TOZ DETERJAN',fi(48),'#ffffff'); orta(d,320,640,'Teki kaybolan',fi(44),'#fbe7a8'); orta(d,320,700,'çoraptan sorumlu değiliz',fi(38),'#fbe7a8'); orta(d,320,840,'%99 köpük, %1 umut',fi(36),'#ffffff'); im.save(D+'kopuruk.png')
+    for _ in range(150):
+        x,y,q=r.randrange(640),r.randrange(420,900),r.randrange(8,44)
+        if 60<x<580 and any(a-q<y<b+q for a,b in ((445,495),(615,725),(818,862))): continue
+        d.ellipse((x-q,y-q,x+q,y+q),fill='#377f88',outline='#cfeaea',width=3); d.arc((x-q*.7,y-q*.7,x+q*.7,y+q*.7),190,260,fill='#ffffff',width=3)
+    im2=Image.new('RGBA',(640*S,240*S)); dd=Kalem(ImageDraw.Draw(im2)); orta(dd,320,120,'KÖPÜRÜK',fi(122),'#ffffff',stroke_width=10,stroke_fill='#c23b2e'); im2=im2.rotate(9,resample=3); im.im.paste(im2,(0,150*S),im2)
+    orta(d,320,470,'TOZ DETERJAN',fi(48),'#ffffff'); orta(d,320,640,'Teki kaybolan',fi(44),'#fbe7a8'); orta(d,320,700,'çoraptan sorumlu değiliz',fi(38),'#fbe7a8'); orta(d,320,840,'%99 köpük, %1 umut',fi(36),'#ffffff'); im.save(D+'kopuruk.png')
     # forma
     forma()
     # sarı not + ok
@@ -75,9 +107,9 @@ def hepsi():
     # sıva: açık nötr + is lekesi
     rs=np.random.default_rng(1)
     # kedi kürkü tekir
-    n=512; yy,xx=np.mgrid[0:n,0:n]/n; s=.5+.5*np.sin((yy*7+.12*np.sin(xx*12.566)+.06*np.sin(xx*25.13+yy*6.283*2))*6.283); s=np.clip((s-.55)*4,0,1)[...,None]
-    fur=rs.normal(0,1,(n,n)); k=np.exp(-np.linspace(-2,2,17)**2); k/=k.sum(); fur=np.apply_along_axis(lambda v:np.convolve(np.r_[v[-8:],v,v[:8]],k,'valid'),0,fur)[...,None]
-    c=(1-s)*np.array([226,152,82])+s*np.array([172,92,40])+fur*28; Image.fromarray(c.clip(0,255).astype('u1')).save(D+'kedi.png')
+    n=1024; yy,xx=np.mgrid[0:n,0:n]/n; s=.5+.5*np.sin((yy*7+.12*np.sin(xx*12.566)+.06*np.sin(xx*25.13+yy*6.283*2))*6.283); s=np.clip((s-.55)*4,0,1)[...,None]
+    fur=rs.normal(0,1,(n,n)); k=np.exp(-np.linspace(-2,2,33)**2); k/=k.sum(); fur=np.apply_along_axis(lambda v:np.convolve(np.r_[v[-16:],v,v[:16]],k,'valid'),0,fur)[...,None]
+    c=(1-s)*np.array([226,152,82])+s*np.array([172,92,40])+fur*34; Image.fromarray(c.clip(0,255).astype('u1')).save(D+'kedi.png')
 if __name__=='__main__': hepsi()
 def ek():
     a=np.asarray(Image.open('/root/w/tex/gingham_check_diff.jpg').convert('RGB')).astype(float); t=((a[...,0]-25)/210).clip(0,1)[...,None]; c=(1-t)*np.array([196,44,48])+t*np.array([250,244,234]); Image.fromarray(c.astype('u1')).save(D+'pitikare.png')
@@ -101,11 +133,11 @@ def ek():
 if __name__=='__main__': ek()
 def ek2():
     a=np.asarray(Image.open('/root/w/tex/wool_boucle_diff.jpg').convert('L')).astype(float); 
-    n=512; yy,xx=np.mgrid[0:n,0:n]; c=np.zeros((n,n,3))+np.array([200,60,58]); 
+    n=1024; yy,xx=np.mgrid[0:n,0:n]/2; c=np.zeros((n,n,3))+np.array([200,60,58]); 
     def b(v,p,w): return ((v%256)>=p)&((v%256)<p+w)
     for v in (xx,yy):
         c=np.where(b(v,30,60)[...,None],c*.5+np.array([32,72,84])*.5,c); c=np.where(b(v,150,16)[...,None],c*.4+np.array([240,196,90])*.6,c); c=np.where(b(v,190,10)[...,None],c*.4+np.array([246,236,214])*.6,c)
-    tw=.92+.08*np.sign(np.sin((xx+yy)*.8))[...,None]; Image.fromarray((c*tw).clip(0,255).astype('u1')).save(D+'wool_ekose.png')
+    tw=(.93+.07*np.sin((xx+yy)*np.pi/2)+.03*np.sin((xx-yy)*np.pi/4))[...,None]; Image.fromarray((c*tw).clip(0,255).astype('u1')).save(D+'wool_ekose.png')
     im,d=yeni(640,104,'#c9a36a'); orta(d,320,52,'AMASYA ELMASI',fi(64),'#7a2f20'); im.save(D+'yazi_kasa.png')
 ek2()
 
