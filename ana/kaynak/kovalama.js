@@ -36,7 +36,7 @@ export function kovalamaYap(K) {
   const O = { takili: -1, yakinlik: 0, yer: s.uc, durum: s, model, yol, gizle(v) { model.group.visible = !v; } }, U = [0, 0, 0], M = [0, 0, 0]; let yollaT = 0, kurT = 0, tk = -1, sesT = 0, yutu = false, sallan = 0, kilitli = null, girdi = [null, null], zipK = false;
   const ileri = () => [Math.sin(s.yaw), 0, Math.cos(s.yaw)], agz = () => { for (let i = 0; i < 3; i++) M[i] = s.uc[i] + s.yon[i] * .95; return M; }, port = () => { const f = ileri(); return [s.p[0] + f[0] * 2.6, s.p[1] + 1.8, s.p[2] + f[2] * 2.6]; };
   const orta = b => [b.p[0], b.p[1] + .5, b.p[2]];
-  function basa() { s.faz = 'uyku'; s.ft = 0; s.s = 0; s.hiz = 0; s.a = 0; s.sersem = 0; s.emis = 0; s.ofke = .2; s.takili = O.takili = -1; s.kur = 0; s.atla = null; s.dag = 0; yutu = false; s.p = yol.yer(0); const q = yol.yer(2); s.yaw = Math.atan2(q[0] - s.p[0], q[2] - s.p[2]); const f = ileri(); s.uc.splice(0, 3, s.p[0] + f[0] * 4.6 + f[2] * 2.2, s.p[1] + .55, s.p[2] + f[2] * 4.6 - f[0] * 2.2); s.yon = f; iz.length = 0; model.isinla(); yolla(true); }
+  function basa() { s.faz = 'uyku'; s.ft = 0; s.s = 0; s.hiz = 0; s.a = 0; s.sersem = 0; s.emis = 0; s.ofke = .2; s.takili = O.takili = -1; s.kur = 0; s.atla = null; s.dag = 0; yutu = false; iner = cikti = false; asili = ustte = 0; s.p = yol.yer(0); const q = yol.yer(2); s.yaw = Math.atan2(q[0] - s.p[0], q[2] - s.p[2]); const f = ileri(); s.uc.splice(0, 3, s.p[0] + f[0] * 4.6 + f[2] * 2.2, s.p[1] + .55, s.p[2] + f[2] * 4.6 - f[0] * 2.2); s.yon = f; iz.length = 0; model.isinla(); yolla(true); }
   const faz = (f, sessiz) => { if (s.faz === f) return; s.faz = f; s.ft = 0; fazOlay(f); if (!sessiz) yolla(true); };
   function fazOlay(f) {
     if (f === 'uyan') { ses.play('robot_bip', { pos: s.p, rate: .6 }); if (!s.olum) ne(yazi('uyan')); }
@@ -108,19 +108,28 @@ export function kovalamaYap(K) {
   }
 
   // ---------- tek kişilikte bekleyen çorap kendi koşar
-  const iz = []; let sicBek = 0, takT = 0, takP = [0, 0, 0], izT = 0;
+  const bekler = () => s.faz === 'uyku' ? iner : s.faz === 'bitti' ? !cikti && K.cp() <= cpNo + 1 : true, kisaBakis = () => s.faz === 'uyan' && !s.olum && s.ft < 1.75;
+  // ütü masasından atlayan çorap lastikte asılı kalırsa bekleyen de bırakıp arkasından iner
+  function inis(dt) { const a = K.aktif(), o = c[a], b = c[1 - a]; if (K.mod() !== 'solo' || s.faz !== 'uyku' || K.cp() < cpNo || !bolge) { iner = false; asili = 0; return; } const ust = Math.abs(o.p[0] - bolge.c[0]) < bolge.h[0] && Math.abs(o.p[2] - bolge.c[2]) < bolge.h[2]; asili = ust && !o.yer && !o.tut && !o.topla && b.yer && o.p[1] < b.p[1] - 2.5 && o.p[1] < 8 && Math.abs(o.v[1]) < 4 ? asili + dt : 0; if (asili > .3) iner = true; }
+  const iz = []; let iner = false, asili = 0, cikti = false, ustte = 0, asi = 0, asT = 0, asP = [0, 0, 0], sicBek = 0, takT = 0, takP = [0, 0, 0], izT = 0;
+  function firlat(b, o, enAz) { const X = o.p[0] - b.p[0], Y = o.p[1] - b.p[1] + .4, Z = o.p[2] - b.p[2], t = kis(.45 + Math.max(0, Y) * .07 + Math.hypot(X, Z) * .045, enAz, 1.2); b.v = [X / t, Y / t + S.G * t / 2, Z / t]; b.p[1] += .05; b.tut = null; b.yer = false; b.zemin = null; b.ucus = t * .8; b.olay.push('firladi'); takT = 0; sicBek = .7; iz.length = 0; }
   function yardim(i, g) {
     const b = c[i], o = c[1 - i], h = girdi[1 - i] || {}; if (o.yer && (!iz.length || boy(o.p[0] - iz.at(-1)[0], o.p[1] - iz.at(-1)[1], o.p[2] - iz.at(-1)[2]) > .7)) { iz.push([...o.p]); if (iz.length > 90) iz.shift(); }
     Object.assign(g, { x: 0, z: 0, zip: false, zipBas: true, tut: false, sapan: false, topla: false });
+    if (s.faz === 'bitti') { ustte = c.every(q => q.p[1] > s.p[1] + 8 && (q.yer || q.tut)) ? ustte + S.ADIM : 0; if (ustte > .8) { cikti = true; g.tut = true; return; } } // ikisi de çamaşırlığa yerleşti: iş bitti
     if (s.takili === 1 - i) { Object.assign(g, { x: h.x || 0, z: h.z || 0, zip: h.zip, tut: !!h.tut, topla: !!h.topla }); return; } // yakalanan bizsek tuşlar ortağa geçer
     if (h.sapan || o.sapan || o.ucus > .2 && !o.yer) { g.tut = true; return; } if (b.tut?.g && o.tut?.g === b.tut.g) { g.tut = true; if (h.x || h.z) g.tut = true; }
-    const m = boy(o.p[0] - b.p[0], o.p[1] - b.p[1], o.p[2] - b.p[2]); if (o.tut && m > 1.6 && (o.p[1] > b.p[1] + 1 || m > 4)) { g.topla = true; iz.length = 0; return; } if (b.topla) return;
+    const m = boy(o.p[0] - b.p[0], o.p[1] - b.p[1], o.p[2] - b.p[2]);
+    asT -= S.ADIM; if (asT <= 0) { asT = .25; const y = boy(b.p[0] - asP[0], b.p[1] - asP[1], b.p[2] - asP[2]); asP = [...b.p]; asi = !b.yer && !b.tut?.g && y < .5 ? asi + .25 : 0; }
+    if (b.topla && o.tut) { g.topla = true; return; } // başladığı toplanmayı bitirir: sıkışırsa eşyanın çevresinden dolanır
+    if (asi > .7 && !o.tut && o.yer && m < 6 && sicBek <= 0) { firlat(b, o, .85); asi = 0; return; } sicBek -= S.ADIM; // kenara asılı kaldı: lastik onu kenarın üstünden aşırır
+    if (o.tut && m > 1.6 && (o.p[1] > b.p[1] + 1 || m > 4 || asi > .4)) { g.topla = true; iz.length = 0; return; } if (b.topla) return;
     while (iz.length && Math.hypot(iz[0][0] - b.p[0], iz[0][2] - b.p[2]) < .6 && Math.abs(iz[0][1] - b.p[1]) < 1.3) iz.shift(); if (iz.length > 1) { let e = 1e9, n = 0; iz.forEach((q, k) => { const d = Math.hypot(q[0] - b.p[0], q[2] - b.p[2]) + Math.abs(q[1] - b.p[1]) * 2; if (d < e) { e = d; n = k; } }); if (e < 1.2) iz.splice(0, n); }
     const hv = Math.hypot(o.v[0], o.v[2]), duz = b.yer && o.yer && m < 4 && Math.abs(o.p[1] - b.p[1]) < .5; let yan = null; if (duz && hv > 2) { const X = o.v[0] / hv, Z = o.v[2] / hv, e = (b.p[0] - o.p[0]) * Z - (b.p[2] - o.p[2]) * X >= 0 ? 1 : -1; yan = [o.p[0] + X * 1.5 + Z * e, o.p[1], o.p[2] + Z * 1.5 - X * e]; if (D.dolu(yan[0], yan[1] + .5, yan[2], .35)) yan = null; else iz.length = 0; }
     if (!yan && m < 1.5 && Math.abs(o.p[1] - b.p[1]) < .6) { takT = 0; return; } const q = yan || iz[0] || o.p, x = q[0] - b.p[0], z = q[2] - b.p[2], l = Math.hypot(x, z) || 1; g.x = x / l; g.z = z / l; if (b.yer && (yan ? l > .5 : m > 2)) { const e = Math.min(1.7, yan ? l : m - 1.6) * S.ADIM; b.p[0] += g.x * e; b.p[2] += g.z * e; } // geride kalan, lastiğin çekişiyle biraz hızlanır
     izT -= S.ADIM; if (izT <= 0) { izT = .25; const y = boy(b.p[0] - takP[0], b.p[1] - takP[1], b.p[2] - takP[2]); takP = [...b.p]; takT = y < .5 ? takT + .25 : 0; } if (b.yer && (q[1] > b.p[1] + .3 && l < 1.9 || takT >= .25 || l > 1.7 && !iz[1])) g.zip = takT >= .25 || q[1] > b.p[1] + .3;
-    sicBek -= S.ADIM; if ((takT > .9 || m > 10.5 || sicBek <= 0 && o.p[1] > b.p[1] + 1 && m > 2.4) && o.yer && b.yer && !b.sers) { // takıldı: lastik onu ortağının yanına atar
-      const X = o.p[0] - b.p[0], Y = o.p[1] - b.p[1] + .4, Z = o.p[2] - b.p[2], t = kis(.45 + Math.max(0, Y) * .07 + Math.hypot(X, Z) * .045, .5, 1.2); b.v = [X / t, Y / t + S.G * t / 2, Z / t]; b.p[1] += .05; b.tut = null; b.yer = false; b.zemin = null; b.ucus = t * .8; b.olay.push('firladi'); takT = 0; sicBek = .7; iz.length = 0; }
+    if ((takT > .9 || m > 10.5 || sicBek <= 0 && o.p[1] > b.p[1] + 1 && m > 2.4) && o.yer && b.yer && !b.sers) { // takıldı: lastik onu ortağının yanına atar
+      firlat(b, o, .5); }
   }
 
   // ---------- kurtarma göstergesi: sarı dolarsa kurtulur, kırmızı çizgi biterse yutulur
@@ -138,7 +147,8 @@ export function kovalamaYap(K) {
         if (s.faz !== 'yut') { s.tt -= dt; if (s.tt <= 0) yut(); } else if (s.ft > A.YUT) { K.don(); return true; }
         return true;
       }
-      if (K.mod() === 'solo' && i !== K.aktif() && (s.faz === 'kos' || s.faz === 'son' || s.faz === 'yut')) yardim(i, g);
+      if (kisaBakis()) Object.assign(g, { x: 0, z: 0, zip: false, zipBas: false, tut: false, sapan: false, topla: false }); // çoraplar donakalır, Tab ve menü çalışır
+      else if (K.mod() === 'solo' && i !== K.aktif() && bekler()) yardim(i, g);
       if (s.takili >= 0 && s.faz !== 'yut') { // ortağını çek
         const ger = b.gerim || 0, k = g.topla ? .5 + .7 * ger : ger > .3 && (b.tut || g.x || g.z) ? .32 * ger : -.12; s.kur = kis(s.kur + k * dt, 0, 1); if ((kurT -= dt) <= 0) { kurT = .15; if (s.kur > 0) K.yolla({ k: y2(s.kur) }); }
         if (g.topla && Math.random() < dt * 5) ses.play('sock_effort', { pos: b.p, volume: .6 }); if (s.kur >= 1) { if (yerel(s.takili)) kurtul(s.takili); else { K.yolla({ c: 1 }); s.kur = .9; } }
@@ -152,7 +162,7 @@ export function kovalamaYap(K) {
     },
     adim(dt) { if (D.durum && ['kos', 'yut', 'son', 'bitti'].includes(s.faz) && !(D.durum.supurge >= 1)) D.durum.supurge = Math.min(1, (D.durum.supurge || 0) + dt / .9); // yığılı kutular .9 saniyede devrilip basamak olur
      
-      s.ft += dt; yollaT -= dt; sallan = Math.max(0, sallan - dt); s.sersem = Math.max(0, s.sersem - dt);
+      s.ft += dt; inis(dt); yollaT -= dt; sallan = Math.max(0, sallan - dt); s.sersem = Math.max(0, s.sersem - dt);
       if (kuran()) { // başlama: kayıt yeri alınmış, bir çorap bölgede ve yerde
         if (s.faz === 'uyku' && (cpNo < 0 || K.cp() >= cpNo) && s.ft > .5 && bolge && c.some(b => b.yer && kutuda(bolge, b.p))) faz('uyan'); else if (s.faz === 'uyan' && s.ft > (s.olum ? A.UYAN2 : A.UYAN)) faz('kos'); else if (s.faz === 'son' && s.ft > A.SON) faz('bitti'); else if (s.faz === 'yut' && s.takili < 0) s.faz = 'kos'; if (s.faz !== 'uyku' && s.faz !== 'bitti') yolla();
       }
@@ -177,7 +187,6 @@ export function kovalamaYap(K) {
       cubuk(dt);
     },
     ipucu(i) { return s.takili >= 0 && s.takili !== i && s.faz !== 'yut' ? 'topla' : s.takili >= 0 && K.mod() === 'solo' ? 'topla' : null; },
-    kilit: () => s.faz === 'uyan' && !s.olum && s.ft < 1.75,
     // kovalarken yüksek ve geriden: kaçan da kovalayan da görünür. Yakalanınca kurtaranın arkasından ağza bakar
     kamera(q, i, dt) {
       const k = q.k, w0 = s.faz === 'kos' || s.faz === 'yut' ? 1 : s.faz === 'uyan' && (s.olum || s.ft > 1.75) ? .7 : s.faz === 'son' ? .45 : 0; q.kv = (q.kv || 0) + (w0 - (q.kv || 0)) * Math.min(1, dt * 2.6);
