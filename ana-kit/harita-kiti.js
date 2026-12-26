@@ -64,23 +64,26 @@ export function makeKit(THREE) {
   const sphere = (r, a = 24, b = 16) => new THREE.SphereGeometry(r, a, b);
   const extrude = (shape, depth, bevel = .05, cs = 24) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: cs });
   const rrect = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
-  // buruşuk kumaş yığını
-  function heap(rx, ry, rz, sd = 1, fold = .22, freq = 1.3) {
-    const g = new THREE.SphereGeometry(1, 40, 20), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const X = x * rx * freq + sd * 9.7, Y = y * ry * freq + sd * 3.1, Z = z * rz * freq - sd * 5.3;
-      const w = noise(X * .7, Y * .7, Z * .7) * 3, a = 1 - Math.abs(2 * noise(X + w, Y - w, Z + w) - 1), b = 1 - Math.abs(2 * noise(X * 2.3 - w, Y * 2.3, Z * 2.3 + w) - 1);
-      const k = 1 + fold * (a * a * .9 + b * b * .28 - .5); if (y < 0) y *= .25; p.setXYZ(i, x * rx * k, y * ry * k, z * rz * k);
-    }
-    g.computeVertexNormals(); weldSeam(g, 40); return g;
-  }
-  function weldSeam(g, n) { const N = g.attributes.normal; for (let j = 0; j < N.count; j += n + 1) { const a = new V3().fromBufferAttribute(N, j).add(new V3().fromBufferAttribute(N, j + n)).normalize(); N.setXYZ(j, a.x, a.y, a.z); N.setXYZ(j + n, a.x, a.y, a.z); } }
+  // buruşuk kumaş yığını (kumaş benzetiminden), tabanı -.25*ry
+  const heap = (rx, ry, rz, sd = 1) => { const g = agAl('yigin' + (sd % 3 + 1) + (Math.max(rx, rz) > 1.4 ? '' : 'k'), 1, 1, 1, 3); g.rotateY(sd * 1.9); g.scale(rx, ry * 1.2, rz); g.translate(0, -ry * .25, 0); g.computeVertexNormals(); return g; };
   // y=0'dan aşağı sarkan dalgalı kumaş (x-y düzlemi)
   function drape(w, h, { amp = .25, waves = 3, ph = 0, z0 = 0, bow = 0, nx = 18, ny = 14, pinch = 0 } = {}) {
     const g = new THREE.PlaneGeometry(w, h, nx, ny), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w + .5, v = .5 - p.getY(i) / h; const k = .15 + .85 * Math.pow(Math.max(0, v), .7); const z = amp * k * Math.sin((u * waves + ph) * Math.PI * 2 + Math.sin(v * 3 + ph * 7) * .6) + bow * Math.sin(v * Math.PI) + z0 + (noise(u * 5 + ph * 20, v * 4) - .5) * .18 * k; const x = (u - .5) * w * (1 - pinch * Math.sin(v * Math.PI)); p.setXYZ(i, x, -v * h - .12 * Math.sin(u * Math.PI) * (1 - v), z); }
     g.computeVertexNormals(); return g;
   }
+  // ---------- hazır ağlar (kumas.bin: Blender kumaş benzetimi) ----------
+  const ag = {};
+  function agYukle(buf) { const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), b0 = 4 + n; for (const m of h) { let o = b0 + m.o; const P = new Uint16Array(buf.slice(o, o += m.n * 6)), U = new Uint16Array(buf.slice(o, o += m.n * 4)), I = new Uint16Array(buf.slice(o, o + m.t * 6)), p = new Float32Array(m.n * 3), u = new Float32Array(m.n * 2); for (let i = 0; i < m.n; i++) { for (let k = 0; k < 3; k++) p[i * 3 + k] = m.lo[k] + (m.hi[k] - m.lo[k]) * P[i * 3 + k] / 65535; for (let k = 0; k < 2; k++) u[i * 2 + k] = m.ulo[k] + (m.uhi[k] - m.ulo[k]) * U[i * 2 + k] / 65535; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setIndex([...I]); ag[m.ad] = g; } }
+  const agAl = (ad, sx = 1, sy = sx, sz = sx, uv = 0) => { const g = ag[ad].clone().scale(sx, sy, sz); g.computeVertexNormals(); if (uv) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * uv, u.getY(i) * uv); } return g; };
+  // ---------- işlenmiş ışık (Cycles, köşe başına) ----------
+  let isik = null, isikY = 0; const isikYukle = b => { isik = new Uint8Array(b); };
+  // ---------- sade üçgen listeleri (hafif.bin, sade.mjs üretir): köşe sırası aynı, yalnız dizin değişir ----------
+  let sade = null, sadeY = 0; const sadeYukle = (buf, sev) => {
+    const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), b = new Uint8Array(buf, 4 + n); let o = 0;
+    const oku = (k, al) => { const a = al ? new Uint32Array(k) : null; let p = 0; for (let i = 0; i < k; i++) { let z = 0, c = 1, x; do { x = b[o++]; z += (x & 127) * c; c *= 128; } while (x > 127); if (al) { p += z & 1 ? -(z + 1) / 2 : z / 2; a[i] = p; } } return a; };
+    sade = h.map(([t, a, c]) => { const A = oku(a, sev === 0), B = oku(c, sev === 1); return { t, i: A || B }; });
+  };
   // ---------- sahne kurucu ----------
   const data = { colliders: [], grabs: [], zones: [], movers: [], pickups: [] };
   const root = new THREE.Group(), tris = { n: 0 };
@@ -141,7 +144,7 @@ export function makeKit(THREE) {
     for (const [mat, list] of b) {
       const kume = [[], []], keser = !mat.transparent && !mat.userData.noCast;
       for (const g of list) { g.computeBoundingSphere(); const s = g.boundingSphere; _c.copy(s.center); if (base) _c.applyMatrix4(base); kume[keser && (hep || !gunesTest || gunesTest(_c, s.radius + (base ? 1.2 : 0))) ? 1 : 0].push(g); }
-      kume.forEach((l, i) => { if (!l.length) return; const g = join(l); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.castShadow = i === 1; m.receiveShadow = !mat.isMeshBasicMaterial; if (mat.transparent) m.renderOrder = 2; tris.n += g.index.count / 3; tris.golge = (tris.golge || 0) + (i ? g.index.count / 3 : 0); parent.add(m); });
+      kume.forEach((l, i) => { if (!l.length) return; const g = join(l); g.computeBoundingSphere(); globalThis.__disa?.push({ g, mat, base }); const nv = g.attributes.position.count; if (isik) { const L = new Uint8Array(nv * 4); for (let k = 0; k < nv; k++) { const o = (isikY + k) * 3; L[k * 4] = isik[o]; L[k * 4 + 1] = isik[o + 1]; L[k * 4 + 2] = isik[o + 2]; } isikY += nv; g.setAttribute('isik', new THREE.BufferAttribute(L, 4, true)); } const sd = sade?.[sadeY++]; if (sd) { if (sd.t * 3 === g.index.count) g.setIndex(new THREE.BufferAttribute(sd.i, 1)); else console.warn('sade ağ uyuşmuyor', sadeY - 1); } const m = new THREE.Mesh(g, mat); m.castShadow = i === 1; m.receiveShadow = !mat.isMeshBasicMaterial; if (mat.transparent) m.renderOrder = 2; tris.n += g.index.count / 3; tris.golge = (tris.golge || 0) + (i ? g.index.count / 3 : 0); parent.add(m); });
     }
   }
   // ---------- ortam gölgelemesi: her köşeden kısa ışınlar ----------
@@ -167,6 +170,6 @@ export function makeKit(THREE) {
       }
     }
   }
-  const finish = () => { bakeAO(); flush(mainBatch, root); step(0); };
-  return { V3, rnd, rr, noise, canvas, tex, grid, join, rbox, boxUV, lathe, rcyl, cyl, tube, torus, sphere, extrude, rrect, heap, drape, at, add, box, ccyl, grab, zone, mover, step, finish, data, root, tris, gunes: f => { gunesTest = f; }, seed: s => { seed = s; } };
+  const finish = () => { if (!isik) bakeAO(); flush(mainBatch, root); step(0); if (isik && isikY * 3 !== isik.length) console.warn('ışık verisi haritayla uyuşmuyor', isikY, isik.length / 3); };
+  return { agYukle, agAl, isikYukle, sadeYukle, isikVar: () => !!isik, V3, rnd, rr, noise, canvas, tex, grid, join, rbox, boxUV, lathe, rcyl, cyl, tube, torus, sphere, extrude, rrect, heap, drape, at, add, box, ccyl, grab, zone, mover, step, finish, data, root, tris, gunes: f => { gunesTest = f; }, seed: s => { seed = s; } };
 }

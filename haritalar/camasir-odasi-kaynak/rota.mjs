@@ -2,7 +2,7 @@ import * as THREE from 'three'; import fs from 'fs';
 import { S, Dunya, yeniCorap, bosTus, adim, konum, sapanHiz, tutYer } from '/mnt/project-files/corabin-teki/ana/kaynak/fizik.js';
 const any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 1 : k === 'width' ? 1 : any(), apply: () => any(), set: () => true });
 globalThis.document = { createElement: () => ({ getContext: () => any() }) }; globalThis.Image = class { decode() {} }; URL.createObjectURL = () => ''; URL.revokeObjectURL = () => {};
-const { build } = await import('./camasir-odasi.js'); const m = await build(THREE, { yukle: async () => new ArrayBuffer(4) });
+const { build } = await import('./camasir-odasi.js'); const m = await build(THREE, { yukle: async a => { const b = fs.readFileSync(new URL('doku/' + a.split('/').pop(), import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } });
 const D = new Dunya(m), c = [yeniCorap(), yeniCorap()]; let hata = 0; const bad = (...a) => { hata++; console.log('SORUN', ...a); };
 for (const k of m.colliders) { if (![...k.c, ...k.q, ...(k.h || [k.r, k.hh])].every(Number.isFinite)) bad('sayı', k.id); if (k.type === 'box' && Math.min(...k.h) < .07) bad('ince', k.id, k.h); }
 for (const g of m.grabs) { const p = tutYer(g, ...g.p, g.a ? .5 : undefined), k = D.dolu(p[0] + g.n[0] * .3, p[1] - .3, p[2] + g.n[2] * .3, -.15); if (k && !k.id.startsWith('gomlek')) console.log('gömülü tutamak', g.id, 'içinde', k.id); }

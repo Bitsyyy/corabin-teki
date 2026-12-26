@@ -15,7 +15,7 @@ cd ana
 npm install
 node yap.js                 # cikti/corabin-teki.html (tek dosya)
 cp cikti/corabin-teki.html exe/oyun.html
-cd exe && npm install && npx electron-builder --win portable   # cikti/Corabin-Teki.exe
+cd exe && npm install && npx electron-builder --win dir   # cikti/win-unpacked/Corabin-Teki.exe
 ```
 `node test/fizik.test.js` fizik denetimidir. Tarayıcılı testler playwright-core ve Chromium ister.
 

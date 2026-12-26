@@ -1,3 +1,45 @@
-{ "name": "corabin-teki", "productName": "Çorabın Teki", "version": "0.1.0", "description": "Lastikle bağlı bir çift çorabın parkur macerası", "author": "Bitsyyy", "main": "main.js",
-  "devDependencies": { "electron": "45.8.2", "electron-builder": "^26.18.0" },
-  "build": { "appId": "com.bitsyyy.corabinteki", "files": ["main.js", "oyun.html"], "electronLanguages": ["tr", "en-US", "de"], "directories": { "output": "cikti" }, "win": { "target": [{ "target": "portable", "arch": ["x64"] }] }, "portable": { "artifactName": "Corabin-Teki.exe" } } }
+{
+  "name": "corabin-teki",
+  "productName": "Çorabın Teki",
+  "version": "0.1.0",
+  "description": "Lastikle bağlı bir çift çorabın parkur macerası",
+  "author": "Bitsyyy",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.bitsyyy.corabinteki",
+    "files": [
+      "main.js",
+      "oyun.html",
+      "icon.png"
+    ],
+    "electronLanguages": [
+      "tr",
+      "en-US",
+      "de"
+    ],
+    "directories": {
+      "output": "cikti"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "executableName": "Corabin-Teki"
+    },
+    "portable": {
+      "artifactName": "Corabin-Teki.exe",
+      "splashImage": "splash.bmp"
+    },
+    "productName": "Çorabın Teki"
+  }
+}
