@@ -100,6 +100,10 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
   const ip = b.ip?.var && b.ip.dolasik ? b.ip : null, ld = ip ? Math.max(d, ip.boy) : d, iu = ip ? (b.no ? ip.ucB : ip.ucA) : [ux, uy, uz]; b.gerim = kis((ld - S.RAHAT) / (S.GERME - S.RAHAT), 0, 1);
   const capaO = capali(o), kutle = kar(S.KUTLE, b.w);
 
+  // lastik bir eşyanın üstünden aşmış, iki çorap iki yandan sarkıyor: kimse tutunamaz, hiçbir tuş kurtarmaz. Alttakinin lastiği kısa süre boşalır, yere iner
+  const sarkik = c => !c.yer && !c.tut && !c.topla && !c.sers; b.sarkS = sarkik(b) && sarkik(o) && b.ucus <= 0 && ld > S.RAHAT ? (b.sarkS || 0) + dt : Math.max(0, (b.sarkS || 0) - dt);
+  if (b.sarkS > .8 && (p[1] < o.p[1] - .05 || Math.abs(p[1] - o.p[1]) <= .05 && !b.no)) { b.ucus = .8; b.sarkS = 0; }
+
   // lastiği toplama: lastiğin yolu boyunca tutunan ortağa kayar, eşyaların içinden değil kenarından geçer
   if (b.tut?.oto && g.topla && capaO && d > 1.5) b.tut = null; // kendiliğinden tutunan çorap Q'ya basınca bırakır
   let cekis = 0; if (g.topla && capaO && !b.tut && !b.sers && (b.topla || d > 1.5)) {

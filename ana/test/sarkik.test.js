@@ -1,0 +1,10 @@
+// Lastik bir eşyanın üstünden aşmış, iki çorap iki yandan sarkıyor: tutunacak yer yokken bile kısa sürede yere inip oynamaya devam edebilmeli
+import { S, Dunya, yeniCorap, bosTus, adim, konum } from '../kaynak/fizik.js'; import { hareketAdim } from '../kaynak/hareket.js'; import { Ip } from '../kaynak/ip.js';
+const kutu = (id, c, h) => ({ id, type: 'box', c, h, q: [0, 0, 0, 1], mat: 'wood', bounce: 0, slip: 0 }); let hata = 0;
+for (const boy of [2, 3, 4, 6]) for (const en of [.6, 1.4]) for (const [ad, f] of [['tuşsuz', () => {}], ['W basılı', g => { g.x = 1; }], ['W ve zıplama', (g, i) => { g.x = 1; g.zip = i % 60 === 0; g.zipBas = i % 60 < 40; }], ['sağa sola', (g, i) => { g.x = i % 160 < 80 ? 1 : -1; }]]) {
+  const m = { colliders: [kutu('zemin', [0, -.5, 0], [40, .5, 40]), kutu('koli', [0, boy, 0], [en, .3, 3])], grabs: [], zones: [] }, D = new Dunya(m), a = yeniCorap(), o = yeniCorap(); a.no = 0; o.no = 1; a.ip = o.ip = new Ip();
+  konum(a, [-en - .5, boy - 1.6, 0]); konum(o, [en + .5, boy - 1.4, 0]); const u = c => [c.p[0], c.p[1] + .4, c.p[2]]; a.ip.kur(u(a), u(o)); const n = a.ip.n; for (let i = 0; i <= 32; i++) { const t = i / 32, L = 2 * en + 1, x = -en - .5 + L * t; n[i] = [x, i === 0 ? u(a)[1] : i === 32 ? u(o)[1] : boy + .45, 0]; a.ip.e[i] = [...n[i]]; }
+  let asili = 0, enUzun = 0, yer = 0; for (let i = 0; i < 12 * 120; i++) { D.adim(S.ADIM); const g = bosTus(), h = bosTus(); f(g, i); hareketAdim(a, o, g, D, S.ADIM); adim(a, o, g, D, S.ADIM); hareketAdim(o, a, h, D, S.ADIM); adim(o, a, h, D, S.ADIM); a.ip.adim(u(a), u(o), D, S.ADIM); a.olay.length = o.olay.length = 0; if (!a.yer && !o.yer && !a.tut && !o.tut) asili++; else asili = 0; enUzun = Math.max(enUzun, asili / 120); if (a.yer) yer += 1 / 120; }
+  const ok = enUzun < 2.5 && yer > 0; if (!ok) hata++; console.log(ok ? 'ok  ' : 'HATA', `yükseklik ${boy}, en ${en}, ${ad}: en uzun çaresiz ${enUzun.toFixed(1)} sn, yerde ${yer.toFixed(1)} sn`);
+}
+console.log(hata ? hata + ' HATA' : 'hepsi tamam'); process.exit(hata ? 1 : 0);

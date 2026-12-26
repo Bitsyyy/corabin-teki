@@ -67,10 +67,6 @@ export function hareketAdim(b, o, g, D, dt) {
   const h = b.hk ||= { son: 0, sonT: 0, bas: 0, uc: 0, kv: 0 }, v = b.v;
   if (h.uc) { b.ucus = Math.max(b.ucus, h.uc); h.uc = 0; }
 
-  // lastik bir eşyanın üstünden aşmış, iki çorap iki yandan sarkıyor: kimse tutunamadığı için hiçbir tuş kurtarmıyordu. Alttaki kayıp iner, öbürünü yukarı çeker
-  const bos = c => !c.yer && !c.tut && !c.topla; h.asili = bos(b) && bos(o) && b.ucus <= 0 && b.gerim > 0 && Math.hypot(...v) < 3 ? (h.asili || 0) + dt : 0;
-  if (h.asili > 1 && (b.p[1] < o.p[1] - .05 || Math.abs(b.p[1] - o.p[1]) <= .05 && !b.no)) { b.ucus = .8; h.asili = 0; }
-
   // uzun uçuştan inen çorap olduğu yere tutunur: gerilen lastik onu hemen geri çekmesin. Tuşa basınca bırakır
   if (k.iz[i].indi && h.ucan) { h.ucan = 0; if (b.yer && !b.tut && !b.topla && b.mes > 5 && !k.yayli.some(z => icinde(z, b.p))) { b.tut = { g: null, oto: 1 }; h.kal = .35; b.olay.push('tuttu'); } }
   // yaylıya uzaktan gelen (gergin lastikle inen) çorap sekmez, tutunur; yoksa lastik onu geri kaçırıyordu
