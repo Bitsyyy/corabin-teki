@@ -133,7 +133,7 @@ export function makeKit(THREE) {
   }
   function zone(type, pos, size, o = {}) {
     const p = new V3(...pos).applyMatrix4(cur()), z = { id: (o.id || type) + '_' + (nid++), type, c: p.toArray(), h: size.map(v => v / 2) };
-    if (o.rate) z.rate = o.rate; if (o.force) z.force = o.force; if (o.note) z.note = o.note; data.zones.push(z);
+    if (o.rate) z.rate = o.rate; if (o.force) z.force = o.force; if (o.note) z.note = o.note; if (o.gevsek) z.gevsek = o.gevsek; data.zones.push(z);
     if (mv) { mv.zoneIds.push(z.id); mv.Z.push({ z, p }); z.mover = mv.id; } return z;
   }
   // hareketli parça: pivot dünya matrisi, motion(t, grup) yalnız t'ye bağlı
@@ -158,7 +158,7 @@ export function makeKit(THREE) {
     for (const [mat, list] of b) {
       const kume = [[], []], keser = !mat.transparent && !mat.userData.noCast;
       for (const g of list) { g.computeBoundingSphere(); const s = g.boundingSphere; _c.copy(s.center); if (base) _c.applyMatrix4(base); kume[keser && (hep || !gunesTest || gunesTest(_c, s.radius + (base ? 1.2 : 0))) ? 1 : 0].push(g); }
-      kume.forEach((l, i) => { if (!l.length) return; const g = join(l); g.computeBoundingSphere(); globalThis.__disa?.push({ g, mat, base }); const nv = g.attributes.position.count; if (isik) { const L = new Uint8Array(nv * 4); for (let k = 0; k < nv; k++) { const o = (isikY + k) * 3; L[k * 4] = isik[o]; L[k * 4 + 1] = isik[o + 1]; L[k * 4 + 2] = isik[o + 2]; } isikY += nv; g.setAttribute('isik', new THREE.BufferAttribute(L, 4, true)); } const sd = sade?.[sadeY++]; if (sd) { if (sd.t * 3 === g.index.count) g.setIndex(new THREE.BufferAttribute(sd.i, 1)); else console.warn('sade ağ uyuşmuyor', sadeY - 1); } const m = new THREE.Mesh(g, mat); m.castShadow = i === 1; m.receiveShadow = !mat.isMeshBasicMaterial; if (mat.transparent) m.renderOrder = 2; tris.n += g.index.count / 3; tris.golge = (tris.golge || 0) + (i ? g.index.count / 3 : 0); parent.add(m); });
+      kume.forEach((l, i) => { if (!l.length) return; const g = join(l); g.computeBoundingSphere(); globalThis.__disa?.push({ g, mat, base }); const nv = g.attributes.position.count; if (isik) { const L = new Uint8Array(nv * 4); for (let k = 0; k < nv; k++) { const o = (isikY + k) * 3; L[k * 4] = isik[o]; L[k * 4 + 1] = isik[o + 1]; L[k * 4 + 2] = isik[o + 2]; } isikY += nv; g.setAttribute('isik', new THREE.BufferAttribute(L, 4, true)); } const sd = sade?.[sadeY++]; if (sd) { if (sd.t * 3 === g.index.count) g.setIndex(new THREE.BufferAttribute(sd.i, 1)); else (sade._u ||= console.warn('sade ağ uyuşmuyor', sadeY - 1) || 1); } const m = new THREE.Mesh(g, mat); m.castShadow = i === 1; m.receiveShadow = !mat.isMeshBasicMaterial; if (mat.transparent) m.renderOrder = 2; tris.n += g.index.count / 3; tris.golge = (tris.golge || 0) + (i ? g.index.count / 3 : 0); parent.add(m); });
     }
   }
   // ---------- ortam gölgelemesi: her köşeden kısa ışınlar ----------

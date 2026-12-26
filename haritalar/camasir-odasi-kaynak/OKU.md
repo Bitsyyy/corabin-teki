@@ -2,3 +2,7 @@ Haritayı değiştirince sıra: `node paketle.mjs` -> `node disa.mjs` -> `python
 Görüntü ayarı: build'e quality 'high' | 'mid' | 'low' verilir. Yalnız görüntüyü değiştirir; çarpışma, tutunma ve hareket aynıdır.
 Çarpışma denetimi: `node carp.mjs && python bl/carp.py`. A listesi: görünen yüzey çarpışmadan taşıyor (çorap batar). B listesi: çarpışma görünenden taşıyor (görünmez duvar). İnce kablo, askı kancası, sepet kulpu, su yüzeyi ve köpük bilerek çarpışmasız. `node cikis.mjs`: çoraplar tamburdan yürüyerek çıkabiliyor mu.
 Boşluk denetimi: `node sizinti.mjs mid && python bl/sizinti.py 6000`. Kameranın girebildiği noktalardan ışın atar; duvarı delip kaçan, hiçbir şeye değmeyen ve ufkun altında gök gören ışınları sayar. 1), 3), 4) ve "odanın içinden" satırları 0 ya da 0'a çok yakın olmalı.
+
+Zorluk: `node bolum.mjs <0-5> <sn>` bir aranın kaç fırlatışla ve ne kadar rahat geçildiğini ölçer; `node dene.mjs <kimden> <kime>` iki eşya arasını dener.
+Gerçek tuşlarla oynatma: oyuncu/ klasöründeki dosyalar ana/ kopyasının yanına konur, `node oyunbas.mjs` bölümü baştan sona oynar.
+Sıcak hava: rüzgâr bölgesindeki `gevsek` alanı, kuru çorap havadayken lastiğin çekişini azaltır. fizik.js bunu okumalı (oyuncu/fizik-sicak-hava.diff), yoksa çorap yüksek rafa çıkamaz.

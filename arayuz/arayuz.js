@@ -77,7 +77,7 @@ var style_default = `.ct{position:absolute;inset:0;overflow:hidden;font:500 max(
 .ct .cift{position:absolute;left:50%;bottom:1.2em;width:29em;transform:translateX(-50%)}.ct .cift svg{width:100%;overflow:visible;display:block;filter:drop-shadow(0 .2em .25em rgba(3,18,24,.55))}
 .ct .cift text{font:800 17px "CT Dar",sans-serif;fill:#fff1dc;text-anchor:middle;paint-order:stroke;stroke:#0b3a45;stroke-width:4px;stroke-linejoin:round}
 .ct .prompt{position:absolute;left:50%;bottom:7.4em;transform:translateX(-50%);padding:.45em .9em .5em .55em;border-radius:.8em;background:rgba(6,34,41,.86);font:800 1.6em/1 "CT Dar",sans-serif;display:flex;gap:.55em;align-items:center;opacity:0;transition:opacity .15s}.ct .prompt.on{opacity:1}
-.ct .toasts{position:absolute;left:50%;top:6.4em;transform:translateX(-50%);display:flex;flex-direction:column;gap:.5em;align-items:center;z-index:8}
+.ct .toasts{position:absolute;left:50%;top:max(6.4em,calc(var(--hedef,0px) + .9em));transform:translateX(-50%);display:flex;flex-direction:column;gap:.5em;align-items:center;z-index:8}
 .ct .toast{background:var(--mus);color:var(--ink);font:800 1.8em/1.05 "CT Dar",sans-serif;padding:.4em .9em .48em;border-radius:.5em;box-shadow:0 .3em .7em rgba(3,18,24,.4);animation:ct-t 2.6s both;text-align:center}
 @keyframes ct-t{0%{opacity:0;transform:translateY(-1em) scale(.9)}9%{opacity:1;transform:translateY(.12em) scale(1.03)}14%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.5em)}}
 /* duraklatma, bitiş, yükleme */
@@ -99,7 +99,6 @@ var style_default = `.ct{position:absolute;inset:0;overflow:hidden;font:500 max(
 .ct .hedef.on{opacity:1}.ct .hedef span{font:800 1.05em/1 "CT Dar",sans-serif;color:var(--mus);margin-right:.3em}
 .ct .hedef.kucuk{font-size:1.2em;top:4.2em;background:rgba(6,34,41,.62)}
 .ct .hedef.yeni{animation:ct-hd .5s both}@keyframes ct-hd{0%{opacity:0;transform:translate(-50%,-60%)}70%{transform:translate(-50%,8%)}}
-.ct .toasts{top:11em}
 .ct .yon{position:absolute;left:0;top:0;text-align:center;font:800 1.35em/1 "CT Dar",sans-serif;text-shadow:0 .06em .22em rgba(3,18,24,.9)}
 .ct .yon span svg{width:1.9em;height:3.3em;display:block;margin:0 auto .1em;filter:drop-shadow(0 .15em .2em rgba(3,18,24,.6));animation:ct-yn 1.5s ease-in-out infinite}@keyframes ct-yn{50%{transform:translateY(-.35em)}}
 .ct .yon i{display:none;position:absolute;left:50%;top:1.55em;width:0;height:0}.ct .yon i svg{position:absolute;width:1.3em;left:-.65em;top:-3.7em;fill:var(--mus);stroke:#22303a;stroke-width:1.5}
@@ -164,7 +163,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     "h_camasir-odasi_mandalsepeti_a": "Çamaşır ipindeki ilk mandal sepetine geçin.",
     "h_camasir-odasi_mandalsepeti_b": "İpten sıradaki mandal sepetine geçin.",
     "h_camasir-odasi_utumasasi": "Ütü masasına inin.",
-    "h_camasir-odasi_son": "Açık pencereden birlikte dışarı çıkın.",
+    "h_camasir-odasi_son": "Havlu yığınından yuvarlak askıya, oradan açık pencereye atlayın.",
     "h_camasir-ipi_k0": "Eşyalara basıp balkon korkuluğuna çıkın.",
     "h_camasir-ipi_k1": "İpteki çamaşırların üstünden ilerleyin.",
     "h_camasir-ipi_k2": "Karşı apartmana geçin. Rüzgârda ıslak çorap daha az savrulur.",
@@ -255,6 +254,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     waithost: "Arkadaşın bölümü seçiyor",
     e_notfound: "Bu kodla açık bir oda yok. Harfleri arkadaşınla karşılaştır.",
     e_full: "Bu odada zaten iki kişi var. Arkadaşın yeni oda açsın.",
+    f11: "Buradan olmadı. F11 tuşuna bas.",
     e_version: "Sürümleriniz farklı. İkiniz de oyunu kapatıp en yeni sürümle açın.",
     e_offline: "İnternete ulaşılamadı. Bağlantını kontrol edip yeniden dene.",
     retry: "Yeniden dene",
@@ -334,7 +334,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     "h_camasir-odasi_mandalsepeti_a": "Reach the first peg basket on the clothesline.",
     "h_camasir-odasi_mandalsepeti_b": "Follow the line to the next peg basket.",
     "h_camasir-odasi_utumasasi": "Get down to the ironing board.",
-    "h_camasir-odasi_son": "Leave together through the open window.",
+    "h_camasir-odasi_son": "From the towel stack to the round peg hanger, then out of the open window.",
     "h_camasir-ipi_k0": "Climb the clutter up to the balcony railing.",
     "h_camasir-ipi_k1": "Cross along the laundry on the line.",
     "h_camasir-ipi_k2": "Reach the building opposite. Wind pushes a wet sock less.",
@@ -425,6 +425,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     waithost: "Your friend is picking a chapter",
     e_notfound: "No open room has this code. Compare the letters with your friend.",
     e_full: "This room already has two players. Ask your friend to open a new one.",
+    f11: "That did not work here. Press F11.",
     e_version: "Your game versions differ. Both of you, close the game and open the newest version.",
     e_offline: "Could not reach the internet. Check your connection and try again.",
     retry: "Try again",
@@ -504,7 +505,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     "h_camasir-odasi_mandalsepeti_a": "Zum ersten Klammerkorb an der Leine.",
     "h_camasir-odasi_mandalsepeti_b": "An der Leine weiter zum nächsten Klammerkorb.",
     "h_camasir-odasi_utumasasi": "Runter aufs Bügelbrett.",
-    "h_camasir-odasi_son": "Zusammen durchs offene Fenster hinaus.",
+    "h_camasir-odasi_son": "Vom Handtuchstapel zum runden Wäschekarussell, dann durchs offene Fenster.",
     "h_camasir-ipi_k0": "Über den Krempel hoch aufs Balkongeländer.",
     "h_camasir-ipi_k1": "Über die Wäsche auf der Leine weiter.",
     "h_camasir-ipi_k2": "Zum Haus gegenüber. Der Wind schiebt eine nasse Socke weniger.",
@@ -595,6 +596,7 @@ var LANGS = { tr: "Türkçe", en: "English", de: "Deutsch" }, T = {
     waithost: "Das Kapitel wird gerade gewählt",
     e_notfound: "Zu diesem Code gibt es keinen offenen Raum. Vergleicht die Buchstaben.",
     e_full: "In diesem Raum sind schon zwei Leute. Öffnet einen neuen.",
+    f11: "Hier ging es nicht. Drücke F11.",
     e_version: "Eure Spielversionen sind verschieden. Schließt beide das Spiel und öffnet die neueste Version.",
     e_offline: "Kein Internet. Prüfe die Verbindung und versuche es noch einmal.",
     retry: "Noch einmal",
@@ -749,6 +751,10 @@ function createGuide({ el, t, toast, play, store, K, sock: sock2, colors, device
   yon.forEach((y) => {
     y.style.display = "none", y.innerHTML = `<i><svg viewBox="0 0 20 20"><path d="M10 1l8 13H2z"/></svg></i><span>${K("#ffc233")}</span><b></b>`;
   });
+  let bild = el.parentNode.querySelector(".toasts"), alan = { w: 0, b: 0 }, olc = () => {
+    alan = { w: box.offsetWidth, b: box.offsetTop + box.offsetHeight }, el.parentNode.style.setProperty("--hedef", (box.classList.contains("on") ? alan.b : 0) + "px");
+  };
+  new ResizeObserver(olc).observe(box), box.addEventListener("transitionend", olc);
   let g = null, clk = 0, prevClk = 0, sess = null, tipQ = [], lastKey = "", save = () => store.set("rehber", seen), solo = () => g.mode === "solo", who = () => g.mode === "local" ? [0, 1] : [g.active], keys = (a, i) => {
     let L = g.mode === "local", pads = (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(Boolean).length, p = L ? i ? pads > 0 : pads > 1 && device() === "pad" : device() === "pad";
     return TUS[a][p ? 2 : L && i ? 1 : 0];
@@ -835,7 +841,7 @@ function createGuide({ el, t, toast, play, store, K, sock: sock2, colors, device
       let h = t("h_" + g.chapter + "_" + id), m = h.startsWith("h_") ? t("r_izle") : h;
       box.innerHTML = `<span>${t("r_hedef")}</span> ${m}`, box.classList.remove("yeni"), box.offsetWidth, box.classList.add("yeni");
     }
-    box.classList.toggle("on", on && !g.over), box.classList.toggle("kucuk", clk - s.goalT > 7);
+    box.classList.contains("on") !== (on && !g.over) && (box.classList.toggle("on", on && !g.over), olc()), box.classList.toggle("kucuk", clk - s.goalT > 7);
   }
   function marker(slot, i) {
     let y = yon[slot], n = (g.checkpoints || [])[g.cp] || g.goal, cam = g.cameras[i];
@@ -854,7 +860,9 @@ function createGuide({ el, t, toast, play, store, K, sock: sock2, colors, device
       nx = nx / q * 3, ny = -Math.abs(ny / q) * 0.4;
     }
     let dis = ark || Math.abs(nx) > mx || ny > yu || ny < ya, px = nx, py = ny;
-    dis && (px = clamp(nx, -mx, mx), py = clamp(ny, ya, yu)), y.style.display = "", y.classList.toggle("dis", dis), y.style.transform = `translate(${x0 + (px + 1) / 2 * hw}px,${(1 - py) / 2 * H}px) translate(-50%,-100%)`, dis && (y.firstChild.style.transform = `rotate(${Math.atan2(nx - px || 1e-6 * nx, ny - py)}rad)`);
+    dis && (px = clamp(nx, -mx, mx), py = clamp(ny, ya, yu)), y.style.display = "", y.classList.toggle("dis", dis);
+    let X = x0 + (px + 1) / 2 * hw, Y = (1 - py) / 2 * H;
+    Math.abs(X - W / 2) < alan.w / 2 + y.offsetWidth / 2 + 8 && (Y = Math.max(Y, alan.b + y.offsetHeight * 1.12 + 8)), y.style.opacity = bild.children.length && Math.abs(X - W / 2) < W * 0.16 && Y - y.offsetHeight < alan.b + W * 0.05 ? 0 : 1, y.style.transform = `translate(${X}px,${Y}px) translate(-50%,-100%)`, dis && (y.firstChild.style.transform = `rotate(${Math.atan2(nx - px || 1e-6 * nx, ny - py)}rad)`);
     let cm = d * 10, tx = cm < 100 ? Math.round(cm / 5) * 5 + " cm" : (cm / 100).toFixed(1).replace(".", t("ondalik")) + " m";
     y._t !== tx && (y.lastChild.textContent = y._t = tx);
   }
@@ -918,7 +926,7 @@ function createGuide({ el, t, toast, play, store, K, sock: sock2, colors, device
   function hide() {
     kart.forEach((k) => k.classList.remove("on")), yon.forEach((y) => {
       y.style.display = "none";
-    }), box.classList.remove("on");
+    }), box.classList.remove("on"), olc();
   }
   return {
     tick(dt) {
@@ -1616,7 +1624,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     },
     settings() {
       let sl = (k, lab, a = 0, b = 1) => `<div class="opt" data-n data-adj="${k}" role="slider" tabindex="-1" aria-label="${t(lab)}" aria-valuemin="${a}" aria-valuemax="${b}" aria-valuenow="${set[k]}"><svg viewBox="0 0 32 32">${IC[k]}</svg><b>${t(lab)}</b><div class="slider"><i></i><u></u><s></s></div></div>`, pk = (k, ic, lab, v) => `<button class="opt" data-n data-adj="${k}" data-a="cycle"><svg viewBox="0 0 32 32">${IC[ic]}</svg><b>${t(lab)}</b><span class="pick">${AR}<span>${v}</span>${AL}</span></button>`, yn = (v) => t(v ? "on" : "off"), K = (...a) => a.map((x) => `<kbd>${x}</kbd>`).join(" "), rows = [["c_move", "W A S D", "← → ↑ ↓", "L"], ["c_jump", "Space", "Shift ▸", "A"], ["c_grab", "E", "Enter", "RT"], ["c_sling", "F", "Ctrl ▸", "LT"], ["c_reel", "Q", "⌫", "X"], ["c_swap", "Tab", "", "Y"], ["c_back", "R", "Del", "Back"], ["c_skip", "H", "", "B"], ["c_pause", "Esc", "", "Start"]];
-      return S.settings.classList.toggle("oyunda", setFrom !== "menu"), S.settings.innerHTML = geri() + `<div class="label"><h2>${t("care")}</h2><div>${sl("master", "master")}${sl("music", "music")}${sl("sfx", "sfx")}${sl("ambience", "ambience")}${sl("sensitivity", "camera", 0.2, 3)}${pk("invertY", "invertY", "invert", yn(set.invertY))}${pk("shake", "shake", "shake", yn(set.shake))}${pk("ipucu", "ipucu", "hints", yn(guide.on))}${pk("quality", "quality", "quality", t({ low: "q0", mid: "q1", high: "q2" }[set.quality]))}${pk("full", "full", "fullscreen", yn(!!document.fullscreenElement))}${pk("lang", "lang", "language", LANGS[lang])}</div><div><h3>${t("controls")}</h3><table><tr><th></th><th>${t("p1")}</th><th>${t("p2")}</th><th>${t("pad")}</th></tr>${rows.map((r) => `<tr><td>${t(r[0])}</td>${r.slice(1).map((k) => `<td>${k ? K(k) : ""}</td>`).join("")}</tr>`).join("")}</table><div class="emek"><h3>${t("credits")}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`, ["master", "music", "sfx", "ambience", "sensitivity"].forEach(drawSlider), setFrom === "menu" && (sc?.view("settings", "tumble"), sc?.led(t("settings_led"), 10)), navs()[1];
+      return S.settings.classList.toggle("oyunda", setFrom !== "menu"), S.settings.innerHTML = geri() + `<div class="label"><h2>${t("care")}</h2><div>${sl("master", "master")}${sl("music", "music")}${sl("sfx", "sfx")}${sl("ambience", "ambience")}${sl("sensitivity", "camera", 0.2, 3)}${pk("invertY", "invertY", "invert", yn(set.invertY))}${pk("shake", "shake", "shake", yn(set.shake))}${pk("ipucu", "ipucu", "hints", yn(guide.on))}${pk("quality", "quality", "quality", t({ low: "q0", mid: "q1", high: "q2" }[set.quality]))}${pk("full", "full", "fullscreen", yn(tamMi()))}${pk("lang", "lang", "language", LANGS[lang])}</div><div><h3>${t("controls")}</h3><table><tr><th></th><th>${t("p1")}</th><th>${t("p2")}</th><th>${t("pad")}</th></tr>${rows.map((r) => `<tr><td>${t(r[0])}</td>${r.slice(1).map((k) => `<td>${k ? K(k) : ""}</td>`).join("")}</tr>`).join("")}</table><div class="emek"><h3>${t("credits")}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`, ["master", "music", "sfx", "ambience", "sensitivity"].forEach(drawSlider), setFrom === "menu" && (sc?.view("settings", "tumble"), sc?.led(t("settings_led"), 10)), navs()[1];
     },
     pause() {
       let it = ["resume", "checkpoint", "restart", "settings", "tomenu"].filter((k) => !(k === "restart" && role === "guest"));
@@ -1698,8 +1706,26 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
       let L = Object.keys(LANGS);
       lang = L[(L.indexOf(lang) + d + L.length) % L.length], ls.set("dil", lang), el.lang = lang;
     }
-    k === "full" && (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.then?.(() => scr === "settings" && refresh()).catch?.(() => {
-    }), pushSettings(), play("ui_select"), refresh();
+    if (k === "full") {
+      play("ui_select"), tamEkran(!tamMi());
+      return;
+    }
+    pushSettings(), play("ui_select"), refresh();
+  }
+  let tamMi = () => !!document.fullscreenElement || innerWidth >= screen.width - 2 && innerHeight >= screen.height - 2;
+  function tamYaz() {
+    let s = scr === "settings" && $('[data-adj="full"] .pick>span', S.settings);
+    s && (s.textContent = t(tamMi() ? "on" : "off"));
+  }
+  let tamT = 0;
+  function tamEkran(ac) {
+    let kabuk = /Electron/.test(navigator.userAgent);
+    clearTimeout(tamT), !ac && document.fullscreenElement && document.exitFullscreen().catch(() => {
+    }), kabuk && window.open("ct-ekran:" + (ac ? "tam" : "pencere"));
+    let son = () => {
+      dead || (tamMi() !== ac && (ac ? document.documentElement.requestFullscreen?.().catch(() => toast(t("f11"))) : toast(t("f11"))), tamYaz());
+    };
+    kabuk || !ac ? tamT = setTimeout(son, 700) : son();
   }
   function begin(c) {
     guide.reset(), chap = c, go("load"), load(0), game?.start?.({ chapter: c, mode });
@@ -1895,7 +1921,7 @@ function createUI(THREE, { root, renderer, game, createSock, KARAKTERLER, par } 
     sc?.pointer((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1), device = "key";
     let n = e.target.closest?.("[data-n]");
     n && !n.disabled && n !== cur && !drag && focus(n), drag && slide(e);
-  });
+  }), on(window, "resize", tamYaz), on(document, "fullscreenchange", tamYaz);
   let drag = null, slide = (e) => {
     let k = drag.dataset.adj, [a, b] = RG[k], r = $(".slider", drag).getBoundingClientRect();
     set[k] = +(a + (b - a) * clamp3((e.clientX - r.left) / r.width, 0, 1)).toFixed(3), drawSlider(k);

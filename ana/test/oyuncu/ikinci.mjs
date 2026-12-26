@@ -1,0 +1,11 @@
+import { b, g, hata, foto } from './bot.mjs'; const e = (f, ...a) => g.evaluate(f, ...a); const yaz = (a, r) => console.log(a, JSON.stringify(r));
+await e(() => A.kos(3.2)); const ad = (n, h, t) => e((h, t) => A.adim(h, t), h, t).then(r => { yaz(n, r); return foto(n); });
+yaz('çık', await e(() => { const r = A.yuru(-20.3, -12.5); A.bas1('Tab'); const s = A.yuru(-19, -12.8); return [r, s, A.durum()]; })); await foto('1cik');
+await e(() => { const B = __ct.B; B.cp = 4; __ct.game.toCheckpoint(); __ct.game.resume(); A.kos(.6); }); console.log(await e(() => A.durum()));
+await ad('9carsaf', [7.6, 19.3, -8.1], false); await ad('10sepetB', [15.9, 17.3, -2.6], false);
+await ad('12gomlek', [15, 15, 10], true); yaz('masaya in', await e(() => { const r = [A.yuru(10, 11.6, 3, .8)]; A.kos(.5); A.bas1('Tab'); A.yanas(); return [r, A.durum()]; }));
+yaz('havlu yığını', await e(() => { const r = [], cik = x => { A.yuru(12.4, 12.6, 5, .4); const c = A.ak(), q = __ct.B.kam[__ct.B.aktif]; for (let i = 0; i < 70; i++) { q.yaw = Math.atan2(x - c.p[0], 12.6 - c.p[2]); A.kos(1 / 60, i < 26 ? ['KeyW', 'Space'] : Math.abs(x - c.p[0]) > .2 ? ['KeyW'] : []); } A.kos(.4); r.push(c.p.map(v => +v.toFixed(1)).join()); }; cik(14.6); A.bas1('Tab'); cik(13.8); return [r, A.durum()]; })); await foto('13b');
+await ad('14aski', [21.2, 11.2, 9.2], false); await ad('15denizlik', [28.1, 12, 2.2], false);
+yaz('pencere', await e(() => { const r = [A.yuru(30.6, .8, 5, .5)]; A.bas1('Tab'); r.push(A.yuru(30.6, 1.8, 5, .5)); A.kos(1); return [r, A.durum()]; })); await foto('16son');
+yaz('bitiş', await e(() => { A.kos(4); return A.durum(); })); await foto('17bitis');
+console.log(hata.filter(h => !/AudioContext/.test(h))); await b.close();

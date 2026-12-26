@@ -1,0 +1,12 @@
+75c75
+<   let ruz = null, isl = false, kur = false; D.bolgeler(p, z => {
+---
+>   let ruz = null, isl = false, kur = false, gev = 1; D.bolgeler(p, z => {
+78c78
+<     else if (z.type === 'wind') { ruz = ruz || [0, 0, 0]; const k = 1 - .65 * b.w, f = z.force || [0, 0, 0]; for (let i = 0; i < 3; i++) ruz[i] += f[i] * k; }
+---
+>     else if (z.type === 'wind') { if (z.gevsek && b.w < .5) gev = z.gevsek; ruz = ruz || [0, 0, 0]; const k = 1 - .65 * b.w, f = z.force || [0, 0, 0]; for (let i = 0; i < 3; i++) ruz[i] += f[i] * k; }
+144c144
+<     const [ex, ey, ez] = iu, tek = capaO || o.yer && !b.yer ? 1 : .6, F = S.YAY * (ld - S.RAHAT) * tek / (capaO && !b.yer ? 1 : kutle), goz = v[0] * ex + v[1] * ey + v[2] * ez, son = S.SONUM * goz * (goz < 0 ? 1 : .35);
+---
+>     const [ex, ey, ez] = iu, tek = (capaO || o.yer && !b.yer ? 1 : .6) * gev, F = S.YAY * (ld - S.RAHAT) * tek / (capaO && !b.yer ? 1 : kutle), goz = v[0] * ex + v[1] * ey + v[2] * ez, son = S.SONUM * goz * (goz < 0 ? 1 : .35);

@@ -72,10 +72,10 @@ export function adim(b, o, g, D, dt) { // b benim çorabım, o ortağım
   // üstünde durduğu şeyle taşınma
   if (b.zemin?._o && b.yer) { const c = b.zemin, t = [0, 0, 0]; geri(c._o.q, p[0] - c._o.c[0], p[1] - c._o.c[1], p[2] - c._o.c[2], L); don(c.q || BQ, L[0], L[1], L[2], t); for (let i = 0; i < 3; i++) p[i] = t[i] + c.c[i]; }
   // bölgeler
-  let ruz = null, isl = false, kur = false; D.bolgeler(p, z => {
+  let ruz = null, isl = false, kur = false, gev = 1; D.bolgeler(p, z => {
     if (z.type === 'wet') { if (b.w < .5 && b.w + dt * (z.rate || .8) >= .5) ol.push('islandi'); b.w = Math.min(1, b.w + dt * (z.rate || .8)); isl = true; }
     else if (z.type === 'dry') { if (b.w >= .5 && b.w - dt * (z.rate || .8) < .5) ol.push('kurudu'); b.w = Math.max(0, b.w - dt * (z.rate || .8)); kur = true; }
-    else if (z.type === 'wind') { ruz = ruz || [0, 0, 0]; const k = 1 - .65 * b.w, f = z.force || [0, 0, 0]; for (let i = 0; i < 3; i++) ruz[i] += f[i] * k; }
+    else if (z.type === 'wind') { if (z.gevsek && b.w < .5) gev = z.gevsek; ruz = ruz || [0, 0, 0]; const k = 1 - .65 * b.w, f = z.force || [0, 0, 0]; for (let i = 0; i < 3; i++) ruz[i] += f[i] * k; }
     else if (z.type === 'bounce' && v[1] < 1 && !b.tut) { v[1] = 14 - 4 * b.w; b.yer = false; b.zemin = null; ol.push('yay'); }
     else if (z.type === 'hazard' && !b.sers) { b.sers = .8; b.tut = null; const x = p[0] - z.c[0], y = p[2] - z.c[2], d = Math.hypot(x, y) || 1; v[0] = x / d * 7; v[2] = y / d * 7; v[1] = 6; b.yer = false; ol.push('carpti'); }
     else if (z.type === 'kill') b.dus = 1;
@@ -141,7 +141,7 @@ export function adim(b, o, g, D, dt) { // b benim çorabım, o ortağım
 
   // lastik
   if (ld > S.RAHAT && b.ucus <= 0 && !o.topla) {
-    const [ex, ey, ez] = iu, tek = capaO || o.yer && !b.yer ? 1 : .6, F = S.YAY * (ld - S.RAHAT) * tek / (capaO && !b.yer ? 1 : kutle), goz = v[0] * ex + v[1] * ey + v[2] * ez, son = S.SONUM * goz * (goz < 0 ? 1 : .35);
+    const [ex, ey, ez] = iu, tek = (capaO || o.yer && !b.yer ? 1 : .6) * gev, F = S.YAY * (ld - S.RAHAT) * tek / (capaO && !b.yer ? 1 : kutle), goz = v[0] * ex + v[1] * ey + v[2] * ez, son = S.SONUM * goz * (goz < 0 ? 1 : .35);
     let a = Math.min(F, b.yer ? 20 : 48) - son; if (b.tut) a = Math.max(0, a - (18 + 90 * b.w)); else if (b.yer && !gx && !gz) a = Math.max(0, a - 26);
     if (a > 0) { v[0] += ex * a * dt; v[1] += ey * a * dt * (b.yer ? .6 : 1); v[2] += ez * a * dt; }
   }
@@ -167,7 +167,10 @@ export function adim(b, o, g, D, dt) { // b benim çorabım, o ortağım
   }
   // iki dik yüzeyin arasındaki oyuğa oturan çorap da yerdedir: zıplayabilir, fırlatabilir
   if (!b.yer && !cekis && YT[3] > 1 && Math.hypot(v[0], v[1], v[2]) < 1.2 && YT[1] / Math.hypot(YT[0], YT[1], YT[2]) > .85) { b.yer = true; b.n = [0, 1, 0]; z = null; }
-  if (!cekis && !o.topla && b.ucus < 1.25 && !(b.tut && !o.tut)) { // iki çorap yan yana durur
+  // ortakla bir eşyanın arasında sıkışan çorap kısa süre ortağın içinden geçebilir
+  if (b.ic > 0) b.ic -= dt;
+  { const sx = p[0] - (b.sx ?? p[0]), sz = p[2] - (b.sz ?? p[2]); b.sx = p[0]; b.sz = p[2]; if (b.yer && !b.tut && (g.x || g.z) && Math.hypot(sx, sz) < .4 * dt && Math.hypot(p[0] - o.p[0], p[2] - o.p[2]) < S.CAP * 2 + .06 && Math.abs(p[1] - o.p[1]) < .85) { b.sik = (b.sik || 0) + dt; if (b.sik > .22) { b.ic = .7; b.sik = 0; } } else b.sik = 0; }
+  if (!cekis && !o.topla && b.ucus < 1.25 && !(b.tut && !o.tut) && !(b.ic > 0)) { // iki çorap yan yana durur
     const X = p[0] - o.p[0], Z = p[2] - o.p[2], q = Math.hypot(X, Z), Y = Math.abs(p[1] - o.p[1]), E = S.CAP * 2 - q; if (E > .001 && Y < .85) {
       const a = b.no ? 1 : -1, nx = q > .02 ? X / q : a, nz = q > .02 ? Z / q : 0, k = Math.min(E * (o.tut || o.uz ? 1 : .5), 3.2 * dt), px = p[0] + nx * k, pz = p[2] + nz * k;
       const vn = v[0] * nx + v[2] * nz; if (vn < 0) { const y = Math.sign(-nz * v[0] + nx * v[2]) || a, k2 = b.yer ? -vn * .75 * y : 0; v[0] -= nx * vn + nz * k2; v[2] -= nz * vn - nx * k2; } if (!D.dolu(px, p[1] + S.R + .05, pz, S.R - .02) && (!b.yer || D.dolu(px, p[1] - .1, pz, .12))) { p[0] = px; p[2] = pz; } else { const f = Math.min(E, 3.2 * dt) * a; if (!D.dolu(p[0] - nz * f, p[1] + S.R + .05, p[2] + nx * f, S.R - .02)) { p[0] -= nz * f; p[2] += nx * f; } } }

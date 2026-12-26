@@ -30,7 +30,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   const simdi = enYeni(); let yeni = null;
   const p = new BrowserWindow({ width: 1280, height: 720, minWidth: 800, minHeight: 450, fullscreen: !olc, backgroundColor: '#0b3c40', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, webPreferences: { backgroundThrottling: false, contextIsolation: true, nodeIntegration: false } });
-  p.webContents.setWindowOpenHandler(({ url }) => { if (url === 'ct-guncelle:gec' && yeni) p.loadFile(yeni.dosya); else if (/^https:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  p.webContents.setWindowOpenHandler(({ url }) => { if (/^ct-ekran:(tam|pencere)$/.test(url)) p.setFullScreen(url === 'ct-ekran:tam'); else if (url === 'ct-guncelle:gec' && yeni) p.loadFile(yeni.dosya); else if (/^https:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   p.webContents.on('before-input-event', (o, t) => { if (t.type === 'keyDown' && (t.key === 'F11' || (t.key === 'Enter' && t.alt))) { p.setFullScreen(!p.isFullScreen()); o.preventDefault(); } });
   p.loadFile(simdi.dosya, olc ? { query: { dene: '1' } } : undefined);
   if (!olc) guncelle(simdi.surum).then(y => { if (y) { yeni = y; p.webContents.executeJavaScript(HABER).catch(() => {}); } }).catch(() => {}); // internet yoksa oyun olduğu gibi açılır

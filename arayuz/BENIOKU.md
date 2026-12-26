@@ -32,3 +32,6 @@ ui.guide?.({ mode: B.mod, chapter: B.ad, active: i, socks: c, cp: B.cp, checkpoi
 
 ## Seçim lastiği
 Yalnız menü ekranlarında durur: `hud` ve `load` ekranında hem mantık hem CSS (`data-ekran`) kapatır.
+
+## Tam ekran ayarı
+Satır durumu pencere boyundan okur (F11 ve kabuğun açtığı tam ekran da görünür). Electron'da `window.open('ct-ekran:tam')` / `('ct-ekran:pencere')` ister; kabuk `setWindowOpenHandler` içinde `p.setFullScreen(url === 'ct-ekran:tam')` yapar. Kabuk bunu bilmiyorsa F11 önerilir.

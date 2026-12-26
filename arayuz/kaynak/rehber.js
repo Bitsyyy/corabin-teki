@@ -7,6 +7,8 @@ export function createGuide({el,t,toast,play,store,K,sock,colors,device,visible}
  el.insertAdjacentHTML('beforeend',`<div class="hedef" aria-live="polite"></div>${[0,1].map(()=>'<div class="yon"></div><div class="kart"></div>').join('')}`);
  const box=el.querySelector('.hedef'),yon=[...el.querySelectorAll('.yon')],kart=[...el.querySelectorAll('.kart')];
  yon.forEach(y=>{y.style.display='none';y.innerHTML=`<i><svg viewBox="0 0 20 20"><path d="M10 1l8 13H2z"/></svg></i><span>${K('#ffc233')}</span><b></b>`;});
+ // hedef yazısının kapladığı yer: işaret ve bildirimler altında kalır
+ const bild=el.parentNode.querySelector('.toasts');let alan={w:0,b:0};const olc=()=>{alan={w:box.offsetWidth,b:box.offsetTop+box.offsetHeight};el.parentNode.style.setProperty('--hedef',(box.classList.contains('on')?alan.b:0)+'px');};new ResizeObserver(olc).observe(box);box.addEventListener('transitionend',olc);
  let g=null,clk=0,prevClk=0,sess=null,tipQ=[],lastKey='';
  const save=()=>store.set('rehber',seen);
  const solo=()=>g.mode==='solo';
@@ -50,14 +52,14 @@ export function createGuide({el,t,toast,play,store,K,sock,colors,device,visible}
   card(slot,i,id,a,a.txt?a.txt(i,o):'r_'+id,dots,a.bar?.(i),done);return true;}
  // ---- hedef ve işaret
  function goalLine(){const s=sess,n=(g.checkpoints||[])[g.cp],id=n?n.id:'son',key=g.chapter+'|'+g.cp+'|'+t('r_hedef');if(key!==lastKey||s.cp<0){lastKey=key;s.cp=g.cp;s.goalT=clk;const h=t('h_'+g.chapter+'_'+id),m=h.startsWith('h_')?t('r_izle'):h;box.innerHTML=`<span>${t('r_hedef')}</span> ${m}`;box.classList.remove('yeni');void box.offsetWidth;box.classList.add('yeni');}
-  box.classList.toggle('on',on&&!g.over);box.classList.toggle('kucuk',clk-s.goalT>7);}
+  if(box.classList.contains('on')!==(on&&!g.over)){box.classList.toggle('on',on&&!g.over);olc();}box.classList.toggle('kucuk',clk-s.goalT>7);}
  function marker(slot,i){const y=yon[slot],n=(g.checkpoints||[])[g.cp]||g.goal,cam=g.cameras[i];if(!n||!cam||g.over||g.intro||!on){y.style.display='none';return;}
   const b=g.socks[i],d=Math.hypot(n.c[0]-b.p[0],n.c[1]-b.p[1],n.c[2]-b.p[2]);if(d<2.2){y.style.display='none';return;}
   const m=cam.matrixWorldInverse.elements,P=cam.projectionMatrix.elements,[x,z0,z]=[n.c[0],n.c[1]+(n===g.goal?0:.4),n.c[2]];
   const vx=m[0]*x+m[4]*z0+m[8]*z+m[12],vy=m[1]*x+m[5]*z0+m[9]*z+m[13],vz=m[2]*x+m[6]*z0+m[10]*z+m[14],w=Math.max(.01,Math.abs(vz));let nx=P[0]*vx/w,ny=P[5]*vy/w;const ark=vz>-.05;
   const L=g.mode==='local',W=el.clientWidth,H=el.clientHeight,hw=L?W/2:W,x0=L&&slot?W/2:0,mx=1-Math.max(11,Math.min(W*.01,H*.017778))*12.6/hw,yu=1-230/H,ya=-1+(kart[slot].classList.contains('on')?2*(kart[slot].offsetHeight+58):330)/H;if(ark){const q=Math.hypot(nx,ny)||1;nx=nx/q*3;ny=-Math.abs(ny/q)*.4;}
   const dis=ark||Math.abs(nx)>mx||ny>yu||ny<ya;let px=nx,py=ny;if(dis){px=clamp(nx,-mx,mx);py=clamp(ny,ya,yu);}
-  y.style.display='';y.classList.toggle('dis',dis);y.style.transform=`translate(${x0+(px+1)/2*hw}px,${(1-py)/2*H}px) translate(-50%,-100%)`;if(dis)y.firstChild.style.transform=`rotate(${Math.atan2(nx-px||1e-6*nx,ny-py)}rad)`;
+  y.style.display='';y.classList.toggle('dis',dis);const X=x0+(px+1)/2*hw;let Y=(1-py)/2*H;if(Math.abs(X-W/2)<alan.w/2+y.offsetWidth/2+8)Y=Math.max(Y,alan.b+y.offsetHeight*1.12+8);y.style.opacity=bild.children.length&&Math.abs(X-W/2)<W*.16&&Y-y.offsetHeight<alan.b+W*.05?0:1;y.style.transform=`translate(${X}px,${Y}px) translate(-50%,-100%)`;if(dis)y.firstChild.style.transform=`rotate(${Math.atan2(nx-px||1e-6*nx,ny-py)}rad)`;
   const cm=d*10,tx=cm<100?Math.round(cm/5)*5+' cm':(cm/100).toFixed(1).replace('.',t('ondalik'))+' m';if(y._t!==tx)y.lastChild.textContent=y._t=tx;}
  // ---- küçük canlandırma sahneleri
  function scene(svg){const c=colors(),peg=K('#ffc233').replace(/<\/?svg[^>]*>/g,'');
@@ -78,7 +80,7 @@ export function createGuide({el,t,toast,play,store,K,sock,colors,device,visible}
    put(E.a,...a);put(E.b,...b);E.sa.setAttribute('opacity',su*.8);const w=v=>{const q=(v[2].r||0)*Math.PI/180;return[v[0]+Math.sin(q)*22,v[1]-Math.cos(q)*22];},[p,r]=[w(a),w(b)],L=Math.hypot(p[0]-r[0],p[1]-r[1]),sg=Math.max(0,34-L*.12)*(1-ger);
    E.l.setAttribute('d',`M${p}Q${(p[0]+r[0])/2} ${(p[1]+r[1])/2+sg} ${r}`);E.l.style.stroke=ger>.75?'#f0a500':'#e23f28';E.l.style.strokeWidth=6-ger*2.5;E.z2.setAttribute('d',z||'M0 0');E.z2.style.opacity=z?1:0;E.nk.setAttribute('d',nk||'M0 0');E.nk.style.opacity=nk?1:0;
    E.mn.style.display=mn?'':'none';if(mn)E.mn.setAttribute('transform',`translate(${mn[0]} ${mn[1]-14})`);E.hl.style.display=hl?'':'none';if(hl){E.hl.setAttribute('cx',hl[0]);E.hl.setAttribute('cy',hl[1]);}};}
- function hide(){kart.forEach(k=>k.classList.remove('on'));yon.forEach(y=>{y.style.display='none';});box.classList.remove('on');}
+ function hide(){kart.forEach(k=>k.classList.remove('on'));yon.forEach(y=>{y.style.display='none';});box.classList.remove('on');olc();}
  return{
   tick(dt){if(visible())clk+=dt;},
   frame(s,prompt){g=s;if(!sess||sess.ch!==g.chapter||g.cp<sess.cp)begin();

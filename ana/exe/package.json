@@ -1,7 +1,7 @@
 {
   "name": "corabin-teki",
   "productName": "Çorabın Teki",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Lastikle bağlı bir çift çorabın parkur macerası",
   "author": "Bitsyyy",
   "main": "main.js",
@@ -42,5 +42,5 @@
     },
     "productName": "Çorabın Teki"
   },
-  "surum": 3
+  "surum": 4
 }

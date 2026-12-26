@@ -104,7 +104,7 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
    const K=(...a)=>a.map(x=>`<kbd>${x}</kbd>`).join(' ');
    const rows=[['c_move','W A S D','← → ↑ ↓','L'],['c_jump','Space','Shift ▸','A'],['c_grab','E','Enter','RT'],['c_sling','F','Ctrl ▸','LT'],['c_reel','Q','⌫','X'],['c_swap','Tab','','Y'],['c_back','R','Del','Back'],['c_skip','H','','B'],['c_pause','Esc','','Start']];
    S.settings.classList.toggle('oyunda',setFrom!=='menu');
-   S.settings.innerHTML=geri()+`<div class="label"><h2>${t('care')}</h2><div>${sl('master','master')}${sl('music','music')}${sl('sfx','sfx')}${sl('ambience','ambience')}${sl('sensitivity','camera',.2,3)}${pk('invertY','invertY','invert',yn(set.invertY))}${pk('shake','shake','shake',yn(set.shake))}${pk('ipucu','ipucu','hints',yn(guide.on))}${pk('quality','quality','quality',t({low:'q0',mid:'q1',high:'q2'}[set.quality]))}${pk('full','full','fullscreen',yn(!!document.fullscreenElement))}${pk('lang','lang','language',LANGS[lang])}</div><div><h3>${t('controls')}</h3><table><tr><th></th><th>${t('p1')}</th><th>${t('p2')}</th><th>${t('pad')}</th></tr>${rows.map(r=>`<tr><td>${t(r[0])}</td>${r.slice(1).map(k=>`<td>${k?K(k):''}</td>`).join('')}</tr>`).join('')}</table><div class="emek"><h3>${t('credits')}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`;
+   S.settings.innerHTML=geri()+`<div class="label"><h2>${t('care')}</h2><div>${sl('master','master')}${sl('music','music')}${sl('sfx','sfx')}${sl('ambience','ambience')}${sl('sensitivity','camera',.2,3)}${pk('invertY','invertY','invert',yn(set.invertY))}${pk('shake','shake','shake',yn(set.shake))}${pk('ipucu','ipucu','hints',yn(guide.on))}${pk('quality','quality','quality',t({low:'q0',mid:'q1',high:'q2'}[set.quality]))}${pk('full','full','fullscreen',yn(tamMi()))}${pk('lang','lang','language',LANGS[lang])}</div><div><h3>${t('controls')}</h3><table><tr><th></th><th>${t('p1')}</th><th>${t('p2')}</th><th>${t('pad')}</th></tr>${rows.map(r=>`<tr><td>${t(r[0])}</td>${r.slice(1).map(k=>`<td>${k?K(k):''}</td>`).join('')}</tr>`).join('')}</table><div class="emek"><h3>${t('credits')}</h3>FluidR3 GM soundfont, © 2000-2002, 2008 Frank Wen, MIT<br>three.js, © three.js authors, MIT<br>Sofia Sans, SIL Open Font License 1.1</div></div></div>`;
    ['master','music','sfx','ambience','sensitivity'].forEach(drawSlider);if(setFrom==='menu'){sc?.view('settings','tumble');sc?.led(t('settings_led'),10);}return navs()[1];},
   pause(){const it=['resume','checkpoint','restart','settings','tomenu'].filter(k=>!(k==='restart'&&role==='guest'));S.pause.innerHTML=`<div class="label"><h2>${t(mode==='online'?'paused_online':'paused')}</h2><nav class="list">${it.map(k=>`<button data-n data-a="${k}">${t(k)}</button>`).join('')}</nav></div>`;return navs()[0];},
   hud(){hudInit();return null;},
@@ -129,8 +129,16 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
   if(k==='ipucu')guide.on=!guide.on;
   if(k==='quality'){const q=['low','mid','high'];set.quality=q[(q.indexOf(set.quality)+d+3)%3];}
   if(k==='lang'){const L=Object.keys(LANGS);lang=L[(L.indexOf(lang)+d+L.length)%L.length];ls.set('dil',lang);el.lang=lang;}
-  if(k==='full'){const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.then?.(()=>scr==='settings'&&refresh()).catch?.(()=>{});}
+  if(k==='full'){play('ui_select');tamEkran(!tamMi());return;}
   pushSettings();play('ui_select');refresh();}
+ // ---- tam ekran: pencereyi kabuk (F11, açılış) ya da sayfa büyütmüş olabilir, durum bu yüzden pencere boyundan okunur
+ const tamMi=()=>!!document.fullscreenElement||innerWidth>=screen.width-2&&innerHeight>=screen.height-2;
+ function tamYaz(){const s=scr==='settings'&&$('[data-adj="full"] .pick>span',S.settings);if(s)s.textContent=t(tamMi()?'on':'off');}
+ let tamT=0;function tamEkran(ac){const kabuk=/Electron/.test(navigator.userAgent);clearTimeout(tamT);
+  if(!ac&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(kabuk)window.open('ct-ekran:'+(ac?'tam':'pencere')); // kabuk pencereyi değiştirir, yeni pencere açılmaz
+  const son=()=>{if(dead)return;if(tamMi()!==ac){if(ac)document.documentElement.requestFullscreen?.().catch(()=>toast(t('f11')));else toast(t('f11'));}tamYaz();};
+  if(kabuk||!ac)tamT=setTimeout(son,700);else son();}
  // ---- eylemler
  function begin(c){guide.reset();chap=c;go('load');load(0);game?.start?.({chapter:c,mode});}
  function cyc(i,d){const n=chars.findIndex(c=>c.k===selection[i].karakter);selection[i]=mk(chars[(n+d+chars.length)%chars.length]);picked();}
@@ -184,6 +192,7 @@ export function createUI(THREE,{root,renderer,game,createSock,KARAKTERLER,par}={
   else if(!typing)return;e.stopImmediatePropagation();},true);
  on(document,'pointerlockchange',()=>{if(!document.pointerLockElement&&scr==='hud')pause();});
  on(el,'pointermove',e=>{const r=el.getBoundingClientRect();sc?.pointer((e.clientX-r.left)/r.width*2-1,(e.clientY-r.top)/r.height*2-1);device='key';const n=e.target.closest?.('[data-n]');if(n&&!n.disabled&&n!==cur&&!drag)focus(n);if(drag)slide(e);});
+ on(window,'resize',tamYaz);on(document,'fullscreenchange',tamYaz);
  let drag=null;const slide=e=>{const k=drag.dataset.adj,[a,b]=RG[k],r=$('.slider',drag).getBoundingClientRect();set[k]=+(a+(b-a)*clamp((e.clientX-r.left)/r.width,0,1)).toFixed(3);drawSlider(k);};
  on(el,'pointerdown',e=>{const o=e.target.closest?.('.slider')?.closest('[data-adj]');if(o){drag=o;focus(o,true);slide(e);el.setPointerCapture(e.pointerId);}});
  for(const n of['pointerup','pointercancel'])on(el,n,()=>{if(drag){drag=null;pushSettings();play('ui_select');}});
