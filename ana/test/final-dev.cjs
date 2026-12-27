@@ -1,0 +1,4 @@
+// bugünkü haritada geçici final verisi (deneme)
+module.exports = `globalThis.__final = m => { const at = new Set(); for (const c of m.colliders) { const [x,y,z] = c.c; if (y > 42.3 && y < 45.2 && z > 7 && z < 18.2 && x > 45 ) at.add(c); } for (const c of at) c.c = [c.c[0], -60, c.c[2]]; for (let i = m.zones.length; i--;) if (['fon','fonhava'].includes(m.zones[i].id)) m.zones.splice(i, 1);
+ m.zones.push({ id:'final_basla', type:'final', c:[48.5,43,16], h:[6,2,8] });
+ return { basla:'final_basla', cp:'k4', alan:{c:[48.5,42,16],h:[5.5,0,8]}, su:[48.4,42,17.6], fon:{agiz:[52.5,43.6,9],yon:[0,0,1],boy:7,dugme:[47,44.4,8.4],n:[0,0,1]}, priz:{p:[57.6,46.6,20.5],n:[-1,0,0]}, kablo:{a:[45.5,44.4,18],b:[52,44.7,19.4]}, hortum:[[41.5,45.5,12],[41.5,45.5,20],[48.2,45.5,28]], govde:{p:[24,0,41],yaw:1.57}, balon:{p:[29,43,16],yaw:1.57} }; };`;

@@ -86,7 +86,7 @@ export function kisilikYap(K) {
     else if (a === 'kurtuldu') { yuzTak(i, 'dizzy', 1.6); soyle(i, 'kurtul', 1, true); }
   }
 
-  const kov = () => K.ek('kovalama') || BOS, BOS = {}, kamP = new V3();
+  const kov = () => K.ek('kovalama') || K.ek('final') || BOS, BOS = {}, kamP = new V3();
   // s: karaktere giden durum; look, faceTo ve expression burada değişir
   function poz(i, s) {
     const yerel = K.mod() === 'local', o = c[1 - i], b = c[i], dt = kare; kamP.copy(K.kam()[yerel ? i : K.aktif()].k.position);

@@ -135,11 +135,11 @@ export async function build(THREE, opts) {
   }
   const api = { THREE, group, dugum, mv, koy, zi, gi, ci, uZaman, uGuc, veri, mats, cop, sun, _v, _q };
   const ozel = await kur(api);
-  function update(dt, t) { uZaman.value = t; ozel(dt, t); donen.forEach((o, i) => { o.rotation.y = t * 1.1 + i; o.position.y = pickups[i].p[1] + Math.sin(t * 1.7 + i * 1.3) * .07; }); }
+  function update(dt, t, durum = {}) { uZaman.value = t; ozel(dt, t, durum); donen.forEach((o, i) => { o.rotation.y = t * 1.1 + i; o.position.y = pickups[i].p[1] + Math.sin(t * 1.7 + i * 1.3) * .07; }); }
   update(0, 0);
   const env = { background: veri.env.background ? new THREE.Color(veri.env.background) : gok || cevre, fog: veri.env.fog ? new THREE.Fog(veri.env.fog[0], veri.env.fog[1], veri.env.fog[2]) : null, exposure: veri.env.exposure, environment: cevre, environmentIntensity: veri.env.yogunluk * veri.cevreGuc * (veri.env.dolayli || 1) };
   return { group, colliders, grabs, zones, pickups, movers: veri.movers.map(({ id, colliderIds, grabIds, zoneIds }) => ({ id, colliderIds, grabIds, zoneIds })),
-    spawns: veri.spawns, checkpoints: veri.checkpoints, goal: veri.goal, killY: veri.killY, bounds: veri.bounds, env, sun, sesler: veri.sesler, kisimlar: veri.kisimlar, rota: veri.rota, intro: veri.intro, update,
+    spawns: veri.spawns, checkpoints: veri.checkpoints, goal: veri.goal, killY: veri.killY, bounds: veri.bounds, env, sun, sesler: veri.sesler, kisimlar: veri.kisimlar, rota: veri.rota, intro: veri.intro, ...(veri.ek?.oyun || {}), update,
     dispose() { for (const c of cop) { c.dispose?.(); if (c.isTexture && c.image?.close) c.image.close(); } sun.shadow.map?.dispose(); group.removeFromParent(); } };
 }
 __OZEL__

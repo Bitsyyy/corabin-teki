@@ -186,7 +186,7 @@ export function supurgeYap({ THREE, eklenti = {}, kalite = 'high' }) {
   }
   const _renk = new THREE.Color('#ff5a3c');
   return {
-    group: grup, agiz, kafa: bas, update,
+    group: grup, agiz, kafa: bas, update, parca: { halka, icB, kablo, fis, sasi }, // final kendi uzun hortumunu ve kablosunu çizer (final.js)
     yut(renk = '#e07a5f') { yumru.push({ t: 1, renk }); },
     oksur(n = 12) { oks = 1.1; agiz.getWorldPosition(_a); agiz.getWorldDirection(_b); puf(_a, n, 2.4, _b.clone().multiplyScalar(4)); },
     puf(p, n = 8, h = 2) { puf(p.isVector3 ? p : V(...p), n, h); },

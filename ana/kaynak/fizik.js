@@ -89,7 +89,7 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
     if (z.type === 'wet') { if (b.w < .5 && b.w + dt * (z.rate || .8) >= .5) ol.push('islandi'); b.w = Math.min(1, b.w + dt * (z.rate || .8)); isl = true; }
     else if (z.type === 'dry') { if (b.w >= .5 && b.w - dt * (z.rate || .8) < .5) ol.push('kurudu'); b.w = Math.max(0, b.w - dt * (z.rate || .8)); kur = true; }
     else if (z.type === 'wind') { if (z.gevsek && b.w < .5) gev = z.gevsek; ruz = ruz || [0, 0, 0]; const k = 1 - .65 * b.w, f = z.force || [0, 0, 0]; for (let i = 0; i < 3; i++) ruz[i] += f[i] * k; }
-    else if (z.type === 'bounce' && v[1] < 1 && !b.tut) { v[1] = 14 - 4 * b.w; b.yer = false; b.zemin = null; ol.push('yay'); }
+    else if (z.type === 'bounce' && v[1] < 1 && !b.tut) { v[1] = 14 - 4 * b.w; b.zk = false; b.yer = false; b.zemin = null; ol.push('yay'); }
     else if (z.type === 'hazard' && !b.sers) { b.sers = .8; b.tut = null; const x = p[0] - z.c[0], y = p[2] - z.c[2], d = Math.hypot(x, y) || 1; v[0] = x / d * 7; v[2] = y / d * 7; v[1] = 6; b.yer = false; ol.push('carpti'); }
     else if (z.type === 'kill') b.dus = 1;
   }); b.sudaki = isl; b.ruzgar = !!ruz; b.ilik = kur; if (!isl) b.w = Math.max(0, b.w - dt * S.KENDI_KURU);

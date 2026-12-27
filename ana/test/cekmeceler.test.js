@@ -1,0 +1,36 @@
+// huysuz çekmeceler, gerçek Çekmece Sarayı haritasıyla: açılma, kapanma, sıkışık çekmece, kaygan kulp, kalıcı kilit, iki ekran ve kapanan çekmecede sıkışma
+// ana/ içinden: node test/cekmeceler.test.js [L1|R1|L2|R2|L3|R3|kural]   (yazılmazsa hepsi, 3-4 dakika)
+import * as THREE from 'three'; import fs from 'fs';
+import { S, Dunya, yeniCorap, bosTus, adim, konum } from '../kaynak/fizik.js'; import { cekmecelerYap } from '../kaynak/cekmeceler.js'; import { duzenekYap } from '../kaynak/duzenek.js'; import { Ip } from '../kaynak/ip.js';
+globalThis.createImageBitmap = async () => ({ width: 1, height: 1 }); const kok = new URL('../../haritalar/', import.meta.url), { build } = await import(new URL('cekmece.js', kok));
+const harita = () => build(THREE, { yukle: async f => { const b = /webp|glb/.test(f) ? Buffer.alloc(4) : fs.readFileSync(new URL(f, kok)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, eklenti: { GLTFLoader: class { setMeshoptDecoder() {} async parseAsync() { return { scene: new THREE.Group() }; } }, MeshoptDecoder: {} } });
+const bak = (ad, v, x = '') => { console.log(v ? 'ok ' : 'HATA', ad, x); if (!v) process.exitCode = 1; }, H = 1 / 120, W = (x, y, z) => [50.2 - z, y, 8 + x], yer = p => [p[2] - 8, p[1], 50.2 - p[0]].map(v => +v.toFixed(1));
+const kur = async (mod = 'solo', ben = 0) => { const m = await harita(), D = new Dunya(m), c = [yeniCorap(), yeniCorap()], ip = new Ip(), w = { m, D, c, ip, ben, giden: [] }, K = { m, D, c, mod: () => mod, aktif: () => w.ben, cp: () => 0, yolla: o => w.giden.push(JSON.parse(JSON.stringify(o))) }; c.forEach((b, i) => { b.no = i; b.ip = ip; }); w.dz = duzenekYap(K); w.ck = cekmecelerYap(K); return w; };
+const bag = b => [b.p[0], b.p[1] + (b.tut?.g ? .3 : .36), b.p[2]];
+const git = (w, sn, f, fizik = true) => { for (let i = 0; i < sn * 120; i++) { w.D.adim(H); const G = [bosTus(), bosTus()]; f?.(G, w.c, i * H); if (fizik) w.c.forEach((b, k) => { adim(b, w.c[1 - k], G[k], w.D, H); b.olay.length = 0; }); w.dz.adim(H); w.ck.adim(H); if (fizik) w.ip.adim(bag(w.c[0]), bag(w.c[1]), w.D, H); } };
+const as = (w, i, id) => { const g = id && w.m.grabs.find(q => q.kulp === id || q.id === id); w.c[i].tut = g ? { g, s: .5 } : null; };
+
+const tek = process.argv[2];
+// 1. kural: yalnız yük hesabı, çoraplar kıpırdamaz
+let w = await kur(), d = w.D.durum; as(w, 0, 'cek1'); git(w, .5, null, false); bak('asılınca açılmaya başlar', d.cek1 > .2 && d.cek1 < 1); git(w, .6, null, false); bak('bir saniyede açılır', d.cek1 === 1);
+as(w, 0); git(w, 1.2, null, false); bak('bırakınca ağır ağır kapanır', d.cek1 > .1 && d.cek1 < .9, d.cek1.toFixed(2)); git(w, 1.2, null, false); bak('tam kapanır', d.cek1 === 0);
+as(w, 0, 'cek1'); git(w, 60, null, false); bak('tek kişide kulp kaymaz', w.c[0].tut && d.cek1 === 1); w.ck.cp(3); as(w, 0); git(w, 4, null, false); bak('ortak varınca açık takılı kalır', d.cek1 === 1);
+w.ck.cp(4); git(w, 1, null, false); as(w, 0, 'cek3'); git(w, 3, null, false); bak('kuru çorap sıkışığı açamaz, titretir', d.cek3 === 0 && d.sikis > .9); as(w, 1, 'cek3'); git(w, 3, null, false); bak('iki kuru çorap da açamaz', d.cek3 === 0); as(w, 1); w.c[0].w = .55; git(w, 2, null, false); bak('ıslak çorap tek başına açar', d.cek3 === 1);
+as(w, 0); git(w, 5, null, false); bak('sıkışık çekmece bir kez açılınca kapanmaz', d.cek3 === 1); w.ck.don(); bak('mandala dönünce yalnız varılan katlar açık', d.cek1 === 1 && d.cek2 === 1 && d.cek3 === 0 && d.sikis === 0);
+// 2. iki ekran: kaygan kulp, kalıcı kilit iletisi
+let a = await kur('online', 0), b = await kur('online', 1); const iki = (sn) => { for (let i = 0; i < sn * 120; i++) { for (const x of [a, b]) { x.dz.adim(H); x.ck.adim(H); } for (const o of a.giden.splice(0)) b.ck.al(o); for (const o of b.giden.splice(0)) a.ck.al(o); } };
+a.ck.cp(3); b.ck.cp(3); iki(1); as(a, 0, 'cek2'); as(b, 0, 'cek2'); iki(6); bak('kulp hemen kaymaz', !!a.c[0].tut && a.D.durum.cek2 === 1); iki(4); bak('çevrimiçi kulp sonunda elden kayar', !a.c[0].tut); bak('ortağın ekranı onu düşürmez, ağ düşürür', !!b.c[0].tut); as(b, 0); iki(4); bak('iki ekranda da kapandı', a.D.durum.cek2 === 0 && b.D.durum.cek2 === 0);
+a.ck.cp(4); b.ck.cp(4); iki(1); a.c[0].w = b.c[0].w = 1; as(a, 0, 'cek3'); iki(3); bak('yalnız bir ekran açılışı görse öbürü de açar', b.D.durum.cek3 > .9, b.D.durum.cek3.toFixed(2)); let g = await kur('online', 1); a.giden.length = 0; a.ck.hepsi(); for (const o of a.giden) g.ck.al(o); g.ck.adim(H); bak('geç gelen ortak aynı hâli görür', g.D.durum.cek3 > .9);
+for (const o of [null, {}, { k: 5 }, { k: 'yok' }, { v: 7 }, { v: { cek1: [NaN, 1] } }, { v: { cek1: 'a' } }]) g.ck.al(o); g.ck.adim(H); bak('bozuk ileti çökertmez', Number.isFinite(g.D.durum.cek1));
+// 3. sıkışma: çekmece açıkken ve aralıkken üstüne, önüne, yarığına bırakılan çorap, eşi hareket edince gömülü ya da kapana kısılı kalmaz
+const CEK = [['cek1', 'L1', -8.75, 12], ['cek1', 'R1', 8.75, 12], ['cek2', 'R2', 8.75, 19.6], ['cek2', 'L2', -8.75, 19.6], ['cek3', 'L3', -8.75, 26.8], ['cek3', 'R3', 8.75, 26.8]];
+w = await kur(); d = w.D.durum; let say = 0; const kotu = []; const hal = (o) => { for (const q of w.ck.durum) Object.assign(q, { v: o[q.id] || 0, bas: !!o[q.id], acik: !!o[q.id], kilit: !!o[q.id] }), d[q.id] = o[q.id] || 0; w.D.adim(H); };
+for (const [id, ad, X, Y] of CEK) for (const son of [0, 1]) for (const dx of [-7.6, -4, 0, 4, 7.6]) for (let z = 7.6; z < 17.6; z += .9) for (const y of [Y - .6, Y + 7.6]) { if (tek && tek !== ad) continue;
+  const on = { cek1: { cek1: 1 - son }, cek2: { cek1: 1, cek2: 1 - son }, cek3: { cek1: 1, cek2: 1, cek3: 1 - son } }[id]; hal(on); const p = W(X + dx, y, z), c = w.c[0], o = w.c[1]; if (w.D.dolu(p[0], p[1] + .3, p[2], .3) || w.D.dolu(p[0], p[1] + .75, p[2], .3)) continue;
+  konum(c, p); konum(o, [p[0], p[1], p[2] + (dx > 0 ? -.8 : .8)]); if (w.D.dolu(o.p[0], o.p[1] + .4, o.p[2], .3)) continue; git(w, 1); if (Math.abs(c.p[1] - y) > 4) continue; say++; const q = w.ck.durum.find(q => q.id === id); q.kilit = !!son; if (son) q.v = Math.max(q.v, .001); git(w, 3); q.kilit = false; if (son) { hal({ ...on, [id]: 1 }); }
+  const ic = w.D.dolu(c.p[0], c.p[1] + .45, c.p[2], -.02), s = [...c.p]; let en = 0; for (let k = 0; k < 8 && en < 1.2; k++) { konum(c, s); git(w, .9, (G, C, t) => { G[0].x = Math.cos(k * .785); G[0].z = Math.sin(k * .785); G[0].zip = t % .45 < .02; G[0].zipBas = true; if (son) w.ck.durum.find(q => q.id === id).kilit = true; }); en = Math.max(en, Math.hypot(c.p[0] - s[0], c.p[2] - s[2])); }
+  if (ic || en < .9) kotu.push(`${ad} ${son ? 'açılırken' : 'kapanırken'} ${yer(p)} -> ${yer(s)} ${ic ? 'GÖMÜLÜ' : ''} en çok ${en.toFixed(1)}`); }
+bak('oynayan çekmecede kimse sıkışmaz', !kotu.length, `${say} yer`); kotu.slice(0, 12).forEach(k => console.log('   ', k));
+// 4. kravat düşerken ona asılı çorap havada asılı kalmaz, kimse sayı olmaktan çıkmaz
+w = await kur(); hal({ cek1: 1, cek2: 1 }); as(w, 0, 'kravat_ipi'); konum(w.c[0], W(4, 27, 10.4)); as(w, 0, 'kravat_ipi'); konum(w.c[1], W(-3, 25.8, 12)); git(w, .5, G => { G[0].tut = G[1].tut = true; }); w.ck.durum[2].kilit = true; git(w, 3, G => { G[0].tut = G[1].tut = true; }); bak('kravat düşünce çorap güvende', w.c[0].p.every(Number.isFinite) && w.c[0].p[1] > -.1 && (w.c[0].yer || w.c[0].tut?.g), yer(w.c[0].p) + ' ' + (w.c[0].tut?.g?.id || 'yerde'));
+process.exit();

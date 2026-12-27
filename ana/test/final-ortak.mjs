@@ -1,0 +1,13 @@
+// final denemelerinin ortak başlangıcı. FINAL_DEV: bugünkü haritaya geçici final verisi koyan betik (haritada m.final varsa gerekmez)
+import { createRequire } from 'module'; import fs from 'fs'; const t = createRequire(import.meta.url)('/home/user/tara.js');
+export const DEV = process.env.FINAL_DEV ? createRequire(import.meta.url)(process.env.FINAL_DEV) : '';
+export const kur = (p, mod, kalite) => p.evaluate(async ([mod, kalite, dev, hz]) => { (0, eval)(dev); window.DT = 1 / hz; __ct.durdur(); __ct.game.settings({ quality: kalite, music: 0, sfx: 0, ambience: 0 }); window.W ||= __ct.renderer.render; __ct.tus.kilitDus = () => {}; if (mod) await __ct.game.start({ chapter: 'cekmece', mode: mod }); __ct.renderer.render = () => {}; /* başlarken çizim açık kalır: ortam ışığı o sırada hesaplanır */
+  const B = () => __ct.B, bas = new Set(), ol = (t, k) => dispatchEvent(new KeyboardEvent(t, { code: k, bubbles: true }));
+  window.A = { tus(l) { for (const k of [...bas]) if (!l.includes(k)) { ol('keyup', k); bas.delete(k); } for (const k of l) if (!bas.has(k)) { ol('keydown', k); bas.add(k); } },
+    basla() { __ct.ui.skipIntro?.(); const n = B().m.checkpoints.findIndex(k => k.id === __fin.veri.cp); B().cp = n + 1; __ct.game.toCheckpoint(); __ct.game.resume(); B().kam.forEach(k => k.giris = 0); },
+    kare(n = 1) { for (let i = 0; i < n; i++) __ct.kare(DT); }, me: () => B().c[B().aktif], you: () => B().c[1 - B().aktif],
+    git(h, yak = .4, ek = []) { const c = A.me(), q = B().kam[B().aktif], x = h[0] - c.p[0], z = h[2] - c.p[2]; q.yaw = Math.atan2(x, z); if (Math.hypot(x, z) < yak) return true; A.tus(['KeyW', ...ek]); return false; },
+    d() { const s = __fin.durum, r = v => +v.toFixed(2); return { f: s.faz, ft: r(s.ft), a: r(s.a), hed: s.hed, sers: r(s.sersem), vur: s.vur, dol: r(s.dol), cek: r(s.cek), yud: r(s.yud), tak: s.takili, kur: r(s.kur), n: s.n, uc: s.uc.map(r), ak: B().aktif, dus: B().dusus, saray: B().D.durum.saray, w: B().c.map(c => r(c.w)), tut: B().c.map(c => c.tut ? c.tut.g?.id || 'yer' : 0), c: B().c.map(c => c.p.map(r)) }; } };
+}, [mod, kalite, DEV, +(process.env.HZ || 60)]);
+export const ac = async (mod = 'solo', kalite = 'mid', w = 960, h = 540) => { const { b, p } = await t('/home/user/ct/cikti/corabin-teki.html?dene', { w, h }); p.hata = []; p.on('pageerror', e => { p.hata.push(e.message); console.log('SAYFA HATASI', e.stack.slice(0, 500)); }); await kur(p, mod, kalite); return { b, p }; };
+export const foto = async (p, ad) => { const u = await p.evaluate(() => { __ct.renderer.render = W; __ct.kare(1 / 60); const d = __ct.renderer.domElement.toDataURL('image/jpeg', .88); __ct.renderer.render = () => {}; return d; }); fs.writeFileSync(ad, Buffer.from(u.split(',')[1], 'base64')); };
