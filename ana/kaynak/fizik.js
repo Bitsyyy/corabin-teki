@@ -119,6 +119,7 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
         K.yol = z; K.s = Math.max(.35, z.boy / 9); K.son = h; }
       const K = T.gec, e = [...p]; K.k = Math.min(1, K.k + dt / K.s); const k = K.k * K.k * (3 - 2 * K.k), h = [o.p[0] + K.hx, o.p[1] + .1, o.p[2] + K.hz];
       yolda(K.yol, k, p); for (let i = 0; i < 3; i++) p[i] += (h[i] - K.son[i]) * k * k; // ortak kıpırdarsa yolun ucu onu izler
+      for (let t = 0; t < 2; t++) for (const y of [.32, .5, .68]) { const c = D.dolu(p[0], p[1] + y, p[2], .12); if (c) { const u = .12 - mesafe(c, p[0], p[1] + y, p[2]); if (u < .8) for (let i = 0; i < 3; i++) p[i] += N[i] * u; } } // yol çizildikten sonra oynayan eşya (tente) yolu kestiyse kenarından geçer
       for (let i = 0; i < 3; i++) v[i] = kis((p[i] - e[i]) / dt, -9, 9); b.yaw = donus(b.yaw, Math.atan2(dx, dz), dt * 12); b.yer = false; b.zemin = null;
       if (K.k >= 1) { b.toplaY = null; b.topla = 0; v[0] = v[1] = v[2] = 0; if (o.tut.g) b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; ol.push('vardi'); } return;
     }
