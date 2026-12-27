@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { S, Dunya, yeniCorap, bosTus, adim, konum, sapanHiz, sinir, animAdi, tutYer, capali, mesafe, NRM } from './fizik.js';
+import { suzulYol } from './suzul.js';
 import { Tuslar, kolSayisi } from './tus.js';
 import { Ag } from './ag.js';
 import { eklerKur } from './ekler.js'; import { lastikYap } from './lastik.js'; import { nisanYap, nisanYonu } from './nisan.js'; import { Ip } from './ip.js'; import { kamera, kameraAdim, kameraSon } from './kamera.js';
@@ -93,6 +94,7 @@ function olay(b, i, a, uzaktan) {
   const pos = b.p; if (a === 'firladi') { ses.play(b.w > .5 ? 'launch_wet' : 'launch_dry', { pos }); ses.play('twang', { pos, rate: 1 - b.w * .3 }); B.lastik.cal(1.3); if (Math.random() < .5) ses.play('sock_happy', { pos, volume: .7 }); B.kam[i].sar = ayar.shake ? .25 : 0; toz(b.p, 8); }
   else if (a === 'kondu') { ses.play(b.w > .5 ? 'land_wet' : b.konH > 11 ? 'land_hard' : 'land_soft', { pos, volume: kis((b.konH || 6) / 14, .25, 1) }); if (b.konH > 7) toz(b.p, 5); }
   else if (SESLER[a]) ses.play(SESLER[a][0], { pos, volume: SESLER[a][1] });
+  if (a === 'kapali' && !uzaktan) { let d = 'tr'; try { d = JSON.parse(localStorage.getItem('ct-dil')) || 'tr'; } catch { /* kayıt yoksa Türkçe */ } ui.toast?.({ en: 'The way is shut! The elastic can\'t get through.', de: 'Der Weg ist zu! Das Gummi kommt nicht durch.' }[d] || 'Yol kapalı! Lastik buradan geçemiyor.'); }
   B.ek.olay(i, a, uzaktan); if (a === 'dustu' || a === 'yuvarlandi') dusus(); if (a === 'yuvarlandi') B.yerde = true; if (a === 'dustu' && !uzaktan) dogur(i);
 }
 // ---------- toz ve su damlası
@@ -186,4 +188,4 @@ const ui = createUI(THREE, { root: kab, renderer, game, createSock, KARAKTERLER 
 let son = performance.now(); const kare = t => { const dt = Math.min(.05, Math.max(0, (t - son) / 1000)); son = t; cizKare(dt); };
 function cizKare(dt) { if (B) { if (!duruyor) oyunAdim(dt); if (B) ciz(duruyor ? 0 : dt); } else if (ui.menuActive) ui.render?.(dt); }
 Promise.resolve(ui.ready).then(() => renderer.setAnimationLoop(kare));
-if (SINAMA) window.__ct = { ciz, adimla: oyunAdim, fz: { adim, yeniCorap, bosTus, konum, Dunya, Ip, capali, sapanHiz, sinir, mesafe, tutYer }, THREE, game, ui, ag, S, get B() { return B; }, kare: cizKare, durdur() { renderer.setAnimationLoop(null); }, renderer, tus };
+if (SINAMA) window.__ct = { ciz, adimla: oyunAdim, fz: { suzulYol, adim, yeniCorap, bosTus, konum, Dunya, Ip, capali, sapanHiz, sinir, mesafe, tutYer }, THREE, game, ui, ag, S, get B() { return B; }, kare: cizKare, durdur() { renderer.setAnimationLoop(null); }, renderer, tus };

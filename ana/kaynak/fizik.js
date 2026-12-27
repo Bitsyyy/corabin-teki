@@ -105,18 +105,21 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
   if (b.sarkS > .8 && (p[1] < o.p[1] - .05 || Math.abs(p[1] - o.p[1]) <= .05 && !b.no)) { b.ucus = .8; b.sarkS = 0; }
 
   // lastiği toplama: lastiğin yolu boyunca tutunan ortağa kayar, eşyaların içinden değil kenarından geçer
-  if (b.tut?.oto && g.topla && capaO && d > 1.5) b.tut = null; // kendiliğinden tutunan çorap Q'ya basınca bırakır
-  let cekis = 0; if (g.topla && capaO && !b.tut && !b.sers && (b.topla || d > 1.5)) {
+  if (b.tut?.oto && g.topla && !b.toplaDur && capaO && d > 1.5) b.tut = null; // kendiliğinden tutunan çorap Q'ya basınca bırakır
+  if (!g.topla) b.toplaDur = false;
+  let cekis = 0; if (g.topla && !b.toplaDur && capaO && !b.tut && !b.sers && (b.topla || d > 1.5)) {
     if (!b.topla) { ol.push('topla'); b.toplaY = { t: 0, en: 1e9, dur: 0, h: 0 }; }
     const T = b.toplaY, kal = ip ? ip.boy : d; T.t += dt; b.topla = 1; if (kal < T.en - .02) { T.en = kal; T.dur = 0; } else T.dur += dt; T.h = Math.min(1, T.h + dt * 5);
     const yk = o.tut.g ? 0 : 1, yakin = yk ? Math.hypot(dx, dz) < .85 && Math.abs(dy) < .45 : d < .6;
     if (yakin) { b.toplaY = null; b.topla = 0; v[0] = v[1] = v[2] = 0; if (o.tut.g) b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; ol.push('vardi'); return; }
     if (T.dur > .45 || T.gec) { // sıkıştı: eşyaların çevresinden dolanıp ortağın yanına süzülür
       if (!T.gec) T.gec = { a: [...p], k: 0, s: Math.max(.35, d / 9), hx: yk ? -dx / (Math.hypot(dx, dz) || 1) * .75 : 0, hz: yk ? -dz / (Math.hypot(dx, dz) || 1) * .75 : 0 };
-      if (!T.gec.yol) { const K = T.gec, h = [o.p[0] + K.hx, o.p[1] + .1, o.p[2] + K.hz], y = suzulYol(D, K.a, h); K.yol = y || 1; if (y) { K.s = Math.max(.35, y.boy / 9); K.son = h; } }
-      const K = T.gec, e = [...p]; K.k = Math.min(1, K.k + dt / K.s); const k = K.k * K.k * (3 - 2 * K.k), h = [o.p[0] + K.hx, o.p[1] + .1, o.p[2] + K.hz], ust = Math.max(0, h[1] - K.a[1]) * .35 + .7;
-      if (K.yol !== 1) { yolda(K.yol, k, p); for (let i = 0; i < 3; i++) p[i] += (h[i] - K.son[i]) * k * k; } // ortak kıpırdarsa yolun ucu onu izler
-      for (let i = 0; i < 3; i++) { if (K.yol === 1) p[i] = K.a[i] + (h[i] - K.a[i]) * k + (i === 1 ? Math.sin(k * Math.PI) * ust : 0); v[i] = kis((p[i] - e[i]) / dt, -9, 9); } b.yaw = donus(b.yaw, Math.atan2(dx, dz), dt * 12); b.yer = false; b.zemin = null;
+      if (!T.gec.yol) { const K = T.gec, h = [o.p[0] + K.hx, o.p[1] + .1, o.p[2] + K.hz], y = suzulYol(D, K.a, h) ?? null, z = y === 0 ? suzulYol(D, K.a, h, 12000) : y;
+        if (!z) { b.toplaY = null; b.topla = 0; b.toplaDur = true; v[0] = v[1] = v[2] = 0; ol.push('kapali'); return; } // arada kapalı cam ya da kapı var: içinden geçmez, çekiş durur
+        K.yol = z; K.s = Math.max(.35, z.boy / 9); K.son = h; }
+      const K = T.gec, e = [...p]; K.k = Math.min(1, K.k + dt / K.s); const k = K.k * K.k * (3 - 2 * K.k), h = [o.p[0] + K.hx, o.p[1] + .1, o.p[2] + K.hz];
+      yolda(K.yol, k, p); for (let i = 0; i < 3; i++) p[i] += (h[i] - K.son[i]) * k * k; // ortak kıpırdarsa yolun ucu onu izler
+      for (let i = 0; i < 3; i++) v[i] = kis((p[i] - e[i]) / dt, -9, 9); b.yaw = donus(b.yaw, Math.atan2(dx, dz), dt * 12); b.yer = false; b.zemin = null;
       if (K.k >= 1) { b.toplaY = null; b.topla = 0; v[0] = v[1] = v[2] = 0; if (o.tut.g) b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; ol.push('vardi'); } return;
     }
     const hizT = (10.5 - 3.5 * b.w) * T.h * kis(kal / 1.6, .45, 1); cekis = 1; let cx = iu[0], cy = iu[1], cz = iu[2]; if (!ip && yk) { const h = Math.hypot(dx, dz) || 1, X = dx - dx / h * .7, Z = dz - dz / h * .7, l = Math.hypot(X, dy + .15, Z) || 1; cx = X / l; cy = (dy + .15) / l; cz = Z / l; }
