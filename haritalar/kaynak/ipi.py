@@ -158,18 +158,20 @@ kisim('Bizim Balkon',(-8,6,0),(9,9,10))
 # --------------------------------------------------------------- ipler
 def yL1(x): return 9.75-1.1*4*((x)/60)*(1-x/60)+.9*(x/60)
 def yL2(x): return 29.4-1.3*4*((x+16)/70)*(1-(x+16)/70)+3.6*((54-x)/70)
-def ip(z0,g,x0,x1,yf,taban):
+def ip(z0,g,x0,x1,yf,taban,bos=None):
     for s in (-1,1):
         z=z0+s*g; n=60; tube([(x0+(x1-x0)*i/n,yf(x0+(x1-x0)*i/n),z) for i in range(n+1)],.085,'ip',n=6)
         k=int((x1-x0)/7)
         for i in range(k):
-            a=x0+(x1-x0)*i/k; b=x0+(x1-x0)*(i+1)/k; p=((a+b)/2,yf((a+b)/2),z); grab(p,'rope',(0,1,0),.7,(a,yf(a),z),(b,yf(b),z))
+            a=x0+(x1-x0)*i/k; b=x0+(x1-x0)*(i+1)/k
+            if bos and b>bos[0] and a<bos[1]: continue
+            p=((a+b)/2,yf((a+b)/2),z); grab(p,'rope',(0,1,0),.7,(a,yf(a),z),(b,yf(b),z))
 def makara(p,ry=0):
     with at(p,(0,ry,0)):
         for s in (-1,1): cyl((0,0,s*.16),.62,.08,'celik',r=(90,0,0))
         lathe([(.12,-.12),(.55,-.12),(.42,0),(.55,.12),(.12,.12)],'plastik_kirmizi',r=(90,0,0),n=24); cyl((0,0,0),.12,.6,'celik',r=(90,0,0)); rbox((.0,.55,0),(.24,1.0,.5),'celik',b=.05); ccyl((0,0,0),.6,.22,'metal',r=(90,0,0)); cbox((0,.6,0),(.13,.45,.25),'metal')
 G=1.6
-ip(0,G,.4,58.6,yL1,0); 
+ip(0,G,.4,58.6,yL1,0,(28.4,41.4)); 
 for z in (-G,G): makara((.3,yL1(0)+.15,z)); makara((58.7,yL1(59)+.15,z)); rbox((-.0,9.35,z),(.3,1.3,.3),'celik_mat',b=.05); rbox((58.35,yL1(59)-.1,z),(1.1,.9,.5),'celik_mat',b=.06,col='metal')
 mandal((1.1,yL1(1)+.1,0+G),'mandal1'); mandal((1.1,yL1(1)+.1,-G),'mandal2')
 ortu(2.9,8.2,0,0,G,'havlu_cizgi',3.4,2.6,seed=1,dy=yL1)
@@ -181,8 +183,14 @@ for x,z,a,b in ((16.8,G,'jarse_petrol','jarse_sari'),(19.3,-G,'jarse_mercan','ja
     corap((x,yL1(x)-.1,z),a,b,1.25,(0,25,0)); mandal((x,yL1(x)+.1,z),'mandal2')
 ortu(22.6,28.6,0,0,G,'basma',6.2,5.0,seed=3,dy=yL1,nu=30); 
 for x in (22.9,25.6,28.3): [mandal((x,yL1(x)+.1,z),'mandal3',(0,0,R.uniform(-8,8)),kati=True) for z in (-G,G)]
-# mandal sepeti (ara platform)
-with at((32.7,yL1(32.7)-.55,0)):
+# makara kolu: biri asılır, sepet ortağını karşıya taşır
+MX0,MX1=30.75,39.0
+with dugum('makarakol',(27.7,yL1(27.7),0)):
+    tube(smoothpath([(0,-.02,-G),(0,1.5,-1.1),(0,2.15,0),(0,1.5,1.1),(0,-.02,G)],7),.09,'celik_mat'); tube([(0,2.15,0),(0,1.55,0)],.05,'ip',n=5)
+    tube([(0,1.5,-.45),(0,1.5,.45)],.13,'boya_kirmizi'); makara((0,2.35,0)); g_=grab((0,1.5,0),'handle',(-1,0,0)); g_.update(kol='makara',kal=True,sure=2.8,kapanma=3.2)
+zone('agirlik',(0,-60,0),(.1,.1,.1),id='_') if 0 else None
+# mandal sepeti
+with dugum('msepet',(MX0,yL1(MX0)-.55,0)):
     rbox((0,-.9,0),(3.0,.2,2.9),'plastik_kirmizi',b=.08)
     for z in (-1.5,1.5):
         for i in range(6): rbox((-1.4+i*.56,-.1,z),(.24,1.6,.16),'plastik_kirmizi',b=.04)
@@ -196,10 +204,9 @@ with at((32.7,yL1(32.7)-.55,0)):
     for x in (-1.4,1.4):
         for z in (-1.5,1.5): tube([(x,.7,z),(x,1.3,z*1.06)],.06,'celik')
 # boşluk 2 + rüzgâr
-for x,z in ((36.4,G),(38.9,-G),(41.2,G)): mandal((x,yL1(x)+.1,z),'mandal1'); 
 gomlek(37.6,yL1(37.6)-.1,-G,4.0,5.4,'forma',seed=2,hemm='jarse_beyaz') if 0 else None
-ortu(42.2,47.8,0,0,G,'pike',4.8,4.0,seed=6,dy=yL1); ortu(50.6,56.0,0,0,G,'pitikare',3.6,3.2,seed=7,dy=yL1)
-for x in (42.5,47.5,50.9,55.7): [mandal((x,yL1(x)+.1,z),['mandal2','mandal3'][int(x)%2],(0,0,R.uniform(-8,8)),kati=True) for z in (-G,G)]
+ortu(41.2,47.8,0,0,G,'pike',4.8,4.0,seed=6,dy=yL1); ortu(50.6,56.0,0,0,G,'pitikare',3.6,3.2,seed=7,dy=yL1)
+for x in (41.5,47.5,50.9,55.7): [mandal((x,yL1(x)+.1,z),['mandal2','mandal3'][int(x)%2],(0,0,R.uniform(-8,8)),kati=True) for z in (-G,G)]
 zone('wind',(39,yL1(39)+2.5,0),(3.8,3,4.5),id='esinti',force=[0,0,3]); ses('bez',(25,8,0)); ses('bez',(45,8,0)); ses('makara',(58,11,0))
 zone('dry',(25.6,yL1(25)+1.6,0),(3,1.6,1.8),id='gunes1',rate=.35)
 # yan ipler: dekor çamaşırlar
@@ -243,27 +250,40 @@ cbox((63.5,-5,0),(1.5,75,62),'tile')
 # geniş mermer pervaz + kedi
 rbox((59.9,9.95,0),(4.6,.6,12.4),'mermer',b=.14,seg=3,col='tile')
 for z in (-4.5,0,4.5): prism([(0,0),(1.6,0),(0,-2.2)],.5,'boya_beyaz',(61.9,9.65,z),(0,180,0),b=.06)
-with at((60.1,10.25,3.4),(0,0,0)):    # uyuyan tekir
-    ball((0,.95,0),(1.35,1.0,2.0),'kedi',n=36); ball((0,.7,-1.3),(1.25,.8,1.0),'kedi',n=26)
-    with at((-.5,.75,1.9),(8,-40,0)):
-        ball((0,0,0),(.92,.78,.82),'kedi',n=32); ball((0,-.2,.62),(.42,.3,.34),'kedi_beyaz',n=18)
-        for s in (-1,1):
-            with at((s*.52,.62,-.05),(0,0,-s*18)): lathe([(.34,0),(.22,.26),(.03,.6)],'kedi',n=10,sharp=180); lathe([(.2,.05),(.12,.25),(.02,.46)],'burun',c=(0,0,.12),n=8,sharp=180)
-            tube(smoothpath([(s*.16,.1,.79),(s*.32,.0,.79),(s*.5,.1,.7)],4),.035,'siyah',n=5)
-            for k in range(3): tube([(s*.3,-.18-.05*k,.8),(s*1.15,-.1-.14*k,.85)],.012,'beyaz',n=3)
-        ball((0,-.06,.93),(.1,.07,.06),'burun',n=8)
-    ball((-.95,.2,1.1),(.3,.2,.62),'kedi_beyaz',n=14); ball((-.95,.2,.3),(.3,.2,.6),'kedi_beyaz',n=14)
-    elips((0,.95,0),(1.35,.97,2.0)); elips((0,.7,-1.3),(1.2,.78,1.0)); elips((-.5,.75,1.9),(.9,.76,.8)); elips((-.95,.2,.7),(.28,.2,1.0)); ses('kedi',(0,1,1))
-with dugum('kuyruk',(59.2,10.7,1.6)):
+KZ=-4.2
+with at((60.75,10.25,KZ)):    # tekir: gövde sabit, kafa ve pati ayrı oynar
+    ball((0,1.0,0),(1.3,1.05,1.7),'kedi',n=36); ball((.05,.75,1.05),(1.2,.8,.95),'kedi',n=26); ball((-.2,1.25,-.95),(.95,1.0,.9),'kedi',n=26)
+    for q_ in (-.35,.45): ball((-1.0,.2,q_+1.0),(.5,.2,.28),'kedi_beyaz',n=14)
+    elips((0,1.0,0),(1.3,1.02,1.7)); elips((.05,.75,1.05),(1.2,.78,.95)); elips((-.2,1.25,-.95),(.95,1.0,.9)); ses('kedi',(0,1,0))
+with dugum('kedikafa',(60.35,12.1,KZ-1.1)):   # -x'e bakar; gözler ayrı
+    with at((0,0,0),(0,-90,0)):
+        ball((0,0,0),(.92,.8,.82),'kedi',n=32); ball((0,-.2,.62),(.42,.3,.34),'kedi_beyaz',n=18); ball((0,-.06,.93),(.1,.07,.06),'burun',n=8)
+        for s_ in (-1,1):
+            with at((s_*.52,.62,-.05),(0,0,-s_*18)): lathe([(.34,0),(.22,.26),(.03,.6)],'kedi',n=10,sharp=180); lathe([(.2,.05),(.12,.25),(.02,.46)],'burun',c=(0,0,.12),n=8,sharp=180)
+            for k in range(3): tube([(s_*.3,-.18-.05*k,.8),(s_*1.15,-.1-.14*k,.85)],.012,'beyaz',n=3)
+with dugum('kedigoz',(60.35,12.1,KZ-1.1)):
+    with at((0,0,0),(0,-90,0)):
+        for s_ in (-1,1): ball((s_*.33,.12,.66),(.17,.19,.14),'limon',n=14); ball((s_*.33,.12,.79),(.06,.15,.05),'siyah',n=10)
+with dugum('pati',(59.7,10.75,KZ-.9)):
+    tube(smoothpath([(.7,.25,0),(.1,.15,0),(-.55,-.1,0)],5),lambda t:.3-.04*t,'kedi',n=12); ball((-.75,-.12,0),(.36,.28,.34),'kedi_beyaz',n=16)
+# yumak: ipinden tutup sallayan kediyi oyalar. Biri gelişte, biri klima yanında
+px,pz=60.2,.7
+tube([(61.9,14.6,pz),(px,14.6,pz)],.1,'celik_mat'); tube([(px,14.6,pz),(px,12.0,pz)],.05,'ip',n=5); tube([(px-.4,11.95,pz),(px+.4,11.95,pz)],.12,'boya_kirmizi')
+g_=grab((px,11.95,pz),'handle',(0,0,-1)); g_.update(kol='yumak',kal=True,sure=.25,kapanma=.6)
+with dugum('yumak',(59.7,14.4,-1.1)):
+    ball((0,-1.6,0),.62,'jarse_mercan',n=22); [tube([(.64*math.cos(b),-1.6+.64*math.sin(b)*math.cos(e_),.64*math.sin(b)*math.sin(e_)) for b in np.linspace(0,2*pi,25)[:-1]],.05,'jarse_mercan',n=5,closed=True) for e_ in (0,.6,1.2,1.8,2.4)]; tube([(0,.55,0),(0,-1.0,0)],.04,'jarse_mercan',n=4)
+with dugum('kuyruk',(59.2,10.7,KZ+2.0)):
     tube(smoothpath([(0,0,0),(-1.0,-.3,.5),(-1.35,-1.6,.7),(-1.1,-2.9,.6),(-.6,-3.3,.5)],6),lambda t:.24-.05*t,'kedi',n=12); ball((-.55,-3.3,.5),.23,'kedi_beyaz',n=10)
-with at((60.6,10.25,-4.7)): lathe([(0,0),(.9,0),(1.2,1.5),(1.32,1.55),(1.32,1.9),(1.12,1.9),(1.05,1.6),(0,1.55)],'pismis',n=26); sardunya((0,1.5,0),'cicek1',1.9,21,9); yigin([(.95,0),(1.24,1.5),(1.36,1.55),(1.36,1.92)],'tile',adim=.38); ccyl((0,2.1,0),.62,.5,'cloth',type='capsule')
-ok_kagit((61.86,13.2,-5.9),(0,-90,0),0,1.6)
+with at((60.8,10.25,4.6)): lathe([(0,0),(.9,0),(1.2,1.5),(1.32,1.55),(1.32,1.9),(1.12,1.9),(1.05,1.6),(0,1.55)],'pismis',n=26); sardunya((0,1.5,0),'cicek1',1.9,21,9); yigin([(.95,0),(1.24,1.5),(1.36,1.55),(1.36,1.92)],'tile',adim=.38); ccyl((0,2.1,0),.62,.5,'cloth',type='capsule')
+ok_kagit((61.86,13.2,-5.9),(0,-90,0),180,1.6); tube([(61.9,14.95,-1.1),(59.6,14.95,-1.1)],.09,"celik_mat"); tube([(61.9,13.9,-1.1),(60.9,14.95,-1.1)],.06,"celik_mat")
 # klima: çıkılır
 klima((59.7,10.6,-11.4),-90,1.15,'boya_krem'); cbox((59.7,10.6,-11.4),(1.85,2.55,3.7),'metal'); ses('klima',(59,11,-11))
-grab((59.0,11.9,-7.55),'handle',(0,0,1)); tube([(58.2,11.5,-7.7),(58.2,11.9,-7.4),(59.8,11.9,-7.4),(59.8,11.5,-7.7)],.1,'boya_kirmizi')
+grab((59.0,11.9,-7.55),'handle',(0,0,1)).update(kol='yumak',kal=True,sure=.25,kapanma=.6); tube([(58.2,11.5,-7.7),(58.2,11.9,-7.4),(59.8,11.9,-7.4),(59.8,11.5,-7.7)],.1,'boya_kirmizi')
 grab((60.6,14.6,-13.4),'hook',(0,1,0)); tube(smoothpath([(61.9,14.2,-13.4),(60.9,14.2,-13.4),(60.3,14.5,-13.4),(60.6,15,-13.4)],5),.13,'boya_kirmizi')
 zone('dry',(55.2,10.6,-12.3),(2.3,1.8,2),id='fan',rate=1.2); zone('wind',(55.2,10.6,-12.3),(2.3,1.8,2),id='fanhava',force=[-6,3,0])
-tube(smoothpath([(61,14.2,-6.9),(60.6,18,-6.6),(60.4,20,-6.4),(59.4,20.3,-6.2),(59.1,19.6,-6.2)],5),.18,'boru_bej'); zone('wet',(59.1,14.6,-6.2),(.8,4.6,.8),id='damla',rate=.8); K.extra['damla']=[59.1,19.5,-6.2,10.3]
+tube(smoothpath([(62,20,-9.2),(61.3,20.2,-9.2),(60.8,20.0,-9.2),(60.7,19.3,-9.2)],5),.18,'boru_bej'); zone('wet',(60.7,15.8,-9.2),(.7,3.4,.8),id='damla',rate=.8); K.extra['damla']=[60.7,19.2,-9.2,13.15]
+# küçük uçurtma: damlayan boru ıslatır, klimanın üstünden tenteye
+zone('ucurtma',(57.6,17.2,-15.3),(3.6,5.2,4.7),id='ucurtma1',tavan=20.6,yon=[0,-1],it=1.2); zone('wind',(57.6,17.2,-15.3),(3.6,5.2,4.7),id='ucurtma1r',force=[0,0,0],gevsek=.08)
 # tente
 with at((61.9,18.6,-21)):
     tl=7.4; dr=7.6; dd=3.0
@@ -313,9 +333,12 @@ Z=-36
 ip(Z,G,-12,54.2,yL2,0)
 for z in (Z-G,Z+G): makara((54.4,yL2(54)+.15,z)); makara((-12.2,yL2(-12)+.15,z)); rbox((54.6,yL2(54)-1.2,z),(.35,3.4,.35),'boya_mavi',b=.06,col='wood'); rbox((-14,32.9,z),(4.2,.3,.3),'celik_mat',b=.05)
 ses('makara',(40,29,Z))
+UCAN=[]
 def ortu2(a,b,m,f,bk,sd,mm='mandal1',**k):
-    ortu(a,b,0,Z,G,m,f,bk,seed=sd,dy=yL2,**k)
-    for x in (a+.3,b-.3): [mandal((x,yL2(x)+.1,z),mm,(0,0,R.uniform(-8,8)),kati=True) for z in (Z-G,Z+G)]
+    xm=(a+b)/2; ad='ucan%d'%len(UCAN); UCAN.append([ad,xm,yL2(xm),b])
+    with dugum(ad,(xm,yL2(xm),Z)):
+        ortu(a-xm,b-xm,0,0,G,m,f,bk,seed=sd,dy=lambda x:yL2(x+xm)-yL2(xm),**k)
+        for x in (a+.3,b-.3): [mandal((x-xm,yL2(x)-yL2(xm)+.1,z),mm,(0,0,R.uniform(-8,8)),kati=True) for z in (-G,G)]
 ortu2(46.4,51.6,'havlu_sari',3.4,3,11,'mandal3')
 with dugum('arabali',(39.5,yL2(39.5),Z)):   # makarada gezen örtü
     ortu(-2.4,2.4,0,0,G,'basma3',4.2,3.4,seed=12)
@@ -329,13 +352,20 @@ for x,z in ((5.8,Z-G),): mandal((x,yL2(x)+.1,z),'mandal1')
 ortu2(-2.6,4.7,'pike_beyaz',5.0,4.0,16,'mandal2')
 zone('wind',(23,yL2(23)+3,Z),(12.5,4,5.5),id='bora',force=[0,0,0]); zone('wind',(5,yL2(5)+3,Z),(5.6,4,5.5),id='bora2',force=[0,0,0]); ses('bez',(30,29,Z)); ses('bez',(9,30,Z))
 # sepet asansörü: üst kattan sarkan hasır sepet
-with dugum('sepet',(-5.6,30,Z)):
+SEP=(-6.2,25.2,-31.5)
+with dugum('sepet',SEP):
     for i in range(6):
       with kaba(): rr=1.75+.05*i; tube([((rr+.09*math.sin(a*12+i*pi))*math.cos(a),-1.7+i*.3,(rr+.09*math.sin(a*12+i*pi))*math.sin(a)) for a in np.linspace(0,2*pi,49)[:-1]],.16,'hasir',n=9,closed=True)
     cyl((0,-.32,0),1.72,.24,'bez_beyaz',b=.1); cyl((0,-1.7,0),1.7,.2,'hasir'); tube(smoothpath([(-1.95,-.2,0),(-1.6,1.9,0),(0,2.9,0),(1.6,1.9,0),(1.95,-.2,0)],6),.14,'hasir'); 
-    tube([(0,2.9,0),(0,30,0)],.09,'ip',n=5); 
+    tube([(0,2.9,0),(0,36,0)],.09,'ip',n=5); 
     for i,(x,z) in enumerate(((-.9,.9),(1,.8),(.9,-1))): (ball((x*1.2,.05,z*1.15),.32,['limon','cicek1','biber'][i],n=20),ccyl((x*1.2,.05,z*1.15),.32,.01,'cloth',type='capsule'))
     ccyl((0,-1.0,0),1.9,.8,'cloth'); grab((0,1.9,0),'handle',(1,0,0)); ses('sepet',(0,2,0))
+# son durak: bizim cephedeki klima. Ucuna su damlar, üstünden yatak odası penceresine uçulur
+KL=(-13.6,20.6,-25.4); klima(KL,90,1.5,'boya_krem'); cbox(KL,(2.4,3.33,4.83),'metal'); ses('klima',KL)
+tube(smoothpath([(-15.9,31,-21.9),(-14.6,31,-21.9),(-13.6,30.7,-21.9),(-13.5,29.6,-21.9)],5),.18,'boru_bej'); zone('wet',(-13.5,25.4,-21.9),(.9,3.0,.8),id='damla2',rate=.8); K.extra['damla2']=[-13.5,29.5,-21.9,23.95]
+zone('ucurtma',(-9.6,31.5,-30.5),(6.6,8.2,10.5),id='ucurtma2',tavan=34.6,yon=[-1,0],it=1.0); zone('wind',(-9.6,31.5,-30.5),(6.6,8.2,10.5),id='ucurtma2r',force=[0,0,0],gevsek=.08)
+K.extra['ucan']=UCAN; K.extra['sepet']=list(SEP); K.extra['makara']=[MX0,MX1]
+K.extra['oyun']=dict(kedi=dict(c=[59.4,10.25,KZ],enz=2.2,uyan=9.0),firtina=dict(bas=54,son=-2.6,y=27,z=Z,ucan=[[u[1],u[3],u[0]] for u in UCAN]+[[39.5,42,'arabali']]))
 kisim('Rüzgârlı Dönüş',(20,32,Z),(36,8,9))
 # --- yatak odası penceresi (hedef)
 with at((-16,33,Z),(0,90,0)):
@@ -343,7 +373,7 @@ with at((-16,33,Z),(0,90,0)):
         for x in (-6.28,6.28): rbox((x,7.5,-.1),(.45,15,.7),'boya_beyaz',b=.07,col='wood')
         for y in (14.78,): rbox((0,y,-.1),(13,.45,.7),'boya_beyaz',b=.07)
         for s in (-1,1):
-            with at((s*6.1,7.4,.35),(0,s*-0+ (112 if s>0 else -112)+ (180 if s>0 else 0),0) if 0 else (0,(-70 if s<0 else 250),0)):
+            with at((s*6.1,7.4,.35),(0,s*-0+ (112 if s>0 else -112)+ (180 if s>0 else 0),0) if 0 else (0,(-166 if s<0 else 346),0)):
                 for x in (.2,5.6): rbox((x,0,0),(.45,14,.4),'boya_beyaz',b=.07)
                 for y in (-6.8,1.5,6.8): rbox((2.9,y,0),(5.6,.45,.4),'boya_beyaz',b=.07)
                 decal((2.9,0,0),5.3,13.6,'cam'); cbox((2.9,0,0),(2.9,7,.2),'wood')
@@ -436,16 +466,17 @@ for i,x in enumerate((20,22.2,23.6,31)):
     with at((x,y+.62,-50),(0,20*i-30,0),1.3): ball((0,0,0),(.42,.4,.55),'serce',n=14); ball((0,.42,.35),.27,'serce',n=12); lathe([(.08,0),(0,.22)],'limon',c=(0,.4,.6),r=(90,0,0),n=6); rbox((0,.0,-.75),(.22,.08,.7),'serce',b=.03,r=(-15,0,0))
 # --------------------------------------------------------------- oyun verisi
 cpoint((0,RY+1,-3),(1.2,2,6.5),(0,RY,-4.4),(0,RY,-3),pi/2)
-cpoint((25.6,10.6,0),(3,1.6,1.8),(24.8,yL1(25)+.1,0),(26.6,yL1(26.6)+.1,0),pi/2)
-cpoint((59.6,11.5,-1),(2.2,1.8,3.5),(60.4,10.3,-2.7),(60.4,10.3,-3.8),pi)
+cpoint((25.6,10.6,0),(3,1.6,1.8),(23.4,yL1(23.4)+.1,0),(24.6,yL1(24.6)+.1,0),pi/2)
+cpoint((59.8,11.5,0),(2.2,1.8,2.6),(61.2,10.3,2.9),(61.2,10.3,-1.3),pi)
+K.cp[-1]['ister']='makara'
 cpoint((61,20.8,-20.2),(1.2,2,4.6),(61.2,19.1,-19.6),(61.2,19.1,-21),pi)
 cpoint((58,27.6,-36),(4,2,7.6),(58.4,26.1,-35),(58.4,26.1,-37),-pi/2)
 cpoint((30.2,yL2(30)+1.4,Z),(2.6,1.6,1.8),(29.4,yL2(29.4)+.1,Z),(31,yL2(31)+.1,Z),-pi/2)
-cpoint((0,yL2(0)+1.4,Z),(2.5,1.6,1.8),(-.6,yL2(0)+.1,Z),(.8,yL2(0)+.1,Z),-pi/2)
+cpoint((-13.6,24.8,-25.4),(2.4,1.8,4.8),(-13.2,23.95,-27.6),(-13.2,23.95,-26.2),-pi/2)
 rota=[ # (ad, konum, geçiş, kalkış, {eş kayması, dy})
  ('dogus',(-6.4,0,-1),''),('kutu',(-12.0,1.22,-1.6),'zipla',(-8.8,0,-1.2)),('kasa',(-12.4,2.58,-6.2),'zipla'),('teneke1',(-8.3,3.7,-7.1),'zipla'),('teneke2',(-5,4.8,-7),'zipla'),('tabure',(-2.2,5.9,-6),'zipla'),('korkuluk',(0,RY,-4.5),'sapan'),
- ('havlu',(4.6,yL1(4.6),0),'zipla',(0.1,RY,0),dict(es=[0,-.9])),('kot',(12.6,yL1(12),0),'zipla',(7.9,yL1(8),0)),('basma',(24.5,yL1(24),0),'sapan',(15.1,yL1(15),0)),('sepet',(32.7,yL1(32)-.2,0),'zipla',(28.4,yL1(28),0)),('pike',(43.4,yL1(43),0),'sapan',(34.0,yL1(34)-.1,0)),('pitikare',(52.6,yL1(52),0),'zipla',(47.6,yL1(47),0)),('pervaz',(59.4,10.25,0),'zipla',(55.8,yL1(56),0)),
- ('klima',(59.0,13.15,-9.4),'sapan',(58.6,10.25,-5.0)),('tente',(57.6,17,-19.4),'sapan',(58.4,13.15,-14.7)),('denizlik',(61.2,19.0,-20),'zipla',(59.4,17.7,-20),dict(es=[0,.9])),('raf',(60.2,22.6,-24.6),'sapan',(61.1,19.0,-21.4)),('balkon',(58,26.03,-30),'sapan',(60,22.6,-25.4)),('havlu2',(50,yL2(50),Z),'zipla',(54.8,28.3,Z)),('arabali',(40,yL2(40),Z),'zipla',(46.7,yL2(47),Z)),('battaniye',(31.0,yL2(31),Z),'zipla',(36.2,yL2(37),Z)),('petrol',(19.6,yL2(19),Z),'sapan',(27.9,yL2(28),Z)),('puantiye',(11,yL2(11),Z),'zipla',(15.9,yL2(16),Z)),('beyaz',(2.6,yL2(2),Z),'zipla',(7.7,yL2(7),Z)),('sepet2',(-5.5,31.5,Z),'zipla',(-2.3,yL2(-2),Z),dict(dy=3)),('hedef',(-12.4,33,Z),'zipla',(-7.0,33.3,Z),dict(dy=1.3))]
+ ('havlu',(4.6,yL1(4.6),0),'zipla',(0.1,RY,0),dict(es=[0,-.9])),('kot',(12.6,yL1(12),0),'zipla',(7.9,yL1(8),0)),('basma',(24.5,yL1(24),0),'sapan',(15.1,yL1(15),0)),('msepet',(MX0,yL1(MX0)-.1,0),'zipla',(28.2,yL1(28),0),dict(durak=1)),('pike',(43.4,yL1(43),0),'makara',(MX0,yL1(MX0)-.1,0)),('pitikare',(52.6,yL1(52),0),'zipla',(47.6,yL1(47),0)),('pervaz',(59.4,10.25,0),'zipla',(55.8,yL1(56),0)),
+ ('klima',(59.0,13.15,-9.4),'sapan',(58.6,10.25,-5.0)),('tente',(57.6,17,-19.4),'ucurtma',(58.4,13.15,-12.0)),('denizlik',(61.2,19.0,-20),'zipla',(59.4,17.7,-20),dict(es=[0,.9])),('raf',(60.2,22.6,-24.6),'sapan',(61.1,19.0,-21.4)),('balkon',(58,26.03,-30),'sapan',(60,22.6,-25.4)),('havlu2',(50,yL2(50),Z),'zipla',(54.8,28.3,Z)),('arabali',(40,yL2(40),Z),'zipla',(46.7,yL2(47),Z)),('battaniye',(31.0,yL2(31),Z),'zipla',(36.2,yL2(37),Z)),('petrol',(19.6,yL2(19),Z),'sapan',(27.9,yL2(28),Z)),('puantiye',(11,yL2(11),Z),'zipla',(15.9,yL2(16),Z)),('beyaz',(2.6,yL2(2),Z),'zipla',(7.7,yL2(7),Z)),('sepet2',(-6.2,25.0,-31.5),'atla',(-2.3,yL2(-2),Z),dict(dy=2)),('klima2',(-12.6,23.95,-26.6),'sapan',(-6.6,25.0,-31.0)),('hedef',(-12.4,33,Z),'ucurtma',(-12.6,23.95,-26.0))]
 K.extra['pickups']=[('kasanın arkası',(-15.1,.8,-6.2)),('taburenin altı',(-1.75,.7,-5.2)),('kedinin yanı',(60.9,10.95,.4)),('klimanın üstü',(60.7,13.85,-13.4)),('üst balkonun köşesi',(55.3,26.7,-29.6))]
 bitir(K,rota=rota,intro=dict(p=[6,24,20],look=[44,14,-22]),se=.000014,spawns=[dict(p=[-6.4,.05,-1.4],yaw=pi/2),dict(p=[-6.4,.05,0.0],yaw=pi/2)],goal=dict(c=[-17.5,34.6,Z],h=[3.2,1.8,5.6]),killY=-16,bounds=dict(min=[-34,-90,-64],max=[66,75,64]),
  sun=dict(yon=[-.36,.72,.59],renk='#fff0d6',guc=4.6,hedef=[22,14,-16],uzak=90,yari=52),gok='gok',gokguc=1.7,ortam=(20,16,-12),

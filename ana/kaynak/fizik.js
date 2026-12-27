@@ -73,6 +73,11 @@ export function sapanHiz(b, o, yon, k = 1) {
 export function konum(b, p, yaw) { b.p = [...p]; b.v = [0, 0, 0]; if (yaw !== undefined) b.yaw = yaw; b.iyi = null; b.icS = 0; b.tut = null; b.tutK = false; b.ucus = b.topla = b.sapan = 0; b.toplaY = null; b.yer = false; b.zemin = null; }
 
 // Bir adım; sonunda gövde bir eşyanın içinde kaldıysa son boş yerine döner (iki eşyanın arasında ezilme, oynayan eşya, ağ sıçraması)
+// Q ile gelen çorap ortağın neresinde durur: gelen yana en yakın, altı dolu ve boş yer
+const altiDolu = (D, x, y, z) => D.dolu(x, y - .1, z, .15) || D.dolu(x, y - .35, z, .15);
+function yanYer(D, b, o) {
+  const a0 = Math.atan2(b.p[2] - o.p[2], b.p[0] - o.p[0]); for (const r of [.75, .62]) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const x = Math.cos(a0 + k * Math.PI / 4) * r, z = Math.sin(a0 + k * Math.PI / 4) * r; if (altiDolu(D, o.p[0] + x, o.p[1], o.p[2] + z) && bos(D, o.p[0] + x, o.p[1] + .1, o.p[2] + z, .2)) return [x, z]; } return null;
+}
 export function adim(b, o, g, D, dt) {
   adimIc(b, o, g, D, dt); if (b.dus || b.toplaY?.gec) { b.icS = 0; return; }
   const p = b.p; if (!D.dolu(p[0], p[1] + .5, p[2], -.04)) { b.icS = 0; if (!(b.iyi && uzak(b.iyi, p) < .2) && bos(D, ...p, .2)) b.iyi = [...p]; return; }
@@ -111,9 +116,10 @@ function adimIc(b, o, g, D, dt) { // b benim çorabım, o ortağım
     if (!b.topla) { ol.push('topla'); b.toplaY = { t: 0, en: 1e9, dur: 0, h: 0 }; }
     const T = b.toplaY, kal = ip ? ip.boy : d; T.t += dt; b.topla = 1; if (kal < T.en - .02) { T.en = kal; T.dur = 0; } else T.dur += dt; T.h = Math.min(1, T.h + dt * 5);
     const yk = o.tut.g ? 0 : 1, yakin = yk ? Math.hypot(dx, dz) < .85 && Math.abs(dy) < .45 : d < .6;
-    if (yakin) { b.toplaY = null; b.topla = 0; v[0] = v[1] = v[2] = 0; if (o.tut.g) b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; ol.push('vardi'); return; }
+    const bosluk = yakin && yk && !T.gec && o.yer && !altiDolu(D, p[0], o.p[1], p[2]) ? yanYer(D, b, o) : null; if (bosluk) T.gec = { a: [...p], k: 0, s: .3, hx: bosluk[0], hz: bosluk[1] }; // vardığı yer boşluksa düşmez, ortağın iç yanına süzülür
+    if (yakin && !T.gec) { b.toplaY = null; b.topla = 0; v[0] = v[1] = v[2] = 0; if (o.tut.g) b.tut = { g: o.tut.g, s: o.tut.s, oto: 1 }; ol.push('vardi'); return; }
     if (T.dur > .45 || T.gec) { // sıkıştı: eşyaların çevresinden dolanıp ortağın yanına süzülür
-      if (!T.gec) T.gec = { a: [...p], k: 0, s: Math.max(.35, d / 9), hx: yk ? -dx / (Math.hypot(dx, dz) || 1) * .75 : 0, hz: yk ? -dz / (Math.hypot(dx, dz) || 1) * .75 : 0 };
+      if (!T.gec) { const y = yk && o.yer && !altiDolu(D, o.p[0] - dx / (Math.hypot(dx, dz) || 1) * .75, o.p[1], o.p[2] - dz / (Math.hypot(dx, dz) || 1) * .75) ? yanYer(D, b, o) : null; T.gec = { a: [...p], k: 0, s: Math.max(.35, d / 9), hx: y ? y[0] : yk ? -dx / (Math.hypot(dx, dz) || 1) * .75 : 0, hz: y ? y[1] : yk ? -dz / (Math.hypot(dx, dz) || 1) * .75 : 0 }; }
       if (!T.gec.yol) { const K = T.gec, h = [o.p[0] + K.hx, o.p[1] + .1, o.p[2] + K.hz], y = suzulYol(D, K.a, h) ?? null, z = y === 0 ? suzulYol(D, K.a, h, 12000) : y;
         if (!z) { b.toplaY = null; b.topla = 0; b.toplaDur = true; v[0] = v[1] = v[2] = 0; ol.push('kapali'); return; } // arada kapalı cam ya da kapı var: içinden geçmez, çekiş durur
         K.yol = z; K.s = Math.max(.35, z.boy / 9); K.son = h; }

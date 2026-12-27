@@ -119,7 +119,7 @@ with at((SX,0,SZ),(0,-90,0)):
             ball((0,0,0),(.95,1.15,.42),m,n=18); tube([(0,-1.0,0),(0,-1.9,0)],.72,mb,n=12,flat=.62); [tube(smoothpath([(-.66+.44*i,.7,0),(-.78+.52*i,1.5,.05),(-.86+.57*i,2.0-.25*abs(i-1.5),.16)],4),.25,m,n=8) for i in range(4)]; tube(smoothpath([(.7,-.2,0),(1.3,.2,.1),(1.5,.8,.2)],4),.27,m,n=8)
     with cd('L2i'):
         eldiven((A-6.2,t3+1.5,3.4),'orgu2','orgu3',10,-8); eldiven((A-3.9,t3+1.4,4.6),'orgu1','orgu4',-14,-8); eldiven((A+4.6,t3+.45,-3.0),'orgu4','orgu2',60,-84)
-        for x,z in ((A-6.2,3.7),(A-3.9,4.9)): grab((x,t3+3.1,z),'peg',(0,0,1))
+        for x,z in ((A-6.2,3.7),(A-3.9,4.9)): grab((x,t3+3.1,z),'peg',(0,0,1))['acik']='cek2'
         katli((A+.3,t3-.1,1.9),4.4,3.4,['battaniye'],h=.62)   # ıslak çorabın kulpa yetişmesi için basamak
     with at((21.5,0,11),(0,0,0)):
         with at((0,0,0)):
@@ -143,7 +143,7 @@ with at((SX,0,SZ),(0,-90,0)):
     with cd('R3a'):   # yandan sarkan atkı
         with at((.42,Y1[3]-.55,3.9),(0,-90,0)): grid(lambda u,v:((u-.5)*3.2+.15*math.sin(v*6),-5.6*v,.12+.1*math.sin(u*9+v*3)+.14*math.sin(v*7)),10,28,'battaniye',uvk=(.7,2),hem=.08,flip=True); [tube([(-1.5+i*.25,-5.6,.15),(-1.5+i*.25+rr.uniform(-.1,.1),-6.5,.15)],.05,'orgu1',n=4,cap=False) for i in range(13)]
         cbox((.3,Y1[3]-3.3,3.9),(.16,2.8,1.65),'cloth')
-        grab((.2,Y1[3]-3,3.9),'rope',(-1,0,0),.7,(.2,Y1[3]-1,3.9),(.2,Y1[3]-6.0,3.9))
+        grab((.2,Y1[3]-3,3.9),'rope',(-1,0,0),.7,(.2,Y1[3]-1,3.9),(.2,Y1[3]-6.0,3.9))['acik']='cek3'
     # ---- 5. kat sağ kapalı, sol: ÇORAP SARAYI (durum.saray ile açılır)
     kapali(B,WW,4); kulp(B,4,acik='cek3')
     with cd('L4'):
@@ -254,7 +254,7 @@ K.extra['oyun']['final']=dict(basla='final_basla',cp='arena',alan=dict(c=[48.7,S
 zone('wet',P(-1.1,T3+1.2,9.3),(1.5,1.3,1.6),id='damla',rate=.9); ses('damla',P(0,28.3,9))
 rota=[('dogus',P(21,.2,24),''),('kitap',P(13.8,1.2,24),'zipla',P(19.4,.0,24)),('sapka',P(6.6,3.62,22.4),'sapan',P(11.4,1.2,23.4)),('puf',P(-2.4,7.13,21.9),'sapan',P(3.4,3.62,22)),('kazak',P(-7.5,T1,13.8),'ip',P(-3.6,7.13,21.8),dict(g=P(A+4.4,Y1[0]-1.6,17.3))),('deste1',P(A+5.4,T1+3.35,12),'sapan',P(A-.4,T1,13.4)),('kravat',P(3.4,T2,13.2),'sapan',P(A+6.8,T1+3.35,13)),
  ('pijama',P(2.6,T4,11.6),'ip',P(-4.2,T3,11.4),dict(g=P(.2,30.2,11.4))),('deste3',P(B+4.6,T4+2.75,11),'sapan',P(B-1.6,T4,11.4)),('tepe',P(11.8,SH,6.3),'ip',P(12.4,T4+2.75,12.6),dict(g=P(11.75,SH-1.5,8.8))),('arena',P(-7.6,SH,1.6),'atla',P(.2,SH+14.2,1.4)),('saray',P(A,T6+.9,12.4),'atla',P(-9,SH,6.6),dict(dy=1.8))]
-bitir(K,se=.0001,rota=rota,intro=dict(p=[8,30,40],look=[44,24,6]),spawns=[dict(p=list(Lw(21,.3,23.4)),yaw=2.6),dict(p=list(Lw(21.4,.3,24.8)),yaw=2.6)],goal=dict(c=list(Lw(A,T6+1.4,12.4)),h=[1.9,1.5,3.1]),killY=-8,bounds=dict(min=[KX0,-2,KZ0],max=[KX1,KY,KZ1]),
+bitir(K,se=.0001,rota=rota,intro=dict(p=[8,30,40],look=[44,24,6]),spawns=[dict(p=list(Lw(21,.3,23.4)),yaw=2.6),dict(p=list(Lw(21.4,.3,24.8)),yaw=2.6)],goal=dict(c=list(Lw(A,T6+1.4,12.4)),h=[4.2,1.9,3.6]),killY=-8,bounds=dict(min=[KX0,-2,KZ0],max=[KX1,KY,KZ1]),
  sun=dict(yon=[-.42,.50,.76],renk='#a9c0ff',guc=2.4,hedef=[36,18,10],uzak=80,yari=40),ortam=(30,26,12),dunya=('#5a6ea8',.35),
  lambalar=[dict(tip='POINT',p=(32.7,27.5,-15.1),yon=None,renk='#ffb566',guc=4200,shadow_soft_size=1.4),dict(tip='POINT',p=Lw(A,44.5,13),yon=None,renk='#ffc473',guc=1500,shadow_soft_size=1.2),dict(tip='POINT',p=Lw(4,54,10),yon=None,renk='#ffcf90',guc=1900,shadow_soft_size=2),dict(tip='AREA',p=(6,46,20),yon=(-.75,.45,.2),renk='#ffb878',guc=5200,size=16),dict(tip='AREA',p=(9,15,-3),yon=(-1,.05,-.1),renk='#ffa968',guc=3600,size=16),dict(tip='AREA',p=(17.5,30,49),yon=(0,-.1,1),renk='#86a4ff',guc=26000,size=26)],
  isiklar=[dict(p=[32.7,27,-13],renk='#ffb566',guc=240,uzak=60),dict(p=list(Lw(A,43.5,14)),renk='#ffc473',guc=90,uzak=22),dict(p=[14,34,22],renk='#ffc88c',guc=320,uzak=80)],

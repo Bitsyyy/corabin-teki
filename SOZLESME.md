@@ -119,3 +119,10 @@ Sıra: `duzenek, islak, hareket, kovalama, kisilik, acilis`. Fizik kuralı deği
 
 **Kurallar:** Herkes yalnız kendi çorabına karar verir. İki ekranda aynı olması gereken konum `D.t` ve `durum`dan hesaplanır. Rastgelelik yalnız görüntüde. İletiler saniyede en çok 10. Tek kişilikte bekleyen çorap kendi tutunur, hiçbir yer iki canlı oyuncu şart koşmaz. İki çorap da ıslanınca, düşünce ya da kapı kapanınca kimse sıkışmaz.
 Teslim: `ana/kaynak/<ad>.js`, `ana/test/<ad>.test.js` ve bana bir satır. 1. bölümü tek kişi ve çevrimiçi iki kişi bitirmeden sürüme girmez.
+
+## 2. bölümün parçaları
+- Uçurtma (`ucurtma.js`): `zones: { type:'ucurtma', id, c, h, tavan, yon:[x,z], it }`, aynı kutuya `{ type:'wind', force:[0,0,0], gevsek:.08 }`. Kuru çorap, ıslak ortağı yerde ya da tutunuyorsa Boşluk basılıyken yükselir, bırakınca iner.
+- Kedi (`kedi.js`): `m.kedi = { c, enz, uyan }`. `durum.yumak` basılıyken geçilir. `durum.kedi` ve `durum.pati` haritaya gider.
+- Fırtına (`firtina.js`): `m.firtina = { bas, son, y, z, ucan:[[orta x, sağ kenar x, mover id]] }`. İkisi de düşerse ip yeniden kurulur. Hızlar dosyanın başındaki `F` içinde.
+- Kol (`kol.js`): tutamakta `kal:true` varsa tek kişide bekleyen çorap kola kendiliğinden asılmaz, Tab ile geçince de bırakmaz.
+- `update(dt, t, durum)`: harita parçaları `durum`u okuyabilir. `veri.ek.oyun` içindekiler harita nesnesine eklenir (`m.kedi`, `m.firtina`).
